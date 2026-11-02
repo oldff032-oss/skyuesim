@@ -1394,6 +1394,30 @@ function isSafeQrImageUrl(value) {
   } catch { return false; }
 }
 
+// A free/support-issued eSIM must be persisted first. Only then may its
+// installation credentials be sent to the verified account email.
+async function deliverAdminEsimInstructions({req,email,esim,packageName='',location='',dataLimitGb=null,durationDays=null,replacement=false,action='admin_esim_activation_email'}) {
+  const activationCode=String(esim?.activationCode||'').trim();
+  const qrCodeUrl=isSafeQrImageUrl(esim?.qrCodeUrl)?String(esim.qrCodeUrl):'';
+  if(!activationCode&&!qrCodeUrl){
+    recordDiagnostic(req,{email,source:'email',type:'admin_esim_delivery',action,outcome:'skipped',severity:'warning',message:'The provider profile did not contain a QR code or activation code.',errorCode:'ESIM_INSTALL_DETAILS_MISSING'});
+    return {sent:false,reason:'install_details_missing'};
+  }
+  try{
+    const delivery=await sendEmail({
+      to:email,
+      subject:replacement?'Нова eSIM і пакет готові — Signal':'Ваш пакет eSIM готовий — Signal',
+      html:emailTemplates.esimInstructions({activationCode,qrCodeUrl,packageName,location,dataLimitGb,durationDays,replacement}),
+    });
+    if(delivery?.mocked)throw Object.assign(new Error('RESEND_API_KEY не налаштовано'),{code:'EMAIL_NOT_CONFIGURED'});
+    auditStore.log({adminEmail:req?.admin?.email||'system',action,target:email,details:{hasQr:Boolean(qrCodeUrl),hasActivationCode:Boolean(activationCode),packageName:String(packageName||'').slice(0,120),replacement}});
+    return {sent:true,hasQr:Boolean(qrCodeUrl)};
+  }catch(error){
+    recordDiagnostic(req,{email,source:'email',type:'admin_esim_delivery',action,outcome:'failed',severity:'warning',message:error.message,errorCode:error.code||'ESIM_EMAIL_DELIVERY_FAILED'});
+    return {sent:false,reason:error.code||'email_delivery_failed'};
+  }
+}
+
 function safeTopupPackage(item) {
   const packageCode = String(item?.packageCode || item?.slug || '').trim();
   const amountCents = packageRetailCents(item);
@@ -2585,8 +2609,9 @@ app.post('/api/admin/esims/import-provider-profile',adminAuth.requireAdmin,admin
       const assigned=findEsimInventoryRecord(id);
       recordEsimAssignment({profileId:id,action:'support_profile_assigned',fromEmail:null,toEmail:targetEmail,adminEmail:req.admin.email});
       auditStore.log({adminEmail:req.admin.email,action:'support_esim_profile_assigned',target:targetEmail,details:{profileId:id,state,orderEnding:String(profile.orderNo||'').slice(-6),iccidEnding:String(profile.iccid||'').slice(-4),priceCents:0}});
-      sendToEmail(targetEmail,{title:'Вам додано eSIM',body:state==='available'?'Нову eSIM від підтримки прив’язано до вашого акаунта. Відкрийте «Моя eSIM» та встановіть профіль один раз.':'eSIM від підтримки прив’язано до вашого акаунта. У застосунку доступні статус, пакет і використання.',url:'/esim-management.html',tag:`support-esim-${id.slice(-8)}`}).catch(()=>{});
-      return res.json({ok:true,state,assignedTo:targetEmail,record:esimInventory.publicRecord(assigned),message:state==='available'?'eSIM від підтримки безкоштовно прив’язано до користувача. Новий QR доступний у «Моя eSIM».':'Уже встановлену eSIM від підтримки прив’язано до користувача. У застосунку з’являться пакет, статус і залишок.'});
+      const emailDelivery=state==='available'?await deliverAdminEsimInstructions({req,email:targetEmail,esim:profile,packageName,location:profile.location,dataLimitGb:profile.dataLimitGb,durationDays:profile.durationDays,action:'support_esim_activation_email'}):{sent:false,reason:'already_installed'};
+      sendToEmail(targetEmail,{title:'Вам додано eSIM',body:state==='available'?'Нову eSIM від підтримки прив’язано до вашого акаунта. QR-код та код активації надіслано на email.':'eSIM від підтримки прив’язано до вашого акаунта. У застосунку доступні статус, пакет і використання.',url:'/esim-management.html',tag:`support-esim-${id.slice(-8)}`}).catch(()=>{});
+      return res.json({ok:true,state,assignedTo:targetEmail,record:esimInventory.publicRecord(assigned),emailDelivered:emailDelivery.sent,message:state==='available'?'eSIM від підтримки безкоштовно прив’язано до користувача. QR-код доступний у «Моя eSIM» і надісланий на email.':'Уже встановлену eSIM від підтримки прив’язано до користувача. У застосунку з’являться пакет, статус і залишок.'});
     }
     const stateOverride=state==='available'?null:['revoked','cancelled'].includes(state)?state:'quarantined';
     putEsimInPool({...(existing?.source==='pool'?existing:{}),id,profile,plan:existing?.plan||profile.plan||'custom',packageName:existing?.packageName||profile.packageName||null,purchaseId:existing?.purchaseId||null,previousOwnerEmail:existing?.previousOwnerEmail||null,stateOverride,importedFromSupportAt:new Date().toISOString(),importedBy:req.admin.email,storedAt:existing?.storedAt||new Date().toISOString()});
@@ -2659,9 +2684,12 @@ app.post('/api/admin/esims/:id/assign',adminAuth.requireAdmin,adminAuth.requireR
     reserved=false;
     recordEsimAssignment({profileId:id,action:transferred?'transferred':'free_promo_assigned',fromEmail:transferred?record.ownerEmail:record.previousOwnerEmail||null,toEmail:targetEmail,adminEmail:req.admin.email});
     auditStore.log({adminEmail:req.admin.email,action:transferred?'esim_transferred':'free_promo_esim_granted',target:targetEmail,details:{profileId:id,priceCents:0,previousOwnerEmail:transferred?record.ownerEmail:record.previousOwnerEmail||null,iccidEnding:String(profile.iccid||'').slice(-4)}});
+    const packageName=record.packageName||profile.packageName||'eSIM-пакет';
+    const emailDelivery=await deliverAdminEsimInstructions({req,email:targetEmail,esim:profile,packageName,location:record.profile?.location||profile.location,dataLimitGb:record.profile?.dataLimitGb??profile.dataLimitGb??null,durationDays:record.profile?.durationDays??profile.durationDays??null,action:transferred?'transferred_esim_activation_email':'free_esim_activation_email'});
     if(transferred)sendToEmail(record.ownerEmail,{title:'eSIM передано іншому користувачу',body:'Адміністратор відв’язав невстановлену eSIM від вашого акаунта. Платіжна підписка, якщо вона є, керується окремо.',url:'/profile.html',tag:`esim-transfer-out-${id.slice(-8)}`}).catch(()=>{});
-    sendToEmail(targetEmail,{title:transferred?'Вам передано eSIM':'Вам безкоштовно додано eSIM',body:'Адміністратор безкоштовно додав вам пакет мобільного інтернету. Відкрийте «Моя eSIM» та встановіть профіль один раз.',url:'/esim-management.html',tag:`free-esim-${id.slice(-8)}`}).catch(()=>{});
-    res.json({ok:true,message:transferred?'Невстановлену eSIM передано іншому користувачу без оплати. Stripe-підписка попереднього власника не змінювалася.':'eSIM видано безкоштовно. Stripe, оплата та підписка не створювалися.',record:esimInventory.publicRecord(findEsimInventoryRecord(id))});
+    sendToEmail(targetEmail,{title:transferred?'Вам передано eSIM':'Вам безкоштовно додано eSIM',body:emailDelivery.sent?`Пакет ${packageName} готовий. QR-код, код активації та інструкція вже надіслані на ваш email.`:'Пакет мобільного інтернету додано. Відкрийте «Моя eSIM», щоб переглянути дані встановлення.',url:'/esim-management.html',tag:`free-esim-${id.slice(-8)}`}).catch(()=>{});
+    const warning=emailDelivery.sent?'':`eSIM видано, але лист з QR-кодом не доставлено (${emailDelivery.reason||'невідома причина'}). Дані встановлення доступні в «Моя eSIM».`;
+    res.json({ok:true,message:transferred?'Невстановлену eSIM передано іншому користувачу без оплати. Stripe-підписка попереднього власника не змінювалася.':'eSIM видано безкоштовно. Stripe, оплата та підписка не створювалися.',warning,emailDelivered:emailDelivery.sent,record:esimInventory.publicRecord(findEsimInventoryRecord(id))});
   }catch(error){if(reserved)await storage.finishExternalEvent('esim-inventory-assignment',reservationId,'failed',error.message).catch(()=>{});res.status(502).json({error:`eSIM Access: ${error.message}`,code:error.code||'ESIM_ASSIGN_FAILED'});}
   finally{esimAdminActionsInProgress.delete(id);}
 });
@@ -3217,7 +3245,7 @@ app.post('/api/admin/users/:email/replace-esim-package',adminAuth.requireAdmin,a
     refreshGoogleWallet(email);
     recordEsimAssignment({profileId:newProfileId,sourceProfileId:esimInventory.profileId(oldProfile),action:'package_replaced_with_new_qr',fromEmail:email,toEmail:email,adminEmail:req.admin.email});
     auditStore.log({adminEmail:req.admin.email,action:'esim_package_replaced_with_new_qr',target:email,details:{packageCode:selected.packageCode,packageName:selected.name,providerCostUsd:selected.providerCostUsd,customerCharged:false,newQrRequired:true,oldRevoked,externalSupportProfile,oldRevokeError,oldIccidEnding:String(oldProfile.iccid||'').slice(-4),newIccidEnding:String(newProfile.iccid||'').slice(-4),requestId}});
-    try{await sendEmail({to:email,subject:'Нова eSIM і пакет готові до активації — Signal',html:emailTemplates.esimInstructions({activationCode:newProfile.activationCode,packageName:selected.name,location:selected.location,dataLimitGb:selected.dataLimitGb,durationDays:selected.durationDays,replacement:true})});emailDelivered=true;}catch(error){recordDiagnostic(req,{email,source:'email',type:'admin_esim_package_replacement',action:'activation_email',outcome:'failed',severity:'warning',message:error.message,errorCode:'REPLACEMENT_EMAIL_FAILED'});}
+    const activationDelivery=await deliverAdminEsimInstructions({req,email,esim:newProfile,packageName:selected.name,location:selected.location,dataLimitGb:selected.dataLimitGb,durationDays:selected.durationDays,replacement:true,action:'admin_esim_package_replacement_email'});emailDelivered=activationDelivery.sent;
     sendToEmail(email,{title:'Нова eSIM готова до встановлення',body:`Ми додали пакет ${selected.name}. Відкрийте «Моя eSIM», встановіть новий профіль і лише після успішного підключення видаліть старий.`,url:'/esim-management.html',tag:`admin-replacement-${requestId.slice(-12)}`}).catch(()=>{});
     const warnings=[];
     if(oldRevokeError)warnings.push('Новий QR вже видано, але провайдер не підтвердив закриття старого профілю. Система позначила його для перевірки.');
@@ -3239,12 +3267,10 @@ app.patch('/api/admin/users/:email/esim-usage',adminAuth.requireAdmin,adminAuth.
 app.post('/api/admin/users/:email/resend-esim-instructions', adminAuth.requireAdmin, adminAuth.requireRole('super_admin', 'admin', 'support'), adminAuth.requirePermission('activation_code.read'), async (req, res) => {
   const email = req.params.email;
   const esim = getUser(email)?.esim;
-  if (!esim?.activationCode) return res.status(404).json({ error: 'Код активації eSIM не знайдено' });
-  try {
-    await sendEmail({ to: email, subject: 'Інструкція встановлення eSIM — Signal', html: emailTemplates.esimInstructions({activationCode:esim.activationCode,packageName:esim.packageName,location:esim.location,dataLimitGb:esim.dataLimitGb,durationDays:esim.durationDays}) });
-    auditStore.log({ adminEmail: req.admin.email, action: 'esim_instructions_resent', target: email });
-    res.json({ ok: true });
-  } catch (error) { res.status(502).json({ error: error.message }); }
+  if (!esim?.activationCode && !esim?.qrCodeUrl) return res.status(404).json({ error: 'QR-код або код активації eSIM не знайдено' });
+  const delivery=await deliverAdminEsimInstructions({req,email,esim,packageName:esim.packageName,location:esim.location,dataLimitGb:esim.dataLimitGb,durationDays:esim.durationDays,action:'esim_instructions_resent'});
+  if(!delivery.sent)return res.status(502).json({error:'Не вдалося надіслати лист з QR-кодом. Перевірте налаштування email-сервісу або дані профілю.',code:delivery.reason||'ESIM_EMAIL_DELIVERY_FAILED'});
+  res.json({ok:true,emailDelivered:true});
 });
 
 // Blocked users cannot sign in. Unblocking restores the exact status they had.

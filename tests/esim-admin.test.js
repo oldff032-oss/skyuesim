@@ -57,6 +57,9 @@ test('Super Admin can grant a provider-confirmed free eSIM without Stripe', () =
   assert.match(page,/Оплата Stripe і підписка не створюються/);
   assert.match(route,/grantType=transferred\?'admin_transfer':'admin_promo'/);
   assert.match(route,/priceCents:0/);
+  assert.match(route,/deliverAdminEsimInstructions/);
+  assert.match(route,/emailDelivered:emailDelivery\.sent/);
+  assert.match(route,/QR-код, код активації та інструкція вже надіслані на ваш email/);
   assert.match(route,/Stripe, оплата та підписка не створювалися/);
   assert.doesNotMatch(route,/createCheckout|createCustomPackageCheckout|upsertPurchase/);
 });
@@ -256,7 +259,7 @@ test('Super Admin can replace an exhausted eSIM with any available package and a
   assert.match(routes,/provider!=='support-link'/);
   assert.match(routes,/type:'admin_package_replacement'/);
   assert.match(routes,/customerCharged:false/);
-  assert.match(routes,/emailTemplates\.esimInstructions/);
+  assert.match(routes,/deliverAdminEsimInstructions/);
   assert.match(routes,/sendToEmail\(email/);
   assert.doesNotMatch(routes,/createCheckout|createCustomPackageCheckout|refundPayment/);
   assert.match(page,/Замінити пакет \+ новий QR/);
@@ -267,12 +270,27 @@ test('Super Admin can replace an exhausted eSIM with any available package and a
 
 test('replacement activation email includes the new package and safe installation order', () => {
   const templates=require('../emailTemplates');
-  const html=templates.esimInstructions({activationCode:'LPA:1$example$secret',packageName:'Europe 10 GB',location:'Europe',dataLimitGb:10,durationDays:30,replacement:true});
+  const html=templates.esimInstructions({activationCode:'LPA:1$example$secret',qrCodeUrl:'https://provider.example/qr.png',packageName:'Europe 10 GB',location:'Europe',dataLimitGb:10,durationDays:30,replacement:true});
   assert.match(html,/Europe 10 GB/);
   assert.match(html,/10 ГБ/);
   assert.match(html,/спочатку встановіть і перевірте нову eSIM/);
   assert.match(html,/LPA:1\$example\$secret/);
-  assert.match(html,/Відкрити новий QR-код/);
+  assert.match(html,/https:\/\/provider\.example\/qr\.png/);
+  assert.match(html,/QR-КОД ДЛЯ ВСТАНОВЛЕННЯ/);
+  assert.match(html,/Команда підтримки Signal/);
+  assert.match(html,/Відкрити мою eSIM/);
+});
+
+test('every admin-delivered installable eSIM sends the branded QR instruction email only after assignment', () => {
+  const server=read('server.js');
+  const assign=server.slice(server.indexOf("app.post('/api/admin/esims/:id/assign'"),server.indexOf("app.post('/api/admin/esims/:id/replace-and-assign'"));
+  const support=server.slice(server.indexOf("app.post('/api/admin/esims/import-provider-profile'"),server.indexOf("app.post('/api/admin/esims/:id/sync'"));
+  const resend=server.slice(server.indexOf("app.post('/api/admin/users/:email/resend-esim-instructions'"),server.indexOf("app.patch('/api/admin/users/:email/block'"));
+  for(const route of [assign,support,resend])assert.match(route,/deliverAdminEsimInstructions/);
+  assert.match(server,/function deliverAdminEsimInstructions/);
+  assert.match(server,/if\(!activationCode&&!qrCodeUrl\)/);
+  assert.match(server,/delivery\?\.mocked/);
+  assert.match(server,/const qrCodeUrl=isSafeQrImageUrl/);
 });
 
 test('support-issued profile must be linked to the provider API before a real top-up', () => {
