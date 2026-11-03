@@ -1,6 +1,6 @@
-// v114 ships the approved Signal Vision screens, protects the five-position
-// navigation from legacy page CSS, and invalidates old installed PWA shells.
-const SIGNAL_RELEASE_ID='v114-signal-vision';
+// v115 replaces the elevated Smart Assist control with one compact,
+// four-item navigation system and invalidates stale installed PWA shells.
+const SIGNAL_RELEASE_ID='v115-clean-navigation';
 async function signalInstallFreshShell(){
   if(!('serviceWorker' in navigator))return;
   const releaseKey='signal_installed_release';
@@ -11,16 +11,16 @@ async function signalInstallFreshShell(){
     const registrations=await navigator.serviceWorker.getRegistrations();
     await Promise.all(registrations.map(registration=>registration.unregister()));
   }
-  const registration=await navigator.serviceWorker.register('/sw.js?v=114',{updateViaCache:'none'});
+  const registration=await navigator.serviceWorker.register('/sw.js?v=115',{updateViaCache:'none'});
   await registration.update();
   if(needsReset&&!new URL(location.href).searchParams.has('signal_release')){
-    const next=new URL(location.href);next.searchParams.set('signal_release','v114');location.replace(next.href);
+    const next=new URL(location.href);next.searchParams.set('signal_release','v115');location.replace(next.href);
   }
 }
 signalInstallFreshShell().catch(()=>{});
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>{
-  if(sessionStorage.getItem('signal_sw_reloaded_v114')==='1')return;
-  sessionStorage.setItem('signal_sw_reloaded_v114','1');
+  if(sessionStorage.getItem('signal_sw_reloaded_v115')==='1')return;
+  sessionStorage.setItem('signal_sw_reloaded_v115','1');
   location.reload();
 });
 const signalCurrentPage=location.pathname.split('/').pop()||'index.html';
@@ -57,14 +57,13 @@ const signalNavItems={
   'profile.html':{label:'Профіль',labelEn:'Profile',icon:'<svg class="nav-art nav-vector" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21c.4-4.6 2.8-7 7-7s6.6 2.4 7 7"/></svg>'}
 };
 const signalNoBottomNavPages=new Set([...signalAuthPages,'index.html','welcome.html','access-recovery.html','access-recovery-complete.html','rescue-mode.html','account-created.html','security-setup.html','security-pin.html','security-pattern.html','security-recovery.html']);
-const signalHomePages=new Set(['dashboard.html','notifications.html','signal-universe.html']);
+const signalHomePages=new Set(['dashboard.html','notifications.html','signal-universe.html','smart-assist.html']);
 const signalPlanPages=new Set(['plans.html','esim-topup.html','travel-plans.html','travel-assistant.html','esim-management.html','installing.html','success.html','offline-esim.html','family-esims.html','family-share.html','family-trip.html','mobile-topup.html']);
 const signalUsagePages=new Set(['usage.html','traffic-alerts.html','activity.html','savings.html']);
 const signalProfilePages=new Set(['profile.html','account-settings.html','security.html','help.html','support.html','new-ticket.html','ticket.html','feedback.html','payments.html','language.html','device-check.html','family-center.html','wallet-pass.html','signal-passport.html','signal-club.html','app-tools.html']);
 function signalBottomNavItemsMarkup(english=false){
-  const assistLabel=english?'Smart Assist':'Smart Assist';
   const itemMarkup=page=>{const item=signalNavItems[page],label=english?item.labelEn:item.label;return `<a href="${page}" data-nav="${page.replace('.html','')}" aria-label="${label}" title="${label}"><span class="nav-icon" aria-hidden="true">${item.icon}</span><span class="nav-label" data-no-auto-translate>${label}</span></a>`;};
-  return `${itemMarkup('dashboard.html')}${itemMarkup('plans.html')}<a class="signal-nav-assist" href="smart-assist.html" aria-label="${assistLabel}" title="${assistLabel}"><span class="signal-nav-orb" aria-hidden="true"><img src="/signal-premium-logo.png" alt=""></span><span data-no-auto-translate>${assistLabel}</span></a>${itemMarkup('usage.html')}${itemMarkup('profile.html')}`;
+  return `${itemMarkup('dashboard.html')}${itemMarkup('plans.html')}${itemMarkup('usage.html')}${itemMarkup('profile.html')}`;
 }
 function signalBottomNavMarkup(english=false){return `<nav class="bottomnav signal-bottomnav" aria-label="${english?'Main navigation':'Головна навігація'}">${signalBottomNavItemsMarkup(english)}</nav>`;}
 function signalActiveNavPage(current){if(signalHomePages.has(current))return'dashboard.html';if(signalPlanPages.has(current))return'plans.html';if(signalUsagePages.has(current))return'usage.html';if(signalProfilePages.has(current))return'profile.html';return signalNavItems[current]?current:'profile.html';}
@@ -76,12 +75,11 @@ function enhanceSignalNavigation(){
   if(isCustomerPage&&nav){
     nav.classList.remove('o-bottomnav');nav.classList.add('bottomnav','signal-bottomnav');
     const languageKey=english?'en':'uk';
-    if(nav.dataset.signalLanguage!==languageKey||!nav.querySelector('.signal-nav-assist')){nav.innerHTML=signalBottomNavItemsMarkup(english);nav.dataset.signalLanguage=languageKey;nav.setAttribute('aria-label',english?'Main navigation':'Головна навігація');}
+    if(nav.dataset.signalLanguage!==languageKey||nav.querySelector('.signal-nav-assist')||nav.children.length!==4){nav.innerHTML=signalBottomNavItemsMarkup(english);nav.dataset.signalLanguage=languageKey;nav.setAttribute('aria-label',english?'Main navigation':'Головна навігація');}
   }
   document.body?.classList.toggle('has-bottomnav',Boolean(isCustomerPage&&nav));
-  const activePage=signalActiveNavPage(current),assistActive=current==='smart-assist.html';
-  nav?.querySelectorAll(':scope > a:not(.signal-nav-assist)').forEach(link=>{const page=(link.getAttribute('href')||'').split(/[?#]/)[0].split('/').pop();link.classList.toggle('active',!assistActive&&page===activePage);if(page===activePage&&!assistActive)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
-  const assist=nav?.querySelector('.signal-nav-assist');assist?.classList.toggle('active',assistActive);if(assistActive)assist.setAttribute('aria-current','page');else assist?.removeAttribute('aria-current');
+  const activePage=signalActiveNavPage(current);
+  nav?.querySelectorAll(':scope > a').forEach(link=>{const page=(link.getAttribute('href')||'').split(/[?#]/)[0].split('/').pop();link.classList.toggle('active',page===activePage);if(page===activePage)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
   const dashboardLogo=document.querySelector('.logo-orbit');if(dashboardLogo&&!dashboardLogo.querySelector('img'))dashboardLogo.innerHTML='<img src="signal-premium-logo.png" alt="Signal">';
 }
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',enhanceSignalNavigation):enhanceSignalNavigation();
@@ -151,7 +149,7 @@ async function signalConsumeMaintenancePreviewCode(){
   url.searchParams.delete('maintenance_preview');history.replaceState(null,'',`${url.pathname}${url.search}${url.hash}`);
   try{const response=await signalOriginalFetch(`${API_URL}/api/maintenance-preview/exchange`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code}),cache:'no-store'}),data=await response.json();if(!response.ok)throw Error(data.error||'Preview failed');sessionStorage.setItem('signal_maintenance_preview_token',data.previewToken);sessionStorage.setItem('signal_maintenance_preview_expires',data.expiresAt);location.replace(url.href);return true;}catch{return false;}
 }
-const SIGNAL_FRONTEND_VERSION='5.0.0',SIGNAL_SW_VERSION='v114',SIGNAL_CACHE_VERSION='signal-shell-v114-signal-vision';
+const SIGNAL_FRONTEND_VERSION='5.0.0',SIGNAL_SW_VERSION='v115',SIGNAL_CACHE_VERSION='signal-shell-v115-clean-navigation';
 window.SIGNAL_APP_VERSION=SIGNAL_FRONTEND_VERSION;
 window.addEventListener('load',async()=>{
   if(typeof API_URL==='undefined')return;

@@ -2094,7 +2094,9 @@ app.get('/api/admin/dashboard', adminAuth.requireAdmin, (req, res) => {
   const trips=users.filter(user=>user.travelMode?.enabled&&user.travelMode?.startDate);
   const upcomingTrips=trips.filter(user=>{const start=new Date(`${user.travelMode.startDate}T00:00:00Z`).getTime();return start>=Date.now()-86400000&&start<=Date.now()+14*86400000;});
   const clubMembers=users.map(user=>engagement.publicClub(user,operationsStore.store().engagementSettings||{})).filter(club=>club.lifetimePoints>0);
-  const rescueRequests=operationsStore.store().rescueRequests||[];
+  const operations=operationsStore.store(), rescueRequests=operations.rescueRequests||[];
+  const deliveryEvents=operations.deliveryEvents||[], deliveryFailureSince=Date.now()-24*60*60*1000;
+  const deliveryFailures=deliveryEvents.filter(event=>event.status==='failed'&&new Date(event.updatedAt||event.createdAt||0).getTime()>=deliveryFailureSince).length;
   res.json({
     users: { total: users.length, registeredToday: users.filter((user) => new Date(user.createdAt || 0).getTime() >= since).length, active: active.length, blocked: users.filter((user) => user.status === 'blocked').length },
     esim: { active: active.filter((user) => user.esim?.orderNo).length, failed: users.filter((user) => user.status === 'payment_ok_esim_failed').length, highUsage: highUsage.length, expiringSoon: active.filter((user) => user.esim?.expiredTime && new Date(user.esim.expiredTime).getTime() - Date.now() < 7 * 86400000).length },
