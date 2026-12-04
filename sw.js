@@ -3,7 +3,7 @@
 // Кешує тільки статичну "оболонку" — самі дані (підписка, тікети) завжди
 // тягнуться наживо з бекенду, ніколи не кешуються.
 
-const CACHE_NAME = 'signal-shell-v115-clean-navigation';
+const CACHE_NAME = 'signal-shell-v116-home-polish';
 const SHELL_FILES = [
   '/index.html',
   '/welcome.html',
@@ -14,6 +14,7 @@ const SHELL_FILES = [
   '/account-created.html',
   '/admin-dashboard.html',
   '/dashboard.html',
+  '/dashboard-polish.js',
   '/profile.html',
   '/security.html',
   '/security-setup.html',
@@ -89,7 +90,7 @@ self.addEventListener('fetch', (event) => {
   // HTML and critical scripts are network-first so a newly deployed auth,
   // push or payment fix is not hidden behind an old PWA cache.
   const url = new URL(event.request.url);
-  const neverCache = ['/pwa.js','/signal-pattern.js','/config.js','/sw.js','/i18n.js','/style.css','/signal-v5.css','/experience.css','/experience.js','/admin-common.js'].includes(url.pathname);
+  const neverCache = ['/pwa.js','/signal-pattern.js','/config.js','/sw.js','/i18n.js','/style.css','/signal-v5.css','/experience.css','/experience.js','/admin-common.js','/dashboard-polish.js'].includes(url.pathname);
   if (neverCache) {
     event.respondWith(fetch(event.request, { cache:'no-store' }).then(response=>{
       const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(event.request,copy));return response;
