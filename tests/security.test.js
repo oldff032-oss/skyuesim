@@ -201,7 +201,7 @@ test('maintenance support works without account unlock and remains rate limited'
   assert.match(page, /\/api\/maintenance-support/);
   assert.match(page, /id="attachments" type="file" multiple/);
   assert.match(page, /selectedFiles/);
-  assert.match(page, /JSON\.stringify\(\{email,subject,message,attachments\}\)/);
+  assert.match(page, /JSON\.stringify\(\{\s*email,\s*subject,\s*message,\s*attachments\s*\}\)/);
   assert.match(server, /req\.path==='\/api\/maintenance-support'/);
   assert.match(server, /category:'Технічні роботи',subject,message,attachments:safeAttachments/);
   assert.match(page, /assets\/logo\.webp/);
@@ -233,7 +233,7 @@ test('maintenance and security modes enforce a server-side Super Admin lockdown'
 test('service worker bypasses stale cache for maintenance and localization assets', () => {
   const worker=read('sw.js');
   const support=read('support.html');
-    assert.match(worker, /signal-v120-cosmic/);
+    assert.match(worker, /signal-v121-cosmic7/);
   assert.match(worker, /const NETWORK_FIRST = new Set\(\[/);
   assert.match(worker, /'\/i18n\.js'/);
   assert.match(worker, /'\/style\.css'/);
@@ -509,19 +509,19 @@ test('ticket diagnostics use a strict secret-free whitelist',()=>{
   assert.match(customer,/id="ticketHeader"/);
   assert.match(customer,/id="ticketConversation"/);
   assert.match(customer,/#replyBox\{display:block!important/);
-  assert.match(customer,/replyBox\.hidden=ticket\.status==='closed'/);
+  assert.match(customer,/replyBox\.hidden\s*=\s*ticket\.status\s*===\s*'closed'/);
   assert.match(customer,/Відповісти та відкрити знову/);
 });
 
 test('support form accepts several validated attachments without native white controls',()=>{
   const server=read('server.js'),ticketStore=read('ticketStore.js'),form=read('new-ticket.html'),customer=read('ticket.html'),admin=read('admin-ticket.html'),support=read('support.html');
   assert.match(form,/id="attachments" multiple/);
-  assert.match(form,/MAX_FILES=5/);
-  assert.match(form,/MAX_FILE_SIZE=2\*1024\*1024/);
-  assert.match(form,/MAX_TOTAL_SIZE=8\*1024\*1024/);
+  assert.match(form,/MAX_FILES\s*=\s*5/);
+  assert.match(form,/MAX_FILE_SIZE\s*=\s*2\s*\*\s*1024\s*\*\s*1024/);
+  assert.match(form,/MAX_TOTAL_SIZE\s*=\s*8\s*\*\s*1024\s*\*\s*1024/);
   assert.match(form,/class="upload-zone"/);
   assert.match(form,/selectedFiles/);
-  assert.match(form,/body:JSON\.stringify\(\{category,subject,message,attachments,diagnostics\}\)/);
+  assert.match(form,/body:\s*JSON\.stringify\(\{\s*category,\s*subject,\s*message,\s*attachments,\s*diagnostics\s*\}\)/);
   assert.match(server,/SUPPORT_MAX_FILES=5/);
   assert.match(server,/SUPPORT_MAX_FILE_BYTES=2\*1024\*1024/);
   assert.match(server,/SUPPORT_MAX_TOTAL_BYTES=8\*1024\*1024/);

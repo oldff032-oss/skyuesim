@@ -10,15 +10,75 @@
   "theme_color": "#020713",
   "lang": "uk",
   "shortcuts": [
-    { "name": "Моя подорож", "short_name": "Подорож", "url": "/travel-assistant.html", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Офлайн-картки eSIM", "short_name": "Офлайн eSIM", "url": "/offline-esim.html", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
-    { "name": "eSIM для близьких", "short_name": "Для близьких", "url": "/family-esims.html", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+    {
+      "name": "Моя подорож",
+      "short_name": "Подорож",
+      "url": "/travel-assistant.html",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Офлайн-картки eSIM",
+      "short_name": "Офлайн eSIM",
+      "url": "/offline-esim.html",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "eSIM для близьких",
+      "short_name": "Для близьких",
+      "url": "/family-esims.html",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Глобус країн",
+      "short_name": "Глобус",
+      "url": "/globe.html",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ],
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
-

@@ -42,7 +42,8 @@ test('profile v3 and its mobile centers are connected and cacheable offline',()=
   assert.match(profile,/АКТИВНИЙ ПАКЕТ/);
   assert.match(profile,/profile-v3-hero/);
   assert.match(profile,/profile-v3-quick-grid/);
-  assert.match(profile,/ДОПОМОГА ТА ІНШЕ/);
+  // v7: замість одного блоку «Допомога та інше» — три групи меню.
+  for(const group of ['Акаунт','Підписка','Ще']) assert.match(profile,new RegExp(`>${group}<`));
   assert.match(profile,/loadProfile\(\)/);
   assert.match(read('family-trip.html'),/data-member/);
   assert.match(read('family-trip.html'),/Додати близьку людину/);

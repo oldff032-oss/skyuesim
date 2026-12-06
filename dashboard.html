@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="uk">
-<head>
+<head><script src="theme.js"></script>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Головна — Signal eSIM</title><link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="signal-v5.css"><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#020713"><script src="pwa.js"></script>
   <style>
@@ -32,10 +32,10 @@
     .section-title{margin-top:19px}.quick-card{min-height:96px;border-radius:18px}.quick-card small{display:none}.quick-card b{font-size:10px}
     @media(max-width:370px){.esim-card{padding:15px}.usage-text h2{font-size:27px}.usage-text p b{font-size:12px}.quick-card{min-height:90px}}
   </style>
-<link rel="stylesheet" href="cosmic.css"></head>
+<link rel="stylesheet" href="cosmic.css"><link rel="stylesheet" href="theme.css"></head>
 <body class="signal-v5 client-v5 has-bottomnav signal-vision vision-home cosmic cosmic-enter">
   <main class="home-shell">
-    <header class="home-top"><a class="brand" href="dashboard.html" aria-label="Signal — головна"><img src="assets/logo.webp" alt=""><span class="brand-copy"><strong>Signal</strong><span>eSIM для подорожей</span></span></a><span class="top-actions"><a id="mapLink" class="icon-button" href="map.html" aria-label="Карта покриття"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3C9.5 5.6 8.2 8.6 8.2 12s1.3 6.4 3.8 9"/></svg></a><a id="notificationLink" class="icon-button" href="notifications.html" aria-label="Сповіщення"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="noticeBadge" class="notice-badge" hidden></span></a><a id="profileAvatar" class="avatar" href="profile.html" aria-label="Профіль">S</a></span></header>
+    <header class="home-top"><a class="brand" href="dashboard.html" aria-label="Signal — головна"><img src="assets/logo.webp" alt=""><span class="brand-copy"><strong>Signal</strong><span>eSIM для подорожей</span></span></a><span class="top-actions"><a id="globeLink" class="icon-button" href="globe.html" aria-label="Глобус країн"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3c2.4 2.5 3.7 5.5 3.7 9s-1.3 6.5-3.7 9M12 3C9.6 5.5 8.3 8.5 8.3 12s1.3 6.5 3.7 9"/></svg></a><a id="mapLink" class="icon-button" href="map.html" aria-label="Карта покриття"><svg viewBox="0 0 24 24"><path d="M9 3 3 5.5v15L9 18l6 3 6-2.5v-15L15 6 9 3Z"/><path d="M9 3v15M15 6v15"/></svg></a><a id="notificationLink" class="icon-button" href="notifications.html" aria-label="Сповіщення"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="noticeBadge" class="notice-badge" hidden></span></a><a id="profileAvatar" class="avatar" href="profile.html" aria-label="Профіль">S</a></span></header>
     <div id="announcements" aria-live="polite"></div><div id="loading" class="loading" role="status" aria-label="Завантаження даних eSIM"></div><div id="content" aria-live="polite" hidden></div>
   </main>
   <nav class="bottomnav" aria-label="Головна навігація"><a class="active" href="dashboard.html"><svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 3l8.5 7.5M5.5 9.3V21h13V9.3M9.5 21v-6h5v6"/></svg><span>Головна</span></a><a href="plans.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3c2.5 2.6 3.8 5.6 3.8 9S14.5 18.4 12 21M12 3C9.5 5.6 8.2 8.6 8.2 12s1.3 6.4 3.8 9"/></svg><span>Пакети</span></a><a href="usage.html"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V5M16 20v-8M22 20V3M2 20h21"/></svg><span>Витрати</span></a><a href="profile.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21c.4-4.6 2.8-7 7-7s6.6 2.4 7 7"/></svg><span>Профіль</span></a></nav>

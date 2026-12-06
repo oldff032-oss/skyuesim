@@ -1,7 +1,7 @@
 // Customer-app translations. This intentionally runs only in the customer
 // interface: admin pages remain in the team's working language.
 (() => {
-  const supportedLanguages = ['uk', 'en'];
+  const supportedLanguages = ['uk', 'en', 'cs'];
   const savedLanguage = localStorage.getItem('signal_language');
   const language = supportedLanguages.includes(savedLanguage) ? savedLanguage : 'uk';
   if (savedLanguage !== language) localStorage.setItem('signal_language', language);
@@ -54,6 +54,55 @@
     ,'Твоя eSIM': 'Your eSIM', 'Активна': 'Active', 'Код активації для ручного встановлення:': 'Activation code for manual installation:', 'Скопіювати код eSIM': 'Copy eSIM code', 'Повторне встановлення не створює нове замовлення і не списує кошти.': 'Reinstalling does not create a new order or charge you again.'
   };
 
+  // Чеська: ключ — український рядок. Якщо перекладу немає, беремо англійський
+  // варіант (краще для чеського користувача, ніж український), далі — оригінал.
+  const cs = {
+    'Сигнал': 'Signal', 'Головна': 'Domů', 'Тариф': 'Tarif', 'Тарифи': 'Tarify', 'Витрати': 'Spotřeba', 'Профіль': 'Profil', 'Підтримка': 'Podpora',
+    'Інтернет без кордонів': 'Internet bez hranic', 'Інтернет': 'Internet', 'без кордонів': 'bez hranic',
+    'Створити акаунт': 'Vytvořit účet', 'Увійти': 'Přihlásit se', 'Вийти': 'Odhlásit se', 'Вийти з акаунта': 'Odhlásit se', 'Продовжити': 'Pokračovat',
+    'Назад': 'Zpět', 'Повернутись до входу': 'Zpět na přihlášení', 'Скасувати': 'Zrušit', 'Зберегти': 'Uložit', 'Надіслати': 'Odeslat',
+    'Обери тариф': 'Vyberte tarif', 'Обрати тариф': 'Vyberte tarif', 'Змінити тариф': 'Změnit tarif', 'Оформити підписку': 'Objednat předplatné',
+    'Базовий': 'Základní', 'Стандарт': 'Standard', 'Безліміт': 'Neomezené', 'Популярний': 'Populární', '/міс': '/měs',
+    'Активовано': 'Aktivováno', 'Активна': 'Aktivní', 'Заблоковано': 'Zablokováno', 'Підписку скасовано': 'Předplatné zrušeno',
+    'Використано': 'Vyčerpáno', 'Використано трафіку': 'Využitá data', 'Залишилось:': 'Zbývá:', 'Термін дії eSIM завершився': 'Platnost eSIM vypršela',
+    'Встановити eSIM': 'Nainstalovat eSIM', 'Скопіювати код eSIM': 'Kopírovat kód eSIM', 'Керування eSIM': 'Správa eSIM', 'Твоя eSIM': 'Vaše eSIM',
+    'Як встановити': 'Jak nainstalovat', 'Перевірка пристрою': 'Kontrola zařízení', 'Готуємо eSIM': 'Připravujeme eSIM', 'Перейти в дашборд': 'Přejít na hlavní stránku',
+    'Витрати трафіку': 'Spotřeba dat', 'Мережа:': 'Síť:', 'Наступне списання': 'Další platba', 'Акаунт Сигнал': 'Účet Signal',
+    'Тариф і білінг': 'Tarif a platby', 'Центр безпеки': 'Centrum zabezpečení', 'Сповіщення про трафік': 'Upozornění na data',
+    'Мова / Language': 'Jazyk', 'Українська': 'Ukrajinština', 'Англійська': 'Angličtina', 'Чеська': 'Čeština',
+    'Мова застосунку': 'Jazyk aplikace', 'Обери мову': 'Vyberte jazyk', 'Обери мову для всіх екранів і повідомлень': 'Vyberte jazyk pro všechny obrazovky a oznámení',
+    'Цією мовою відображатиметься весь застосунок': 'Celá aplikace se zobrazí v tomto jazyce', 'Мову збережено': 'Jazyk uložen', 'Зберігаємо мову…': 'Ukládání jazyka…',
+    'Твої входи': 'Vaše přihlášení', 'Вийти з інших пристроїв': 'Odhlásit ostatní zařízení', 'Змінити пароль': 'Změnit heslo', 'цей пристрій': 'toto zařízení',
+    'Надсилати попередження': 'Posílat upozornění', 'Використано 50%': 'Využito 50 %', 'Використано 80%': 'Využito 80 %', 'Використано 95%': 'Využito 95 %',
+    'Увімкнути push-сповіщення': 'Zapnout push oznámení', 'Надіслати тестове сповіщення': 'Odeslat testovací oznámení',
+    'Нове звернення': 'Nový požadavek', 'Категорія': 'Kategorie', 'Тема': 'Předmět', 'Опис': 'Popis', 'Надіслати звернення': 'Odeslat požadavek',
+    'Твої звернення й нові запити': 'Vaše požadavky', 'Звернень ще немає.': 'Zatím žádné požadavky.', 'Надіслати відповідь': 'Odeslat odpověď',
+    'Забув(ла) пароль?': 'Zapomněli jste heslo?', 'Надіслати код': 'Odeslat kód', 'Новий пароль': 'Nové heslo', 'Мінімум 8 символів': 'Alespoň 8 znaků',
+    'Введи код': 'Zadejte kód', 'Не прийшов код?': 'Nepřišel kód?', 'Надіслати ще раз': 'Odeslat znovu',
+    'Звернення': 'Požadavek', 'Технічні роботи': 'Údržba', 'Спробуй ще раз пізніше.': 'Zkuste to prosím později.', 'Помилка': 'Chyba', 'Готово': 'Hotovo', 'Деталі': 'Podrobnosti',
+    'Ім’я': 'Jméno', 'Фото профілю': 'Fotografie profilu', '(необов’язково)': '(nepovinné)', 'Наприклад: A1B2C3D4': 'Například: A1B2C3D4',
+    'Вже маєш акаунт?': 'Už máte účet?', 'Введи коректний email': 'Zadejte platný e-mail', 'Введи ім’я': 'Zadejte jméno', 'Помилка сервера': 'Chyba serveru',
+    'Налаштування акаунта': 'Nastavení účtu', 'PIN-код застосунку': 'PIN aplikace', 'Новий PIN із 6 цифр': 'Nový 6místný PIN', 'Зберегти PIN': 'Uložit PIN',
+    'Змінити фото': 'Změnit fotografii', 'Прибрати фото': 'Odstranit fotografii', 'Зміна пароля': 'Změna hesla', 'Поточний пароль': 'Současné heslo',
+    'Зберегти зміни': 'Uložit změny', 'Зберігаємо…': 'Ukládání…', 'Зміни збережено': 'Změny uloženy',
+    'Центр підтримки': 'Centrum podpory', 'Ми допоможемо з eSIM, оплатою або тарифом.': 'Pomůžeme vám s eSIM, platbou nebo tarifem.',
+    'Звернень поки немає': 'Zatím žádné požadavky', 'Створити звернення': 'Vytvořit požadavek',
+    'Карта покриття': 'Mapa pokrytí', 'Усі напрямки': 'Všechny destinace', 'Мапа': 'Mapa',
+    'Вигляд': 'Vzhled', 'Космічна тема Signal': 'Vesmírné téma Signal', 'Обери тему застосунку': 'Vyberte téma aplikace',
+    'Оплата й підписка': 'Platba a předplatné', 'Картка, чеки та пакети': 'Karta, účtenky a balíčky',
+    'Допомога та звернення': 'Nápověda a požadavky', 'Бонуси та переваги': 'Bonusy a výhody', 'Країни та історія': 'Země a historie',
+    'Сім’я': 'Rodina', 'Моя економія': 'Moje úspora', 'Планувальник': 'Plánovač', 'Історія активності': 'Historie aktivity',
+  };
+
+  const dictionaries = { en: phrases, cs };
+  const dictionary = dictionaries[language] || null;
+
+  const pickI18n = (element) => {
+    if (language === 'uk') return element.dataset.i18nUk;
+    if (language === 'cs') return cs[element.dataset.i18nUk] || element.dataset.i18nEn || element.dataset.i18nUk;
+    return element.dataset.i18nEn;
+  };
+
   const translateDynamic = (value) => {
     if (language !== 'en') return value;
     let result = String(value || '');
@@ -72,21 +121,24 @@
     return result;
   };
   const translate = (value) => {
-    if (language !== 'en') return value;
+    if (language === 'uk') return value;
     const text = String(value || '');
     const trimmed = text.trim();
+    const direct = dictionary && dictionary[trimmed];
+    if (direct) return direct;
+    if (language === 'cs') return phrases[trimmed] || text;
     return phrases[trimmed] || translateDynamic(text);
   };
   const translateNode = (node) => {
     if (['SCRIPT','STYLE','NOSCRIPT'].includes(node.parentElement?.tagName)) return;
     const before = node.nodeValue;
     const trimmed = before.trim();
-    const after = language === 'en' ? (phrases[trimmed] || translateDynamic(trimmed)) : null;
+    const after = language === 'uk' ? null : translate(trimmed);
     if (after && after !== trimmed) node.nodeValue = before.replace(trimmed, after);
   };
   const apply = (root) => {
     if (root.nodeType === Node.ELEMENT_NODE && root.hasAttribute?.('data-i18n-uk')) {
-      const value = language === 'en' ? root.dataset.i18nEn : root.dataset.i18nUk;
+      const value = pickI18n(root);
       if (value !== undefined) root.textContent = value;
     }
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -97,11 +149,15 @@
       if (element.hasAttribute(attribute)) element.setAttribute(attribute, translate(element.getAttribute(attribute)));
     }));
     root.querySelectorAll?.('[data-i18n-uk]').forEach((element) => {
-      const value = language === 'en' ? element.dataset.i18nEn : element.dataset.i18nUk;
+      const value = pickI18n(element);
       if (value !== undefined) element.textContent = value;
     });
     root.querySelectorAll?.('[data-i18n-placeholder-uk]').forEach((element) => {
-      element.placeholder = language === 'en' ? element.dataset.i18nPlaceholderEn : element.dataset.i18nPlaceholderUk;
+      element.placeholder = language === 'uk'
+        ? element.dataset.i18nPlaceholderUk
+        : language === 'cs'
+          ? (cs[element.dataset.i18nPlaceholderUk] || element.dataset.i18nPlaceholderEn || element.dataset.i18nPlaceholderUk)
+          : element.dataset.i18nPlaceholderEn;
     });
   };
   const start = () => {
@@ -115,7 +171,11 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
   window.signalLanguage = language;
-  window.signalT = (uk, en) => language === 'en' ? (en || phrases[uk] || uk) : uk;
+  window.signalT = (uk, en, csText) => {
+    if (language === 'en') return en || phrases[uk] || uk;
+    if (language === 'cs') return csText || cs[uk] || en || uk;
+    return uk;
+  };
   window.signalSetLanguage = async (nextLanguage, options = {}) => {
     if (!supportedLanguages.includes(nextLanguage)) throw new Error('Unsupported language');
     localStorage.setItem('signal_language', nextLanguage);

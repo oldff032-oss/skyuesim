@@ -1,0 +1,992 @@
+/* =====================================================================
+   admin-theme.css — космічна дизайн-система адмін-панелі Signal (v7).
+
+   Підключається ОСТАННЬОЮ у <head> кожної admin-*.html, тому перекриває
+   style.css і inline-стилі сторінок. Жодних зовнішніх бібліотек.
+
+   Правила безпеки:
+   • усі правила зпід body.admin-v5, тому не впливають на клієнтські сторінки;
+   • не змінюємо id та класи-хуки, лише оформлення;
+   • fixed/sticky елементи мають узгоджені z-index (топбар 50, scrim 70,
+     drawer 80, модалки сторінок 9999+).
+   ===================================================================== */
+
+body.admin-v5 {
+  --a-bg: #05070f;
+  --a-bg-soft: #070a15;
+  --a-panel: rgba(13, 18, 33, .78);
+  --a-panel-solid: #0b1020;
+  --a-panel-hi: rgba(20, 28, 50, .9);
+  --a-line: rgba(120, 160, 235, .13);
+  --a-line-strong: rgba(120, 180, 255, .3);
+  --a-text: #e9f0ff;
+  --a-muted: #8d9fc0;
+  --a-dim: #61728f;
+  --a-cyan: #3fe3ff;
+  --a-blue: #3d8bff;
+  --a-violet: #8b7bff;
+  --a-mint: #3ff5c8;
+  --a-amber: #ffc65c;
+  --a-red: #ff6b8a;
+  --a-radius-sm: 10px;
+  --a-radius: 16px;
+  --a-radius-lg: 22px;
+  --a-sidebar-w: 264px;
+  --a-topbar-h: 58px;
+  --a-gap: 16px;
+  --a-ease: cubic-bezier(.22, .61, .36, 1);
+  --a-shadow: 0 22px 60px rgba(0, 0, 0, .45);
+
+  min-height: 100vh;
+  margin: 0;
+  color: var(--a-text);
+  background-color: var(--a-bg);
+  background-image:
+    radial-gradient(ellipse 55% 38% at 6% -12%, rgba(61, 139, 255, .17), transparent 62%),
+    radial-gradient(ellipse 44% 32% at 100% -4%, rgba(139, 123, 255, .14), transparent 64%),
+    radial-gradient(ellipse 70% 40% at 50% 112%, rgba(63, 227, 255, .06), transparent 60%);
+  background-repeat: no-repeat;
+  background-attachment: scroll;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.admin-v5 ::selection { background: rgba(63, 227, 255, .26); color: #fff; }
+
+body.admin-v5 :focus-visible {
+  outline: 2px solid rgba(63, 227, 255, .85);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* Скидаємо «космічне фото» клієнтських тем, якщо воно просочилось у body. */
+body.admin-v5::before,
+body.admin-v5::after { display: none !important; }
+
+/* —— Каркас —— */
+
+body.admin-v5 .admin-shell {
+  display: grid;
+  grid-template-columns: var(--a-sidebar-w) minmax(0, 1fr);
+  align-items: start;
+  min-height: 100vh;
+  gap: 0;
+}
+
+body.admin-v5 .admin-content {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+body.admin-v5 .admin-sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: var(--a-sidebar-w);
+  height: 100vh;
+  height: 100dvh;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 18px 12px 22px;
+  border: 0;
+  border-right: 1px solid var(--a-line);
+  background:
+    linear-gradient(180deg, rgba(10, 14, 27, .97), rgba(6, 9, 18, .99));
+  box-shadow: 1px 0 0 rgba(255, 255, 255, .02), 18px 0 60px rgba(0, 0, 0, .35);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 150, 200, .28) transparent;
+}
+
+body.admin-v5 .admin-sidebar::-webkit-scrollbar { width: 8px; }
+body.admin-v5 .admin-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(120, 150, 200, .26);
+  border-radius: 99px;
+}
+body.admin-v5 .admin-sidebar::-webkit-scrollbar-track { background: transparent; }
+
+/* Бренд у сайдбарі */
+body.admin-v5 .admin-sidebar .brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0 6px 16px;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: var(--a-text);
+}
+
+body.admin-v5 .admin-sidebar .brand .mark {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  font-size: 16px;
+  font-weight: 900;
+  color: #04101c;
+  background: linear-gradient(140deg, #7cf0ff, #3d8bff 52%, #8b7bff);
+  box-shadow: 0 8px 22px rgba(50, 130, 255, .35), inset 0 1px rgba(255, 255, 255, .45);
+}
+
+body.admin-v5 .admin-sidebar .brand span { min-width: 0; }
+
+/* Навігація */
+body.admin-v5 .admin-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  padding: 0 0 8px;
+  overflow: visible;
+}
+
+body.admin-v5 .admin-nav a,
+body.admin-v5 .admin-nav summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  margin: 0;
+  padding: 9px 11px;
+  border-radius: 11px;
+  color: var(--a-muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .18s var(--a-ease), color .18s var(--a-ease);
+}
+
+body.admin-v5 .admin-nav summary { list-style: none; }
+body.admin-v5 .admin-nav summary::-webkit-details-marker { display: none; }
+
+body.admin-v5 .admin-nav summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  opacity: .55;
+  transition: transform .22s var(--a-ease);
+}
+
+body.admin-v5 .admin-nav details[open] > summary::after { transform: rotate(45deg); }
+
+body.admin-v5 .admin-nav a:hover,
+body.admin-v5 .admin-nav summary:hover {
+  background: rgba(120, 170, 255, .08);
+  color: var(--a-text);
+}
+
+body.admin-v5 .admin-nav a.active {
+  color: #eafcff;
+  background: linear-gradient(100deg, rgba(61, 139, 255, .24), rgba(139, 123, 255, .16));
+  box-shadow: inset 0 0 0 1px rgba(110, 190, 255, .22);
+}
+
+body.admin-v5 .admin-nav a.active::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 50%;
+  width: 3px;
+  height: 20px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, var(--a-cyan), var(--a-violet));
+  transform: translateY(-50%);
+  box-shadow: 0 0 12px rgba(63, 227, 255, .65);
+}
+
+body.admin-v5 .admin-nav-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  opacity: .9;
+}
+body.admin-v5 .admin-nav-icon svg { width: 19px; height: 19px; }
+
+body.admin-v5 .admin-nav details { margin: 6px 0 0; }
+body.admin-v5 .admin-nav details > a { margin-left: 0; padding-left: 12px; }
+body.admin-v5 .admin-nav details[open] > summary { color: var(--a-text); }
+
+/* Групи трохи відступають одна від одної */
+body.admin-v5 .admin-nav details + a { margin-top: 4px; }
+
+/* —— Топбар —— */
+
+body.admin-v5 .admin-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--a-topbar-h);
+  padding: 9px 22px;
+  border-bottom: 1px solid var(--a-line);
+  background: rgba(5, 7, 15, .82);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+
+body.admin-v5 .admin-topbar-title {
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.admin-v5 .admin-topbar-spacer { flex: 1 1 auto; min-width: 8px; }
+
+body.admin-v5 .admin-icon-btn {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--a-line);
+  border-radius: 11px;
+  background: rgba(12, 18, 34, .9);
+  color: #cfe0ff;
+  cursor: pointer;
+  transition: border-color .18s var(--a-ease), background .18s var(--a-ease);
+}
+
+body.admin-v5 .admin-icon-btn:hover { border-color: var(--a-line-strong); background: rgba(20, 30, 55, .95); }
+body.admin-v5 .admin-icon-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Мобільна кнопка меню */
+body.admin-v5 .admin-menu-btn { display: none; }
+
+/* Пошук */
+body.admin-v5 .admin-search {
+  position: relative;
+  flex: 1 1 240px;
+  max-width: 380px;
+  min-width: 0;
+}
+
+body.admin-v5 .admin-search input {
+  width: 100%;
+  height: 38px;
+  margin: 0;
+  padding: 0 12px 0 36px;
+  border: 1px solid var(--a-line);
+  border-radius: 11px;
+  background: rgba(10, 15, 28, .9);
+  color: var(--a-text);
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+body.admin-v5 .admin-search input::placeholder { color: var(--a-dim); }
+
+body.admin-v5 .admin-search input:focus {
+  outline: none;
+  border-color: rgba(63, 227, 255, .6);
+  box-shadow: 0 0 0 3px rgba(63, 227, 255, .14);
+}
+
+body.admin-v5 .admin-search > svg {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: var(--a-dim);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+body.admin-v5 .admin-search-results {
+  position: absolute;
+  z-index: 60;
+  left: 0;
+  right: 0;
+  top: calc(100% + 8px);
+  max-height: min(60vh, 360px);
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--a-line-strong);
+  border-radius: 14px;
+  background: rgba(8, 12, 24, .98);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, .6);
+}
+
+body.admin-v5 .admin-search-results[hidden] { display: none; }
+
+body.admin-v5 .admin-search-results a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  color: var(--a-text);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+body.admin-v5 .admin-search-results a:hover,
+body.admin-v5 .admin-search-results a.is-focused { background: rgba(70, 140, 255, .18); }
+body.admin-v5 .admin-search-results small { color: var(--a-dim); font-size: 11px; }
+body.admin-v5 .admin-search-empty { padding: 12px; color: var(--a-muted); font-size: 12.5px; text-align: center; }
+
+/* Роль та користувач */
+body.admin-v5 .admin-user {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 4px 4px 4px 10px;
+  border: 1px solid var(--a-line);
+  border-radius: 12px;
+  background: rgba(10, 15, 28, .72);
+}
+
+body.admin-v5 .admin-user-email {
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #c8d7f2;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+body.admin-v5 .admin-role {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 99px;
+  border: 1px solid transparent;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+body.admin-v5 .admin-role::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+}
+
+body.admin-v5 .admin-role.is-super {
+  color: #c9b6ff;
+  border-color: rgba(139, 123, 255, .42);
+  background: rgba(90, 66, 190, .22);
+}
+
+body.admin-v5 .admin-role.is-admin {
+  color: #7fe4ff;
+  border-color: rgba(63, 227, 255, .38);
+  background: rgba(20, 100, 140, .22);
+}
+
+body.admin-v5 .admin-role.is-support {
+  color: #8fe9c9;
+  border-color: rgba(63, 245, 200, .34);
+  background: rgba(20, 110, 90, .22);
+}
+
+body.admin-v5 .admin-role.is-viewer {
+  color: #b7c6e2;
+  border-color: rgba(150, 170, 200, .32);
+  background: rgba(60, 75, 100, .28);
+}
+
+/* —— Контент —— */
+
+body.admin-v5 .admin-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1180px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 24px 28px 56px;
+  box-sizing: border-box;
+}
+
+body.admin-v5 .admin-main > h1:first-child { margin-top: 4px; }
+
+body.admin-v5 .admin-main h1 {
+  margin: 0 0 6px;
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: clamp(24px, 3vw, 32px);
+  line-height: 1.12;
+  letter-spacing: -.025em;
+  font-weight: 700;
+}
+
+body.admin-v5 .admin-main h2 {
+  margin: 0 0 6px;
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 19px;
+  line-height: 1.25;
+  letter-spacing: -.015em;
+}
+
+body.admin-v5 .admin-main h3 { font-size: 15.5px; line-height: 1.3; margin: 0 0 6px; }
+
+body.admin-v5 .admin-main .lead {
+  margin: 0 0 14px;
+  max-width: 78ch;
+  color: var(--a-muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+body.admin-v5 .admin-main .muted { color: var(--a-muted); }
+body.admin-v5 .admin-main a { color: #8fd8ff; }
+body.admin-v5 .admin-main a:hover { color: #b8e9ff; }
+
+/* —— Картки та панелі —— */
+
+body.admin-v5 .admin-main .glass,
+body.admin-v5 .admin-main .glass-card,
+body.admin-v5 .admin-main .panel,
+body.admin-v5 .admin-main .card,
+body.admin-v5 .admin-main .client-card,
+body.admin-v5 .admin-main .side-row,
+body.admin-v5 .admin-main .user-stat,
+body.admin-v5 .admin-main .stat-card,
+body.admin-v5 .admin-main .metric,
+body.admin-v5 .admin-main .admin-metric,
+body.admin-v5 .admin-main .guide-card,
+body.admin-v5 .admin-main .detail-box,
+body.admin-v5 .admin-main .box {
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius-lg);
+  background:
+    linear-gradient(158deg, rgba(18, 26, 46, .82), rgba(7, 11, 22, .9));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), var(--a-shadow);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+}
+
+body.admin-v5 .admin-main .glass,
+body.admin-v5 .admin-main .glass-card,
+body.admin-v5 .admin-main .panel,
+body.admin-v5 .admin-main .card,
+body.admin-v5 .admin-main .client-card { padding: 18px 20px; }
+
+/* Панелі з готовим заголовком */
+body.admin-v5 .admin-main .panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+body.admin-v5 .admin-main .panel-title h2 { margin: 0; }
+
+/* Метрики */
+body.admin-v5 .admin-main .admin-metric,
+body.admin-v5 .admin-main .user-stat,
+body.admin-v5 .admin-main .stat-card,
+body.admin-v5 .admin-main .metric {
+  position: relative;
+  overflow: hidden;
+  padding: 16px 17px;
+  border-radius: var(--a-radius);
+}
+
+body.admin-v5 .admin-main .admin-metric strong,
+body.admin-v5 .admin-main .user-stat strong,
+body.admin-v5 .admin-main .stat-card strong,
+body.admin-v5 .admin-main .metric strong {
+  display: block;
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 27px;
+  line-height: 1.05;
+  letter-spacing: -.02em;
+  color: #f4f9ff;
+}
+
+body.admin-v5 .admin-main .admin-metric span,
+body.admin-v5 .admin-main .user-stat small,
+body.admin-v5 .admin-main .stat-card span,
+body.admin-v5 .admin-main .metric span {
+  display: block;
+  margin-top: 5px;
+  color: var(--a-muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+body.admin-v5 .admin-main .user-stat::after {
+  opacity: .22;
+  filter: blur(26px);
+}
+
+/* —— Таблиці —— */
+
+body.admin-v5 .admin-main table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12.5px;
+}
+
+body.admin-v5 .admin-main thead th {
+  position: sticky;
+  top: calc(var(--a-topbar-h) + 6px);
+  z-index: 2;
+  padding: 10px 13px;
+  border-bottom: 1px solid var(--a-line-strong);
+  background: #0b1223;
+  color: #93a8c9;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+}
+
+body.admin-v5 .admin-main tbody td {
+  padding: 11px 13px;
+  border-bottom: 1px solid rgba(255, 255, 255, .05);
+  vertical-align: middle;
+}
+
+body.admin-v5 .admin-main tbody tr:nth-child(even) td { background: rgba(255, 255, 255, .016); }
+body.admin-v5 .admin-main tbody tr:hover td { background: rgba(70, 140, 255, .09); }
+body.admin-v5 .admin-main tbody tr:last-child td { border-bottom: 0; }
+
+body.admin-v5 .admin-main .users-table-wrap,
+body.admin-v5 .admin-main .table-wrap {
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius);
+  background: rgba(255, 255, 255, .014);
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+body.admin-v5 .admin-main .users-table th,
+body.admin-v5 .admin-main .users-table td { border-color: rgba(255, 255, 255, .05); }
+
+/* —— Форми —— */
+
+body.admin-v5 .admin-main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+body.admin-v5 .admin-main select,
+body.admin-v5 .admin-main textarea,
+body.admin-v5 .wrap input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+body.admin-v5 .wrap select {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 10px 13px;
+  border: 1px solid var(--a-line);
+  border-radius: 12px;
+  background: rgba(9, 13, 26, .9);
+  color: var(--a-text);
+  font-family: inherit;
+  font-size: 13.5px;
+  transition: border-color .18s var(--a-ease), box-shadow .18s var(--a-ease);
+}
+
+/* Повну ширину даємо лише полям у групах — щоб не ламати тулбари з фільтрами. */
+body.admin-v5 .admin-main .field-group > input,
+body.admin-v5 .admin-main .field-group > select,
+body.admin-v5 .admin-main .field-group > textarea,
+body.admin-v5 .admin-main form > input:not([type="checkbox"]):not([type="radio"]),
+body.admin-v5 .wrap .field-group > input,
+body.admin-v5 .wrap .field-group > select {
+  width: 100%;
+}
+
+body.admin-v5 .admin-main textarea { min-height: 96px; resize: vertical; }
+
+body.admin-v5 .admin-main input::placeholder,
+body.admin-v5 .admin-main textarea::placeholder { color: var(--a-dim); }
+
+body.admin-v5 .admin-main input:focus,
+body.admin-v5 .admin-main select:focus,
+body.admin-v5 .admin-main textarea:focus,
+body.admin-v5 .wrap input:focus {
+  outline: none;
+  border-color: rgba(63, 227, 255, .6);
+  box-shadow: 0 0 0 3px rgba(63, 227, 255, .14);
+}
+
+body.admin-v5 .admin-main select option { background: #0b1223; color: var(--a-text); }
+
+body.admin-v5 .admin-main .field-group,
+body.admin-v5 .wrap .field-group { margin-top: 13px; }
+
+body.admin-v5 .admin-main .field-label,
+body.admin-v5 .wrap .field-label {
+  display: block;
+  margin-bottom: 6px;
+  color: #c3d3ec;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+body.admin-v5 .admin-main .err-text,
+body.admin-v5 .wrap .err-text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 107, 138, .38);
+  border-radius: 11px;
+  background: rgba(120, 22, 42, .32);
+  color: #ffb0bf;
+  font-size: 12.5px;
+}
+
+/* —— Кнопки —— */
+
+body.admin-v5 .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  color: #04121f;
+  background-image: linear-gradient(102deg, #6ff0ff, #3d9bff 52%, #8b7bff);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), 0 12px 28px rgba(45, 120, 255, .28);
+  cursor: pointer;
+  transition: transform .16s var(--a-ease), box-shadow .2s var(--a-ease), filter .2s var(--a-ease);
+}
+
+body.admin-v5 .btn:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 16px 34px rgba(45, 120, 255, .36); }
+body.admin-v5 .btn:active { transform: scale(.985); }
+
+body.admin-v5 .btn.ghost,
+body.admin-v5 .btn.secondary {
+  color: #d7e5ff;
+  border-color: var(--a-line-strong);
+  background-image: none;
+  background-color: rgba(12, 18, 34, .82);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+}
+
+body.admin-v5 .btn.ghost:hover,
+body.admin-v5 .btn.secondary:hover { background-color: rgba(20, 30, 55, .95); }
+
+body.admin-v5 .btn.danger {
+  color: #ffd9e1;
+  border-color: rgba(255, 107, 138, .45);
+  background-image: none;
+  background-color: rgba(110, 22, 40, .5);
+}
+
+body.admin-v5 .btn:disabled,
+body.admin-v5 .btn[disabled],
+body.admin-v5 .btn.is-disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+body.admin-v5 .btn.loading {
+  position: relative;
+  color: transparent !important;
+  pointer-events: none;
+}
+
+body.admin-v5 .btn.loading::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(4, 18, 31, .35);
+  border-top-color: #04121f;
+  border-radius: 50%;
+  animation: aSpin .7s linear infinite;
+}
+
+body.admin-v5 .btn.ghost.loading::after { border-color: rgba(215, 229, 255, .3); border-top-color: #d7e5ff; }
+
+@keyframes aSpin { to { transform: rotate(360deg); } }
+
+/* —— Бейджі, чипи, статуси —— */
+
+body.admin-v5 .status,
+body.admin-v5 .role-chip,
+body.admin-v5 .guide-tag,
+body.admin-v5 .badge,
+body.admin-v5 .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid var(--a-line);
+  border-radius: 99px;
+  background: rgba(16, 24, 44, .8);
+  color: #bed4f5;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+body.admin-v5 .status.ok,
+body.admin-v5 .status.active { color: #8ff0cf; border-color: rgba(63, 245, 200, .32); background: rgba(20, 110, 90, .22); }
+
+body.admin-v5 .status.warn,
+body.admin-v5 .status.pending { color: #ffd79a; border-color: rgba(255, 198, 92, .32); background: rgba(120, 88, 20, .24); }
+
+body.admin-v5 .status.bad,
+body.admin-v5 .status.blocked,
+body.admin-v5 .status.failed { color: #ffb3c2; border-color: rgba(255, 107, 138, .34); background: rgba(120, 22, 42, .26); }
+
+/* —— Порожні стани та скелетони —— */
+
+body.admin-v5 .admin-main .empty {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  padding: 34px 18px;
+  border: 1px dashed rgba(120, 170, 255, .22);
+  border-radius: var(--a-radius);
+  color: var(--a-muted);
+  font-size: 13px;
+  text-align: center;
+  background: rgba(8, 12, 24, .5);
+}
+
+body.admin-v5 .admin-main .shimmer,
+body.admin-v5 .admin-main .skeleton {
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius);
+  background: linear-gradient(100deg, rgba(255, 255, 255, .025) 20%, rgba(120, 190, 255, .085) 42%, rgba(255, 255, 255, .025) 64%);
+  background-size: 230% 100%;
+  animation: aShimmer 1.4s linear infinite;
+}
+
+@keyframes aShimmer { to { background-position: -230% 0; } }
+
+/* —— Вкладки контексту (підзаголовки розділів) —— */
+
+body.admin-v5 .admin-context-nav {
+  display: flex;
+  gap: 5px;
+  margin: 4px 0 18px;
+  padding: 5px;
+  border: 1px solid var(--a-line);
+  border-radius: 14px;
+  background: rgba(8, 12, 24, .72);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+body.admin-v5 .admin-context-nav::-webkit-scrollbar { display: none; }
+
+body.admin-v5 .admin-context-nav a {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 13px;
+  border-radius: 10px;
+  color: var(--a-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+body.admin-v5 .admin-context-nav a:hover { color: var(--a-text); background: rgba(255, 255, 255, .05); }
+
+body.admin-v5 .admin-context-nav a.active {
+  color: #eafcff;
+  background: linear-gradient(100deg, rgba(61, 139, 255, .3), rgba(139, 123, 255, .24));
+  box-shadow: inset 0 0 0 1px rgba(120, 200, 255, .22);
+}
+
+/* —— Мобільний drawer —— */
+
+body.admin-v5 .admin-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(2, 4, 10, .62);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .24s var(--a-ease), visibility .24s;
+}
+
+body.admin-v5.admin-drawer-open .admin-scrim { opacity: 1; visibility: visible; }
+body.admin-v5.admin-drawer-open { overflow: hidden; }
+
+/* —— Адаптив —— */
+
+@media (max-width: 1100px) {
+  body.admin-v5 .admin-shell { grid-template-columns: minmax(0, 1fr); }
+
+  body.admin-v5 .admin-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 80;
+    width: min(86vw, 300px);
+    max-width: 300px;
+    height: 100%;
+    height: 100dvh;
+    transform: translateX(-104%);
+    transition: transform .28s var(--a-ease);
+    border-right: 1px solid var(--a-line-strong);
+    box-shadow: 26px 0 70px rgba(0, 0, 0, .6);
+  }
+
+  body.admin-v5.admin-drawer-open .admin-sidebar { transform: none; }
+
+  body.admin-v5 .admin-menu-btn { display: grid; }
+
+  body.admin-v5 .admin-topbar { padding: 9px 16px; }
+  body.admin-v5 .admin-main { padding: 20px 18px 52px; }
+}
+
+@media (max-width: 760px) {
+  body.admin-v5 { --a-topbar-h: 96px; }
+
+  body.admin-v5 .admin-topbar {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding: 9px 14px 11px;
+  }
+
+  body.admin-v5 .admin-topbar-title { flex: 1 1 auto; font-size: 14px; }
+
+  body.admin-v5 .admin-search {
+    order: 5;
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  body.admin-v5 .admin-user { border: 0; padding: 0; background: none; gap: 7px; }
+  body.admin-v5 .admin-user-email { display: none; }
+  body.admin-v5 .admin-user .admin-role { font-size: 9.5px; padding: 4px 8px; }
+
+  body.admin-v5 .admin-main { padding: 16px 14px 48px; }
+  body.admin-v5 .admin-main h1 { font-size: 23px; }
+
+  body.admin-v5 .admin-main .glass,
+  body.admin-v5 .admin-main .glass-card,
+  body.admin-v5 .admin-main .panel,
+  body.admin-v5 .admin-main .card,
+  body.admin-v5 .admin-main .client-card { padding: 15px 15px; border-radius: 18px; }
+
+  /* Таблиці не ламають верстку: горизонтальний скрол усередині контейнера */
+  body.admin-v5 .admin-main table { display: block; max-width: 100%; overflow-x: auto; white-space: nowrap; }
+  body.admin-v5 .admin-main thead th { position: static; }
+
+  body.admin-v5 .admin-main .user-stats,
+  body.admin-v5 .admin-main .admin-metrics,
+  body.admin-v5 .admin-main .users-toolbar { grid-template-columns: 1fr 1fr !important; }
+
+  body.admin-v5 .admin-main .users-toolbar input { grid-column: 1 / -1; }
+  body.admin-v5 .admin-main .users-toolbar .btn { grid-column: 1 / -1; width: 100%; }
+}
+
+@media (max-width: 460px) {
+  body.admin-v5 .admin-main .user-stats,
+  body.admin-v5 .admin-main .admin-metrics { grid-template-columns: 1fr !important; }
+
+  body.admin-v5 .admin-main .users-toolbar { grid-template-columns: 1fr !important; }
+
+  body.admin-v5 .admin-context-nav { margin: 0 -2px 14px; }
+}
+
+/* —— Дрібниці —— */
+
+body.admin-v5 .admin-main img { max-width: 100%; height: auto; }
+
+/* Сторінкові sticky-панелі не мають ховатися під топбаром. */
+body.admin-v5 .admin-main .preview-wrap {
+  position: sticky;
+  top: calc(var(--a-topbar-h) + 12px);
+  z-index: 1;
+}
+body.admin-v5 .admin-main pre { max-width: 100%; overflow-x: auto; }
+body.admin-v5 .admin-main code { white-space: pre-wrap; word-break: break-word; }
+
+body.admin-v5 .admin-main hr,
+body.admin-v5 .admin-main .divider {
+  height: 1px;
+  margin: 16px 0;
+  border: 0;
+  background: linear-gradient(90deg, transparent, rgba(120, 180, 255, .28), transparent);
+}
+
+/* Форма входу (admin-login.html) */
+body.admin-v5 .wrap {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 40px 20px 60px;
+}
+
+body.admin-v5 .wrap .brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 800;
+}
+
+body.admin-v5 .wrap .brand .mark {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: linear-gradient(140deg, #7cf0ff, #3d8bff 52%, #8b7bff);
+  box-shadow: 0 10px 26px rgba(50, 130, 255, .32);
+}
+
+body.admin-v5 .wrap .glass { padding: 18px; border-radius: var(--a-radius); border: 1px solid var(--a-line); background: rgba(10, 15, 28, .82); }
+
+/* —— Reduced motion —— */
+
+@media (prefers-reduced-motion: reduce) {
+  body.admin-v5 *,
+  body.admin-v5 *::before,
+  body.admin-v5 *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

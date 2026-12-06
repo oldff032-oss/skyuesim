@@ -1,19 +1,37 @@
 <!doctype html>
 <html lang="uk">
-<head>
+<head><script src="theme.js"></script>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Профіль — Signal</title><link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="experience.css"><link rel="manifest" href="/manifest.json"><script src="pwa.js"></script>
-<link rel="stylesheet" href="cosmic.css"></head>
+<link rel="stylesheet" href="cosmic.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="profile.css"></head>
 <body class="xp-page has-bottomnav signal-vision vision-profile cosmic cosmic-enter">
-  <main class="xp-wrap profile-v3-wrap">
-    <header class="xp-head profile-v3-head vision-header"><a class="vision-brand" href="dashboard.html"><img class="xp-logo" src="assets/logo.webp" alt="Signal"><span><b>Signal</b><small>eSIM для подорожей</small></span></a><span class="xp-head-spacer"></span><a id="notificationButton" class="xp-icon-button profile-v3-bell" href="notifications.html" aria-label="Сповіщення"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="badge" class="xp-notification-dot" aria-live="polite" hidden></span></a></header>
+  <main class="xp-wrap pv7-wrap">
+    <header class="pv7-hero profile-v3-hero" aria-label="Мій профіль">
+      <div class="pv7-avatar-wrap">
+        <div id="currentAvatar" class="pv7-avatar" role="img" aria-label="Фото профілю">S</div>
+        <label class="pv7-avatar-edit" for="avatarInput" aria-label="Змінити фото" title="Змінити фото"><svg viewBox="0 0 24 24"><path d="M8 7 9.5 5h5L16 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3Z"/><circle cx="12" cy="13" r="4"/></svg></label>
+      </div>
+      <div class="pv7-identity">
+        <h1 id="profileName" class="pv7-name">Signal Traveler</h1>
+        <p id="profileEmail" class="pv7-email">Завантажуємо профіль…</p>
+      </div>
+      <div class="pv7-actions">
+        <button id="shareProfile" class="pv7-action" type="button" aria-label="Поділитися профілем" title="Поділитися"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.3M8.3 13.2l7.4 4.3"/></svg><span class="pv7-sr">Поділитися</span></button>
+        <a id="notificationButton" class="pv7-action profile-v3-bell" href="notifications.html" aria-label="Сповіщення"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="badge" class="xp-notification-dot" aria-live="polite" hidden></span></a>
+      </div>
+      <div class="pv7-meta">
+        <span id="profileStatus" class="pv7-status" data-tone="idle"><i></i><span id="profileStatusText">Профіль</span></span>
+        <span id="profileMember" class="pv7-member" hidden></span>
+        <button id="removePhoto" class="pv7-photo-remove" type="button" onclick="removeProfilePhoto()" hidden>Прибрати фото</button>
+      </div>
+    </header>
     <input id="avatarInput" type="file" accept="image/*,.heic,.heif" hidden>
-    <div id="content"><div class="xp-skeleton profile-v3-skeleton"></div><div class="xp-skeleton" style="height:230px;margin-top:16px"></div></div>
+    <div id="content"><div class="xp-skeleton pv7-skeleton"></div><div class="xp-skeleton" style="height:210px;margin-top:12px"></div></div>
   </main>
   <nav class="bottomnav" aria-label="Головна навігація"><a href="dashboard.html" aria-label="Головна"><span class="nav-icon"><svg class="nav-art nav-vector" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3l8.5 7.5"/><path d="M5.5 9.3V21h13V9.3M9.5 21v-6h5v6"/></svg></span></a><a href="plans.html" aria-label="Тарифи"><span class="nav-icon"><svg class="nav-art nav-vector" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3c2.5 2.6 3.8 5.6 3.8 9S14.5 18.4 12 21M12 3C9.5 5.6 8.2 8.6 8.2 12s1.3 6.4 3.8 9"/></svg></span></a><a href="usage.html" aria-label="Витрати"><span class="nav-icon"><svg class="nav-art nav-vector" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V5M16 20v-8M22 20V3M2 20h21"/></svg></span></a><a href="profile.html" class="active" aria-label="Профіль"><span class="nav-icon"><svg class="nav-art nav-vector" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21c.4-4.6 2.8-7 7-7s6.6 2.4 7 7"/></svg></span></a></nav>
   <script src="config.js"></script><script src="experience.js"></script>
   <script>
-    const content=document.getElementById('content'),badge=document.getElementById('badge'),notificationButton=document.getElementById('notificationButton'),avatarInput=document.getElementById('avatarInput');
+    const content=document.getElementById('content'),badge=document.getElementById('badge'),notificationButton=document.getElementById('notificationButton'),avatarInput=document.getElementById('avatarInput'),profileStatus=document.getElementById('profileStatus'),profileStatusText=document.getElementById('profileStatusText'),profileMember=document.getElementById('profileMember'),removePhotoButton=document.getElementById('removePhoto'),shareButton=document.getElementById('shareProfile');
     let currentProfile=null,photoBusy=false,heicWorker=null,heicSequence=0;
     const heicJobs=new Map();
     const icon=name=>({
@@ -27,14 +45,16 @@
       help:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.5 2.5 0 1 1 3.4 2.3c-.9.4-1.1 1-1.1 1.8M12 17h.01"/></svg>',
       shield:'<svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5.1-3.1 8.5-8 10-4.9-1.5-8-4.9-8-10V6l8-3Z"/><path d="m9 12 2 2 4-5"/></svg>',
       theme:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9 7 7m10 10 2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>',
+      language:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3c2.4 2.6 3.6 5.6 3.6 9S14.4 18.4 12 21M12 3C9.6 5.6 8.4 8.6 8.4 12S9.6 18.4 12 21"/></svg>',
       savings:'<svg viewBox="0 0 24 24"><path d="M4 19V9m5 10V5m5 14v-7m5 7V3"/></svg>',
       planner:'<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.6V4M4 8.6h4.6M12 7v5l3 2"/></svg>',
       bell:'<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>',
       camera:'<svg viewBox="0 0 24 24"><path d="M8 7 9.5 5h5L16 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3Z"/><circle cx="12" cy="13" r="4"/></svg>',
-      map:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3C9.5 5.6 8.2 8.6 8.2 12s1.3 6.4 3.8 9"/></svg>'
+      map:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3C9.5 5.6 8.2 8.6 8.2 12s1.3 6.4 3.8 9"/></svg>',
+      history:'<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.6V4"/><path d="M4 8.6h4.6M12 8v4.6l3 1.8"/></svg>'
     })[name]||'';
-    const row=(href,name,title,subtitle)=>`<a class="xp-menu-item profile-v3-row" href="${href}"><span class="xp-menu-icon">${icon(name)}</span><span class="xp-menu-copy"><b>${title}</b><span>${subtitle}</span></span><span class="xp-menu-arrow">›</span></a>`;
-    const quick=(href,name,title,subtitle)=>`<a class="profile-v3-quick" href="${href}"><span class="profile-v3-quick-icon">${icon(name)}</span><span><b>${title}</b><small>${subtitle}</small></span><i>›</i></a>`;
+    const row=(href,name,title,subtitle)=>`<a class="pv7-row" href="${href}"><span class="pv7-row-icon">${icon(name)}</span><span class="pv7-row-copy"><b>${title}</b><small>${subtitle}</small></span><span class="pv7-row-arrow" aria-hidden="true">›</span></a>`;
+    const quick=(href,name,title,subtitle)=>`<a class="pv7-quick" href="${href}"><span class="pv7-quick-icon">${icon(name)}</span><span class="pv7-quick-copy"><b>${title}</b><small>${subtitle}</small></span></a>`;
     const statusLabel=value=>({active:'Активна',ready:'Готова',available:'Готова',pending:'Готується',provisioning:'Готується',suspended:'Призупинена',expired:'Завершена',revoked:'Відкликана',used_up:'Використана'}[String(value||'').toLowerCase()]||'Перевіряється');
     const localData=value=>String(value||'').replace(/\sGB\b/i,' ГБ').replace('.',',');
     function setNotificationBadge(unread){
@@ -45,34 +65,95 @@
       notificationButton.setAttribute('aria-label',hasUnread?`Сповіщення: ${count} непрочитаних`:'Сповіщення');
     }
     async function refreshNotificationBadge(){try{const notifications=await xpFetch('/api/account/notifications');setNotificationBadge(notifications.unread);return notifications}catch{return {unread:0,items:[]}}}
+
+    // Статус показуємо одним чипом, щоб він не наїжджав на аватар.
+    function profileStatusChip(data,deck){
+      const active=deck?.active||{},raw=String(active.status||data?.plan?.status||'').toLowerCase();
+      if(['active','installed','ready','available'].includes(raw))return {tone:'ok',label:'Активна eSIM'};
+      if(active.title||data?.plan?.name)return {tone:'warn',label:`eSIM ${statusLabel(raw).toLowerCase()}`};
+      return {tone:'idle',label:'Без підписки'};
+    }
+
+    // QR показуємо лише якщо сервер уже віддав готове зображення — власного енкодера немає.
+    function findProfileQr(data={},deck={}){
+      const candidates=[data?.qrCodeUrl,data?.identity?.qrCodeUrl,deck?.active?.qrCodeUrl,deck?.active?.qr?.imageUrl,deck?.qrCodeUrl];
+      const src=candidates.find(value=>typeof value==='string'&&(value.startsWith('data:image/')||/^https:\/\//i.test(value)));
+      if(!src)return null;
+      return {src,label:deck?.active?.title||data?.plan?.name||'eSIM Signal'};
+    }
+
+    function applyIdentity(identity={}){
+      const name=identity.displayName||'Signal Traveler',avatar=document.getElementById('currentAvatar');
+      document.getElementById('profileName').textContent=name;
+      document.getElementById('profileEmail').textContent=identity.email||'';
+      if(identity.avatarDataUrl){avatar.textContent='';avatar.style.backgroundImage=`url("${identity.avatarDataUrl}")`;avatar.classList.add('has-photo');removePhotoButton.hidden=false}
+      else{avatar.textContent=name.trim().charAt(0).toUpperCase()||'S';avatar.style.backgroundImage='';avatar.classList.remove('has-photo');removePhotoButton.hidden=true}
+      if(identity.memberSince){
+        const date=new Date(identity.memberSince);
+        profileMember.hidden=Number.isNaN(date.getTime());
+        profileMember.textContent=Number.isNaN(date.getTime())?'':`З нами з ${String(date.getMonth()+1).padStart(2,'0')}.${date.getFullYear()}`;
+      }else{profileMember.hidden=true}
+    }
+
     function renderProfile(data,notifications,deck){
       currentProfile=data;
-      const i=data.identity||{},s=data.stats||{},a=deck.active||{},percent=Math.max(0,Math.min(100,Number(a.remainingPercent??100))),ringValue=a.totalLabel==='Безлімітний інтернет'?'∞':`${Math.round(percent)}%`,hasPhoto=Boolean(i.avatarDataUrl),name=i.displayName||'Signal Traveler';
+      const i=data.identity||{},s=data.stats||{},a=deck.active||{},percent=Math.max(0,Math.min(100,Number(a.remainingPercent??100))),ringValue=a.totalLabel==='Безлімітний інтернет'?'∞':`${Math.round(percent)}%`;
+      applyIdentity(i);
+      const status=profileStatusChip(data,deck);
+      profileStatus.dataset.tone=status.tone;
+      profileStatusText.textContent=status.label;
+      const hasPlan=Boolean(a.title||data.plan?.name);
+      const kicker=hasPlan?'АКТИВНИЙ ПАКЕТ':'E-SIM';
+      const esimHref=hasPlan?'esim-management.html':'plans.html';
+      const qr=findProfileQr(data,deck);
       content.innerHTML=`
-        <section class="profile-v3-hero vision-profile-hero">
-          <div class="profile-v3-photo-column">
-            <div class="profile-v3-avatar-wrap"><div id="currentAvatar" class="profile-v3-avatar" role="img" aria-label="Фото профілю">${hasPhoto?'':xpEsc(name[0].toUpperCase())}</div><label class="profile-v3-camera" for="avatarInput" aria-label="Змінити фото">${icon('camera')}</label></div>
-          </div>
-          <div class="profile-v3-identity"><small>МІЙ ПРОФІЛЬ</small><h1>${xpEsc(name)}</h1><p>${xpEsc(i.email)}</p><a class="profile-v3-tier" href="signal-club.html">✦ ${xpEsc(s.tier)} · ${xpEsc(s.points)} Points <span>›</span></a></div>
-          <div class="vision-photo-actions"><label class="vision-photo-edit" for="avatarInput">Змінити фото</label>${hasPhoto?'<button class="profile-v3-photo-remove" type="button" onclick="removeProfilePhoto()">Прибрати</button>':''}</div>
-        </section>
-        <a class="profile-v3-package vision-profile-package" href="esim-management.html">
-          <div class="profile-v3-ring" style="--remaining:${percent}"><span><strong>${xpEsc(ringValue)}</strong><small>ЗАЛИШИЛОСЬ</small></span></div>
-          <div class="profile-v3-package-copy"><small>АКТИВНИЙ ПАКЕТ</small><h2>${xpEsc(a.title||data.plan?.name||'Моя eSIM')}</h2><strong>${xpEsc(localData(a.dataLabel||(data.plan?.remainingGb==null?'Безліміт':`${data.plan.remainingGb} GB`)))}</strong><p>${xpEsc(a.daysLabel||statusLabel(data.plan?.status))}</p></div>
-          <div class="profile-v3-package-state"><b>● ${xpEsc(statusLabel(a.status||data.plan?.status))}</b><span>›</span></div>
+        <a class="pv7-esim" href="${esimHref}">
+          <span class="pv7-ring" style="--remaining:${percent}"><b>${xpEsc(ringValue)}</b></span>
+          <span class="pv7-esim-copy"><small>${kicker}</small><strong>${xpEsc(a.title||data.plan?.name||'Немає активної eSIM')}</strong><span>${xpEsc(hasPlan?`${localData(a.dataLabel||'—')} · ${a.daysLabel||statusLabel(data.plan?.status)}`:'Оформи пакет, щоб вийти в мережу')}</span></span>
+          <span class="pv7-chip ${status.tone}">${xpEsc(hasPlan?statusLabel(a.status||data.plan?.status):'Обрати')}</span>
         </a>
-        <section class="profile-v3-quick-grid vision-profile-quick" aria-label="Швидкі дії">${quick('esim-management.html','sim','Моя eSIM','Керування')}${quick('usage.html','usage','Витрати','Статистика')}</section>
-        <div class="xp-section-kicker profile-v3-kicker">НАЛАШТУВАННЯ</div>
-        <section class="xp-panel xp-menu profile-v3-menu vision-profile-menu">${row('account-settings.html','shield','Центр безпеки','PIN, Face ID та активні сесії')}${row('language.html','theme','Мова','Українська · English')}${row('notifications.html','bell','Сповіщення',notifications.unread?`${notifications.unread} непрочитаних`:'Усе прочитано')}${row('language.html','theme','Вигляд','Космічна тема Signal')}</section>
-        <div class="xp-section-kicker profile-v3-kicker">ДОПОМОГА ТА ІНШЕ</div>
-        <section class="xp-panel xp-menu profile-v3-menu vision-profile-menu">${row('map.html','map','Карта покриття','Країни, регіони та живі пакети')}${row('support.html','help','Підтримка','Допомога та звернення')}${row('payments.html','card','Оплата й підписка','Картка, чеки та пакети')}</section>
-        <details class="profile-v3-more"><summary>Більше можливостей <span>⌄</span></summary><section class="xp-panel xp-menu profile-v3-menu">${row('signal-club.html','crown','Signal Club','Бонуси та переваги')}${row('signal-passport.html','passport','Signal Passport','Країни та історія')}${row('family-center.html','family','Сім’я','eSIM для близьких')}${row('savings.html','savings','Моя економія','Орієнтовна вигода')}${row('travel-assistant.html','planner','Планувальник','Майбутні подорожі')}${row('activity.html','planner','Історія активності','Усі події акаунта')}</section></details>
-        <button id="logout" class="profile-v3-logout" type="button">Вийти з акаунта</button>`;
-      const avatar=document.getElementById('currentAvatar');if(hasPhoto)avatar.style.backgroundImage=`url("${i.avatarDataUrl}")`;
+        ${qr?`<figure class="pv7-qr"><img src="${xpEsc(qr.src)}" alt="QR-код eSIM ${xpEsc(qr.label)}" width="150" height="150" loading="lazy" decoding="async"><figcaption><b>QR-код eSIM</b><span>${xpEsc(qr.label)} · відкрий у «Моїй eSIM»</span></figcaption></figure>`:''}
+        <section class="profile-v3-quick-grid pv7-quick-grid" aria-label="Швидкі дії">${quick('esim-management.html','sim','Моя eSIM','Керування')}${quick('usage.html','usage','Витрати','Статистика')}</section>
+
+        <section class="pv7-group" aria-labelledby="pv7-account">
+          <h2 class="pv7-group-title" id="pv7-account">Акаунт</h2>
+          <div class="pv7-list">${row('account-settings.html','shield','Безпека','PIN, Face ID та сесії')}${row('language.html','language','Мова','Українська · English')}${row('notifications.html','bell','Сповіщення',notifications.unread?`${notifications.unread} непрочитаних`:'Усе прочитано')}${row('language.html','theme','Вигляд','Космічна тема Signal')}</div>
+        </section>
+
+        <section class="pv7-group" aria-labelledby="pv7-plan">
+          <h2 class="pv7-group-title" id="pv7-plan">Підписка</h2>
+          <div class="pv7-list">${row('payments.html','card','Оплата й підписка','Картка, чеки та квитанції')}${row('plans.html','tiers','Тарифи','Змінити або поповнити')}${row('map.html','map','Карта покриття','Країни та живі пакети')}${row('savings.html','savings','Моя економія','Орієнтовна вигода')}</div>
+        </section>
+
+        <section class="pv7-group" aria-labelledby="pv7-more">
+          <h2 class="pv7-group-title" id="pv7-more">Ще</h2>
+          <div class="pv7-list">${row('signal-club.html','crown','Signal Club',`${xpEsc(s.tier)} · ${xpEsc(s.points)} Points`)}${row('signal-passport.html','passport','Signal Passport',`${Number(s.countries)||0} країн у паспорті`)}${row('family-center.html','family','Сім’я','eSIM для близьких')}${row('activity.html','history','Історія','Усі події акаунта')}${row('travel-assistant.html','planner','Планувальник','Майбутні подорожі')}${row('support.html','help','Підтримка','Звернення та допомога')}</div>
+        </section>
+
+        <button id="logout" class="pv7-logout" type="button">Вийти з акаунта</button>`;
       document.getElementById('logout').onclick=()=>{localStorage.removeItem('signal_session_token');localStorage.removeItem('signal_email');location.href='login.html'};
     }
+
+    async function copyShareText(text){
+      if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);return}
+      const area=document.createElement('textarea');area.value=text;area.setAttribute('readonly','');area.style.position='fixed';area.style.top='0';area.style.opacity='0';
+      document.body.appendChild(area);area.select();
+      try{document.execCommand('copy')}finally{area.remove()}
+    }
+    async function shareProfile(){
+      const identity=currentProfile?.identity||{},name=identity.displayName||'Signal Traveler',url=`${location.origin}/`,text=`${name} — мій профіль у Signal eSIM. Приєднуйся: ${url}`;
+      try{
+        if(navigator.share){await navigator.share({title:'Signal eSIM',text,url});return}
+        await copyShareText(text);xpToast('Посилання на профіль скопійовано');
+      }catch(error){
+        if(error&&error.name==='AbortError')return;
+        try{await copyShareText(text);xpToast('Посилання на профіль скопійовано')}catch{xpToast('Не вдалося поділитися профілем')}
+      }
+    }
+    shareButton.addEventListener('click',shareProfile);
+
     async function loadProfile(){
-      content.innerHTML='<div class="xp-skeleton profile-v3-skeleton"></div><div class="xp-skeleton" style="height:230px;margin-top:16px"></div>';
+      content.innerHTML='<div class="xp-skeleton pv7-skeleton"></div><div class="xp-skeleton" style="height:210px;margin-top:12px"></div>';
       try{const [data,notifications,deck]=await Promise.all([xpFetch('/api/account/profile-overview'),xpFetch('/api/account/notifications'),xpFetch('/api/account/home-deck')]);setNotificationBadge(notifications.unread);renderProfile(data,notifications,deck)}
       catch(error){content.innerHTML=`<div class="xp-empty xp-panel"><i>↻</i><h2>Профіль не завантажився</h2><p class="xp-muted">${xpEsc(error.message)}</p><button class="xp-btn secondary" style="margin-top:14px" onclick="loadProfile()">Спробувати ще раз</button></div>`}
     }

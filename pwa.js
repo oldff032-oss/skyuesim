@@ -32,7 +32,7 @@ const signalLockGateExcluded=new Set([...signalAuthPages,'security-recovery.html
 const signalShouldGateImmediately=Boolean(localStorage.getItem('signal_session_token'))&&!signalLockGateExcluded.has(signalCurrentPage)&&!signalCurrentPage.startsWith('admin-');
 if(signalShouldGateImmediately&&!sessionStorage.getItem(`signal_app_unlocked:${localStorage.getItem('signal_session_token')}`)){
   document.documentElement.classList.add('signal-lock-pending');
-  const gateStyle=document.createElement('style');gateStyle.id='signal-lock-gate-style';gateStyle.textContent=`html.signal-lock-pending{min-height:100%;background:#020611 url('/assets/earth.webp') center/cover fixed no-repeat!important}html.signal-lock-pending:before{content:"";position:fixed;z-index:2147483645;inset:0;background:linear-gradient(180deg,rgba(1,6,17,.15),rgba(1,6,17,.72)),radial-gradient(circle at 50% 18%,rgba(34,190,255,.22),transparent 32%)}html.signal-lock-pending:after{content:"";position:fixed;z-index:2147483646;left:50%;top:42%;width:82px;height:82px;border-radius:24px;background:#071126 url('/assets/logo.webp') center/cover no-repeat;box-shadow:0 0 45px rgba(45,169,255,.62);transform:translate(-50%,-50%);animation:signalLockGatePulse 1.35s ease-in-out infinite}html.signal-lock-pending body{opacity:0!important;pointer-events:none!important}@keyframes signalLockGatePulse{50%{transform:translate(-50%,-50%) scale(1.06);filter:brightness(1.18)}}@media(prefers-reduced-motion:reduce){html.signal-lock-pending:after{animation:none}}`;
+  const gateStyle=document.createElement('style');gateStyle.id='signal-lock-gate-style';gateStyle.textContent=`html.signal-lock-pending{min-height:100%;background:radial-gradient(circle at 50% 18%,#0c2a5c,#020611 64%)!important}html.signal-lock-pending:before{content:"";position:fixed;z-index:2147483645;inset:0;background:linear-gradient(180deg,rgba(1,6,17,.15),rgba(1,6,17,.72)),radial-gradient(circle at 50% 18%,rgba(34,190,255,.22),transparent 32%)}html.signal-lock-pending:after{content:"";position:fixed;z-index:2147483646;left:50%;top:42%;width:82px;height:82px;border-radius:24px;background:#071126 url('/assets/logo.webp') center/cover no-repeat;box-shadow:0 0 45px rgba(45,169,255,.62);transform:translate(-50%,-50%);animation:signalLockGatePulse 1.35s ease-in-out infinite}html.signal-lock-pending body{opacity:0!important;pointer-events:none!important}@keyframes signalLockGatePulse{50%{transform:translate(-50%,-50%) scale(1.06);filter:brightness(1.18)}}@media(prefers-reduced-motion:reduce){html.signal-lock-pending:after{animation:none}}`;
   document.head.append(gateStyle);
 }
 function signalMountAuthExperience(){
@@ -148,7 +148,7 @@ async function signalConsumeMaintenancePreviewCode(){
   url.searchParams.delete('maintenance_preview');history.replaceState(null,'',`${url.pathname}${url.search}${url.hash}`);
   try{const response=await signalOriginalFetch(`${API_URL}/api/maintenance-preview/exchange`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code}),cache:'no-store'}),data=await response.json();if(!response.ok)throw Error(data.error||'Preview failed');sessionStorage.setItem('signal_maintenance_preview_token',data.previewToken);sessionStorage.setItem('signal_maintenance_preview_expires',data.expiresAt);location.replace(url.href);return true;}catch{return false;}
 }
-const SIGNAL_FRONTEND_VERSION='6.0.0',SIGNAL_SW_VERSION='v120',SIGNAL_CACHE_VERSION='signal-v120-cosmic';
+const SIGNAL_FRONTEND_VERSION='7.0.0',SIGNAL_SW_VERSION='v121',SIGNAL_CACHE_VERSION='signal-v121-cosmic7';
 window.SIGNAL_APP_VERSION=SIGNAL_FRONTEND_VERSION;
 window.addEventListener('load',async()=>{
   if(typeof API_URL==='undefined')return;
@@ -362,3 +362,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     console.warn('App lock is temporarily unavailable:', error.message);
   }
 });
+
+// signalEdgeBack — свайп від лівого краю повертає назад (жести v7).
+(function(){if(!('ontouchstart' in window))return;var sx=0,sy=0,tracking=false;addEventListener('touchstart',function(event){try{var touch=event.touches[0];if(!touch||touch.clientX>28)return;if(event.target.closest&&event.target.closest('input,textarea,select,[data-no-swipe]'))return;tracking=true;sx=touch.clientX;sy=touch.clientY;}catch(error){}},{passive:true});addEventListener('touchend',function(event){if(!tracking)return;tracking=false;var touch=event.changedTouches&&event.changedTouches[0];if(!touch)return;var dx=touch.clientX-sx,dy=Math.abs(touch.clientY-sy);if(dx>72&&dy<56){if(history.length>1){history.back();}else{location.href='dashboard.html';}}},{passive:true});})();

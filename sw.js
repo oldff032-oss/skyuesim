@@ -7,7 +7,7 @@
 //     з кешу, оновлення у фонi;
 //   • /api/* нiколи не кешується — данi акаунта завжди свiжi.
 
-const VERSION = 'signal-v120-cosmic';
+const VERSION = 'signal-v121-cosmic7';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 const NAV_TIMEOUT = 3500;
@@ -29,7 +29,8 @@ const SHELL = [
   '/dashboard.html',
   '/profile.html',
   '/plans.html',
-  '/map.html',
+  '/theme.js',
+  '/theme.css',
   '/usage.html',
   '/travel-assistant.html',
   '/esim-topup.html',
@@ -57,6 +58,10 @@ const SHELL = [
   '/config.js',
   '/experience.js',
   '/i18n.js',
+  '/cosmic.css',
+  '/support.css',
+  '/profile.css',
+  '/admin-theme.css',
   '/manifest.json',
   '/assets/logo.webp',
   '/icon-192.png',

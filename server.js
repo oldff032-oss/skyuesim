@@ -915,7 +915,27 @@ app.put('/api/account/profile', requireUserSession, async (req, res) => {
 
 app.get('/api/account/preferences', requireUserSession, (req, res) => {
   const user = getUser(req.userEmail) || {}, preferences = user.preferences || {};
-  res.json({ trafficAlertThresholds: notificationPolicy.normalizeThresholds(preferences.trafficAlertThresholds), availableTrafficAlertThresholds:notificationPolicy.AVAILABLE_TRAFFIC_THRESHOLDS, marketingEmails:preferences.marketingEmails===true, language:user.language || 'uk' });
+  res.json({ trafficAlertThresholds: notificationPolicy.normalizeThresholds(preferences.trafficAlertThresholds), availableTrafficAlertThresholds:notificationPolicy.AVAILABLE_TRAFFIC_THRESHOLDS, marketingEmails:preferences.marketingEmails===true, language:user.language || 'uk', theme:user.theme || 'cosmos' });
+});
+
+// Мова та тема зберігаються в профілі, щоб застосунок виглядав однаково
+// на всіх пристроях користувача.
+const ACCOUNT_THEMES = ['cosmos', 'nebula', 'aurora', 'ember'];
+const ACCOUNT_LANGUAGES = ['uk', 'en', 'cs'];
+app.put('/api/account/preferences', requireUserSession, (req, res) => {
+  const body = req.body || {}, patch = {};
+  if (body.theme !== undefined) {
+    if (!ACCOUNT_THEMES.includes(String(body.theme))) return res.status(400).json({ error: 'Невідома тема', code: 'THEME_UNKNOWN' });
+    patch.theme = String(body.theme);
+  }
+  if (body.language !== undefined) {
+    if (!ACCOUNT_LANGUAGES.includes(String(body.language))) return res.status(400).json({ error: 'Невідома мова', code: 'LANGUAGE_UNKNOWN' });
+    patch.language = String(body.language);
+  }
+  if (!Object.keys(patch).length) return res.status(400).json({ error: 'Немає що зберігати', code: 'EMPTY_PATCH' });
+  saveUser(req.userEmail, patch);
+  const user = getUser(req.userEmail) || {};
+  res.json({ ok: true, theme: user.theme || 'cosmos', language: user.language || 'uk' });
 });
 
 app.post('/api/account/diagnostics', requireUserSession, (req, res) => {

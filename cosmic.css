@@ -35,18 +35,18 @@ body.cosmic:not(.cosmic-keep-photo) {
   background-color: var(--space-void) !important;
   background-image:
     /* зорі — дрібні, середні, великі */
-    radial-gradient(1px 1px at 18% 22%, rgba(219, 233, 255, .85), transparent 100%),
+    radial-gradient(1px 1px at 18% 22%, var(--star-tint), transparent 100%),
     radial-gradient(1px 1px at 72% 12%, rgba(255, 255, 255, .75), transparent 100%),
     radial-gradient(1.2px 1.2px at 44% 61%, rgba(190, 220, 255, .7), transparent 100%),
     radial-gradient(1px 1px at 88% 47%, rgba(255, 255, 255, .65), transparent 100%),
     radial-gradient(1.6px 1.6px at 8% 78%, rgba(123, 200, 255, .8), transparent 100%),
     radial-gradient(1px 1px at 61% 88%, rgba(255, 236, 210, .6), transparent 100%),
     /* аврора */
-    radial-gradient(ellipse 55% 38% at 12% -6%, rgba(47, 140, 255, .30), transparent 62%),
-    radial-gradient(ellipse 48% 34% at 92% 6%, rgba(123, 92, 255, .26), transparent 64%),
-    radial-gradient(ellipse 80% 46% at 50% 108%, rgba(63, 245, 200, .12), transparent 62%),
+    radial-gradient(ellipse 55% 38% at 12% -6%, var(--sky-a), transparent 62%),
+    radial-gradient(ellipse 48% 34% at 92% 6%, var(--sky-b), transparent 64%),
+    radial-gradient(ellipse 80% 46% at 50% 108%, var(--sky-c), transparent 62%),
     /* глибина */
-    linear-gradient(180deg, #04060f 0%, #020611 52%, #03040d 100%) !important;
+    linear-gradient(180deg, var(--deep-a) 0%, var(--deep-b) 52%, var(--deep-c) 100%) !important;
   background-repeat: repeat, repeat, repeat, repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat !important;
   background-size: 340px 340px, 420px 420px, 300px 300px, 500px 500px, 380px 380px, 460px 460px, 100% 100%, 100% 100%, 100% 100%, 100% 100% !important;
   background-position: 0 0, 40px 90px, 130px 30px, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0 !important;

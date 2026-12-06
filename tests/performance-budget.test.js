@@ -33,11 +33,19 @@ test('service worker тримає precache маленьким', () => {
   const worker = read('sw.js');
   const shell = worker.match(/const SHELL = \[([\s\S]*?)\];/);
   assert.ok(shell, 'SHELL має бути оголошений');
-  const entries = shell[1].match(/'[^']+'/g) || [];
+  const entries = (shell[1].match(/'([^']+)'/g) || []).map((item) => item.slice(1, -1));
   assert.ok(entries.length > 10, 'оболонка не має бути порожньою');
-  // 50 — межа: 33 сторінки + ~15 спільних css/js/іконок. Більше вже боляче
-  // ставити на повільному мобільному інтернеті.
-  assert.ok(entries.length <= 50, `precache завеликий: ${entries.length} файлів`);
+  assert.ok(entries.length <= 60, `забагато файлів у precache: ${entries.length}`);
+
+  // Головне — вага, а не кількість: 51 невеликий файл це ~600 КБ.
+  let bytes = 0;
+  const missing = [];
+  for (const entry of entries) {
+    try { bytes += fs.statSync(path.join(root, entry)).size; } catch { missing.push(entry); }
+  }
+  assert.deepEqual(missing, [], `у precache є невідомі файли: ${missing.join(', ')}`);
+  assert.ok(bytes < 900 * 1024, `precache заважкий: ${Math.round(bytes / 1024)} КБ`);
+
   assert.doesNotMatch(worker, /vendor\/libheif/, '3 МБ libheif не можна прекешувати');
   assert.match(worker, /staleWhileRevalidate/);
   assert.match(worker, /offline\.html/);

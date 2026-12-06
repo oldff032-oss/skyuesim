@@ -1,58 +1,245 @@
 <!DOCTYPE html>
 <html lang="uk">
-<head>
+<head><script src="theme.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="Діалог із підтримкою Signal: історія повідомлень, статуси та вкладення.">
   <title>Звернення — Signal</title>
-  <link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="style.css">
+  <link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="cosmic.css"><link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="support.css">
   <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="theme-color" content="#05060d">
   <style>
-    html,body{max-width:100%;min-height:100%;overflow-x:hidden}body{margin:0}
-    .ticket-page{box-sizing:border-box;display:block!important;width:100%;max-width:650px;min-height:100dvh;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
-    .ticket-top{display:flex!important;align-items:center;gap:12px;min-height:48px;margin:0 0 18px}.ticket-back{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;background:var(--glass);border:1px solid var(--glass-border);color:var(--text);text-decoration:none;font-size:22px}.ticket-brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:850;color:var(--text)}.ticket-brand img{width:42px;height:42px;display:block;border-radius:12px;object-fit:cover;filter:drop-shadow(0 0 10px #287cff66)}
-    #ticketShell{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;width:100%;height:auto!important;min-height:0!important;margin:0!important}#ticketShell[hidden]{display:none!important}
-    .ticket-card{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;box-sizing:border-box;width:100%;height:auto!important;min-height:0!important;padding:18px;margin:0!important;border:1px solid var(--glass-border);border-radius:22px;background:var(--glass);box-shadow:0 18px 50px #00000024}.ticket-status{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:999px;background:#4f75ff1c;color:#91b0ff;font-size:11px;font-weight:800}.ticket-status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}.ticket-card h1{display:block!important;visibility:visible!important;color:var(--text)!important;font-size:21px;line-height:1.28;margin:11px 0 0;overflow-wrap:anywhere;word-break:break-word}.ticket-meta{display:block!important;color:var(--text-muted)!important;font-size:13px;margin:7px 0 0;overflow-wrap:anywhere}.ticket-loading{height:124px;border-radius:22px;margin:0}#ticketError{display:none;margin:0;padding:16px;border:1px solid #ff6d8a55;border-radius:16px;background:#ff31551a;color:#ff9bad;line-height:1.45}
-    #ticketConversation{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;flex-direction:column;gap:12px;width:100%;height:auto!important;min-height:0!important;margin:16px 0 0!important;padding:0!important}.ticket-message{box-sizing:border-box;display:block!important;position:relative!important;max-width:86%;height:auto!important;min-height:0!important;padding:13px 15px;border-radius:18px;color:var(--text);font-size:14px;line-height:1.55;overflow-wrap:anywhere;word-break:break-word}.ticket-message.user{align-self:flex-end;background:linear-gradient(135deg,var(--blue),var(--violet));border-bottom-right-radius:6px;color:#fff;box-shadow:0 12px 32px #675cff24}.ticket-message.admin{align-self:flex-start;background:var(--glass);border:1px solid var(--glass-border);border-bottom-left-radius:6px}.ticket-message-time{font-size:10px;opacity:.7;margin-top:7px}.ticket-empty{box-sizing:border-box;width:100%;padding:18px;border:1px dashed var(--glass-border);border-radius:16px;color:var(--text-muted);text-align:center}
-    #replyBox{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;inset:auto!important;box-sizing:border-box;width:100%;height:auto!important;min-height:0!important;margin:18px 0 0!important;padding:14px;border:1px solid var(--glass-border);border-radius:22px;background:var(--glass);box-shadow:0 18px 50px #00000024}#replyBox[hidden]{display:none!important}.reply-hint{display:none;margin:0 0 10px;color:#9eb5ef;font-size:12px;line-height:1.45}#replyText{box-sizing:border-box;display:block;width:100%;min-height:96px;margin:0;padding:14px;border-radius:14px;background:#ffffff0b;border:1px solid var(--border);color:var(--text);font:inherit;font-size:16px;line-height:1.45;resize:vertical;-webkit-appearance:none}#replyText:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px #3e77ff1f}.ticket-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.reply-attachment-row{display:flex;align-items:center;gap:10px;margin-top:10px}.reply-attachment-button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 13px;border:1px solid #60d7ff40;border-radius:12px;background:#3d89ff14;color:#79e5ff;font-size:11px;font-weight:800;cursor:pointer}.reply-file-summary{min-width:0;overflow:hidden;color:#7f8da8;font-size:10px;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}#replyBtn{box-sizing:border-box;width:100%;min-height:50px;margin:10px 0 0}.message-attachments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}.message-attachment{display:block;min-width:0;overflow:hidden;border:1px solid #ffffff24;border-radius:11px;background:#0002;color:inherit;text-decoration:none}.message-attachment img{width:100%;height:120px;display:block;object-fit:cover}.message-attachment.file{grid-column:1/-1;padding:10px;font-size:12px;overflow-wrap:anywhere}
-    @media(max-width:600px){.ticket-page{padding-left:14px;padding-right:14px}.ticket-top{margin-bottom:14px}.ticket-card{padding:16px;border-radius:19px}.ticket-card h1{font-size:19px}.ticket-message{max-width:92%;font-size:14px}#replyBox{padding:12px;border-radius:19px}.ticket-file{font-size:11px}}
+    /* Композер керується атрибутом hidden, тому перекриваємо базові правила. */
+    #replyBox{display:block!important;position:sticky;bottom:calc(8px + env(safe-area-inset-bottom))}
+    #replyBox[hidden]{display:none!important}
+    @media(max-width:600px){#replyBox{padding:10px}}
   </style>
-<link rel="stylesheet" href="cosmic.css"></head>
-<body class="cosmic cosmic-enter">
-  <main class="ticket-page">
-    <header class="ticket-top"><a class="ticket-back" href="support.html" aria-label="Назад">←</a><div class="ticket-brand"><img class="mark" src="assets/logo.webp" alt="Signal"><span>Signal</span></div></header>
-    <div id="ticketLoading" class="shimmer ticket-loading" aria-label="Завантаження"></div>
-    <div id="ticketError" role="alert"></div>
+</head>
+<body class="cosmic cosmic-enter sup-body sup-ticket">
+
+  <header class="sup-top">
+    <div class="sup-top__inner">
+      <a class="sup-back" href="support.html" aria-label="Назад до звернень">←</a>
+      <a class="sup-brand" href="support.html">
+        <img src="assets/logo.webp" alt="Signal">
+        <span><b id="headTitle">Звернення</b><small id="headSub">Завантажуємо історію…</small></span>
+      </a>
+      <span class="sup-live" id="headStatus" data-state="checking"><i></i><span id="headStatusText">…</span></span>
+    </div>
+  </header>
+
+  <main class="sup-shell">
+
+    <div id="ticketLoading" class="sup-skeleton-list" aria-hidden="true">
+      <div class="sup-skeleton" style="height:120px"></div>
+      <div class="sup-skeleton" style="height:76px"></div>
+      <div class="sup-skeleton" style="height:76px"></div>
+    </div>
+
+    <div id="ticketError" class="sup-error" role="alert" hidden>
+      <div class="sup-error__icon" aria-hidden="true">!</div>
+      <strong>Не вдалося відкрити звернення</strong>
+      <p id="ticketErrorText">Перевірте інтернет і спробуйте ще раз.</p>
+      <a class="sup-btn sup-btn--ghost" href="support.html">До всіх звернень</a>
+    </div>
+
     <section id="ticketShell" hidden>
-      <header id="ticketHeader" class="ticket-card"><span id="ticketStatus" class="ticket-status">Відкрито</span><h1 id="ticketTitle">Звернення</h1><p id="ticketCategory" class="ticket-meta"></p></header>
-      <div id="ticketConversation" aria-live="polite"></div>
+      <header id="ticketHeader" class="sup-card sup-thread-card">
+        <div class="sup-ticket-head">
+          <span id="ticketStatus" class="sup-pill open">Відкрито</span>
+          <h1 id="ticketTitle">Звернення</h1>
+          <p id="ticketCategory"></p>
+        </div>
+      </header>
+      <div id="ticketConversation" class="sup-thread" aria-live="polite"></div>
     </section>
-    <section id="replyBox" hidden>
-      <p id="replyHint" class="reply-hint">Звернення було вирішено. Ваша відповідь автоматично відкриє його знову.</p>
-      <textarea id="replyText" maxlength="5000" placeholder="Напишіть відповідь…"></textarea>
-      <div class="reply-attachment-row"><input class="ticket-file" type="file" id="replyAttachment" multiple accept="image/png,image/jpeg,image/webp,application/pdf"><label class="reply-attachment-button" for="replyAttachment">＋ Додати файли</label><span class="reply-file-summary" id="replyFileSummary">До 5 файлів · 2 МБ кожен</span></div>
-      <button class="btn" id="replyBtn" onclick="sendReply()">Надіслати</button>
+
+    <section id="replyBox" class="sup-composer" hidden>
+      <p id="replyHint" class="sup-composer__hint">Звернення було вирішено. Ваша відповідь автоматично відкриє його знову.</p>
+      <textarea id="replyText" class="sup-composer__input" maxlength="5000" rows="1" placeholder="Напишіть відповідь…" aria-label="Ваша відповідь"></textarea>
+      <div class="sup-composer__row">
+        <input class="sup-file-input" type="file" id="replyAttachment" multiple accept="image/png,image/jpeg,image/webp,application/pdf">
+        <label class="sup-attach-btn" for="replyAttachment">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Файли
+        </label>
+        <span class="sup-attach-summary" id="replyFileSummary">До 5 файлів · 2 МБ кожен</span>
+        <button class="sup-btn sup-btn--primary sup-send" id="replyBtn" type="button" onclick="sendReply()" aria-label="Надіслати відповідь">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 20 5l-7 15-2-6-7-2Z"/></svg>
+        </button>
+      </div>
     </section>
+
   </main>
+
   <script src="config.js"></script>
   <script src="pwa.js"></script>
   <script>
-    const token=localStorage.getItem('signal_session_token');if(!token)location.href='login.html';
-    const id=new URLSearchParams(location.search).get('id'),labels={open:'Відкрито',in_progress:'У роботі',waiting_customer:'Очікує вас',resolved:'Вирішено',closed:'Закрито'},esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    function renderAttachments(message){const files=Array.isArray(message.attachments)?message.attachments:(message.attachment?[message.attachment]:[]);if(!files.length)return'';return `<div class="message-attachments">${files.map(a=>a.type?.startsWith('image/')?`<a class="message-attachment" href="${a.dataUrl}" target="_blank" rel="noopener"><img src="${a.dataUrl}" alt="${esc(a.name||'Файл')}"></a>`:`<a class="message-attachment file" href="${a.dataUrl}" download="${esc(a.name||'Файл')}">📎 ${esc(a.name||'Файл')}</a>`).join('')}</div>`}
-    function fileData(file){return new Promise((resolve,reject)=>{if(file.size>2*1024*1024)return reject(new Error(`Файл «${file.name}» завеликий — максимум 2 МБ.`));const allowed=['image/png','image/jpeg','image/webp','application/pdf'];if(!allowed.includes(file.type))return reject(new Error(`Формат файла «${file.name}» не підтримується.`));const reader=new FileReader();reader.onload=()=>resolve({name:file.name,type:file.type,dataUrl:reader.result});reader.onerror=()=>reject(new Error('Не вдалося прочитати файл.'));reader.readAsDataURL(file)})}
-    function showError(message){document.getElementById('ticketLoading').style.display='none';const error=document.getElementById('ticketError');error.textContent=message;error.style.display='block';document.getElementById('ticketShell').hidden=true;document.getElementById('replyBox').hidden=true}
-    function renderTicket(ticket){
-      document.getElementById('ticketLoading').style.display='none';document.getElementById('ticketError').style.display='none';
-      document.getElementById('ticketStatus').textContent=labels[ticket.status]||ticket.status||'Відкрито';document.getElementById('ticketTitle').textContent=`#${ticket.id} · ${ticket.subject||'Звернення'}`;document.getElementById('ticketCategory').textContent=ticket.category||'Підтримка';
-      const conversation=document.getElementById('ticketConversation'),messages=Array.isArray(ticket.messages)?ticket.messages.filter(m=>m&&['user','admin'].includes(m.from)):[];
-      conversation.innerHTML=messages.length?messages.map(m=>`<article class="ticket-message ${m.from==='user'?'user':'admin'}">${esc(m.text).replace(/\n/g,'<br>')}${renderAttachments(m)}<div class="ticket-message-time">${new Date(m.createdAt).toLocaleString('uk-UA')}</div></article>`).join(''):'<div class="ticket-empty">Повідомлень у зверненні поки немає.</div>';
-      document.getElementById('ticketShell').hidden=false;const replyBox=document.getElementById('replyBox'),resolved=ticket.status==='resolved';replyBox.hidden=ticket.status==='closed';document.getElementById('replyHint').style.display=resolved?'block':'none';document.getElementById('replyBtn').textContent=resolved?'Відповісти та відкрити знову':'Надіслати';
+    const token = localStorage.getItem('signal_session_token');
+    if (!token) location.href = 'login.html';
+
+    const id = new URLSearchParams(location.search).get('id');
+    const labels = { open: 'Відкрито', in_progress: 'У роботі', waiting_customer: 'Очікує вас', resolved: 'Вирішено', closed: 'Закрито' };
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+
+    function formatMoment(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return 'щойно';
+      return date.toLocaleString('uk-UA', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
     }
-    async function load(){if(!id)return showError('Не вказано номер звернення.');try{const response=await fetch(`${API_URL}/api/support/tickets/${encodeURIComponent(id)}`,{headers:{'x-session-token':token}}),ticket=await response.json();if(!response.ok)throw new Error(ticket.error||'Не вдалося відкрити звернення');renderTicket(ticket)}catch(error){showError(error.message||'Не вдалося відкрити звернення. Перевірте інтернет і спробуйте ще раз.')}}
-    async function sendReply(){const text=document.getElementById('replyText').value.trim(),button=document.getElementById('replyBtn'),files=Array.from(document.getElementById('replyAttachment').files);if(!text)return;if(files.length>5)return alert('Можна прикріпити не більше 5 файлів.');if(files.reduce((sum,file)=>sum+file.size,0)>8*1024*1024)return alert('Загальний розмір вкладень не може перевищувати 8 МБ.');const oldLabel=button.textContent;button.disabled=true;button.textContent='Надсилаємо…';try{const attachments=await Promise.all(files.map(fileData));const response=await fetch(`${API_URL}/api/support/tickets/${encodeURIComponent(id)}/reply`,{method:'POST',headers:{'Content-Type':'application/json','x-session-token':token},body:JSON.stringify({message:text,attachments})}),data=await response.json();if(!response.ok)throw new Error(data.error||'Не вдалося надіслати');document.getElementById('replyText').value='';document.getElementById('replyAttachment').value='';await load();document.getElementById('replyBox').scrollIntoView({behavior:'smooth',block:'end'})}catch(error){alert(error.message)}finally{button.disabled=false;if(button.textContent==='Надсилаємо…')button.textContent=oldLabel}}
-    document.getElementById('replyAttachment').addEventListener('change',event=>{const files=Array.from(event.target.files),summary=document.getElementById('replyFileSummary');summary.textContent=files.length?files.map(file=>file.name).join(', '):'До 5 файлів · 2 МБ кожен'});window.scrollTo(0,0);load();
+
+    function renderAttachments(message) {
+      const files = Array.isArray(message.attachments) ? message.attachments : (message.attachment ? [message.attachment] : []);
+      if (!files.length) return '';
+      return `<div class="sup-attach-grid">${files.map(a => a.type?.startsWith('image/')
+        ? `<a class="sup-attach" href="${a.dataUrl}" target="_blank" rel="noopener"><img src="${a.dataUrl}" alt="${esc(a.name || 'Файл')}" loading="lazy"></a>`
+        : `<a class="sup-attach sup-attach--file" href="${a.dataUrl}" download="${esc(a.name || 'Файл')}">📎 ${esc(a.name || 'Файл')}</a>`).join('')}</div>`;
+    }
+
+    function fileData(file) {
+      return new Promise((resolve, reject) => {
+        if (file.size > 2 * 1024 * 1024) return reject(new Error(`Файл «${file.name}» завеликий — максимум 2 МБ.`));
+        const allowed = ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'];
+        if (!allowed.includes(file.type)) return reject(new Error(`Формат файла «${file.name}» не підтримується.`));
+        const reader = new FileReader();
+        reader.onload = () => resolve({ name: file.name, type: file.type, dataUrl: reader.result });
+        reader.onerror = () => reject(new Error('Не вдалося прочитати файл.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function showError(message) {
+      document.getElementById('ticketLoading').hidden = true;
+      const error = document.getElementById('ticketError');
+      document.getElementById('ticketErrorText').textContent = message;
+      error.hidden = false;
+      document.getElementById('ticketShell').hidden = true;
+      document.getElementById('replyBox').hidden = true;
+    }
+
+    function setStatusBadge(status) {
+      const key = ['open', 'in_progress', 'waiting_customer', 'resolved', 'closed'].includes(status) ? status : 'unknown';
+      const pill = document.getElementById('ticketStatus');
+      pill.className = `sup-pill ${key}`;
+      pill.textContent = labels[status] || status || 'Відкрито';
+
+      const badge = document.getElementById('headStatus');
+      badge.dataset.state = key === 'resolved' || key === 'closed' ? 'up' : key === 'waiting_customer' ? 'checking' : 'down';
+      document.getElementById('headStatusText').textContent = labels[status] || 'Відкрито';
+    }
+
+    function autoGrow() {
+      const field = document.getElementById('replyText');
+      field.style.height = 'auto';
+      field.style.height = `${Math.min(field.scrollHeight, 168)}px`;
+    }
+
+    function scrollThreadToEnd() {
+      const box = document.getElementById('replyBox');
+      if (box && !box.hidden) box.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+
+    function renderTicket(ticket) {
+      document.getElementById('ticketLoading').hidden = true;
+      document.getElementById('ticketError').hidden = true;
+      setStatusBadge(ticket.status);
+      document.getElementById('ticketTitle').textContent = `#${ticket.id} · ${ticket.subject || 'Звернення'}`;
+      document.getElementById('ticketCategory').textContent = ticket.category || 'Підтримка';
+      document.getElementById('headTitle').textContent = `#${ticket.id}`;
+      document.getElementById('headSub').textContent = ticket.category || 'Звернення в підтримку';
+
+      const conversation = document.getElementById('ticketConversation');
+      const messages = Array.isArray(ticket.messages) ? ticket.messages.filter(m => m && ['user', 'admin'].includes(m.from)) : [];
+      conversation.innerHTML = messages.length ? messages.map(m => {
+        const mine = m.from === 'user';
+        return `<article class="sup-bubble sup-bubble--${mine ? 'user' : 'admin'}">
+          <span class="sup-bubble__author">${mine ? 'Ви' : 'Signal Support'}</span>
+          <div>${esc(m.text).replace(/\n/g, '<br>')}</div>
+          ${renderAttachments(m)}
+          <div class="sup-bubble__time">${formatMoment(m.createdAt)}</div>
+        </article>`;
+      }).join('') : '<div class="sup-thread-empty">Повідомлень у зверненні поки немає.</div>';
+
+      document.getElementById('ticketShell').hidden = false;
+      const replyBox = document.getElementById('replyBox');
+      const resolved = ticket.status === 'resolved';
+      replyBox.hidden = ticket.status === 'closed';
+      document.getElementById('replyHint').style.display = resolved ? 'block' : 'none';
+      document.getElementById('replyBtn').setAttribute('aria-label', resolved ? 'Відповісти та відкрити знову' : 'Надіслати відповідь');
+      if (resolved) document.getElementById('replyHint').textContent = 'Звернення було вирішено. Ваша відповідь автоматично відкриє його знову.';
+    }
+
+    async function load() {
+      if (!id) return showError('Не вказано номер звернення.');
+      try {
+        const response = await fetch(`${API_URL}/api/support/tickets/${encodeURIComponent(id)}`, { headers: { 'x-session-token': token } });
+        const ticket = await response.json();
+        if (!response.ok) throw new Error(ticket.error || 'Не вдалося відкрити звернення');
+        renderTicket(ticket);
+      } catch (error) {
+        showError(error.message || 'Не вдалося відкрити звернення. Перевірте інтернет і спробуйте ще раз.');
+      }
+    }
+
+    async function sendReply() {
+      const text = document.getElementById('replyText').value.trim();
+      const button = document.getElementById('replyBtn');
+      const files = Array.from(document.getElementById('replyAttachment').files);
+      if (!text) {
+        document.getElementById('replyText').focus();
+        return;
+      }
+      if (files.length > 5) return alert('Можна прикріпити не більше 5 файлів.');
+      if (files.reduce((sum, file) => sum + file.size, 0) > 8 * 1024 * 1024) return alert('Загальний розмір вкладень не може перевищувати 8 МБ.');
+
+      button.disabled = true;
+      button.dataset.busy = 'true';
+      try {
+        const attachments = await Promise.all(files.map(fileData));
+        const response = await fetch(`${API_URL}/api/support/tickets/${encodeURIComponent(id)}/reply`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-session-token': token },
+          body: JSON.stringify({ message: text, attachments }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Не вдалося надіслати');
+
+        const field = document.getElementById('replyText');
+        field.value = '';
+        autoGrow();
+        document.getElementById('replyAttachment').value = '';
+        document.getElementById('replyFileSummary').textContent = 'До 5 файлів · 2 МБ кожен';
+        await load();
+        scrollThreadToEnd();
+      } catch (error) {
+        alert(error.message);
+      } finally {
+        button.disabled = false;
+        button.dataset.busy = 'false';
+      }
+    }
+
+    document.getElementById('replyText').addEventListener('input', autoGrow);
+    document.getElementById('replyText').addEventListener('keydown', event => {
+      if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        sendReply();
+      }
+    });
+    document.getElementById('replyAttachment').addEventListener('change', event => {
+      const files = Array.from(event.target.files);
+      document.getElementById('replyFileSummary').textContent = files.length
+        ? files.map(file => file.name).join(', ')
+        : 'До 5 файлів · 2 МБ кожен';
+    });
+
+    window.scrollTo(0, 0);
+    load();
   </script>
 </body>
 </html>

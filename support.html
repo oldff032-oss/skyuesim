@@ -1,20 +1,267 @@
 <!DOCTYPE html>
 <html lang="uk">
-<head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>Підтримка — Signal</title><link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="style.css"><link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#05060d">
-  <style>
-    body{min-height:100svh;overflow-y:auto;background:radial-gradient(circle at 50% -12%,#173370 0,#070b18 40%,#03050c 100%)}.support-page{width:min(100%,650px);min-height:calc(100svh + 150px);margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(190px + env(safe-area-inset-bottom));scroll-padding-bottom:calc(160px + env(safe-area-inset-bottom))}.support-brand{display:flex;align-items:center;gap:11px;color:#fff;font-size:20px;font-weight:850}.support-brand img{width:44px;height:44px;border-radius:14px;box-shadow:0 0 25px #347dff70}
-    .support-hero{position:relative;isolation:isolate;overflow:hidden;margin-top:20px;padding:23px;border:1px solid #67dfff38;border-radius:27px;background:linear-gradient(140deg,#132b5bf2,#11152ff2 58%,#261747f2);box-shadow:0 25px 75px #0008}.support-hero::before{content:"";position:absolute;width:220px;height:220px;right:-95px;top:-115px;border-radius:50%;background:radial-gradient(circle,#4bdfff66,transparent 66%);z-index:-1}.availability{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid #50e4c54a;border-radius:999px;background:#32dda617;color:#74f2d1;font-size:10px;font-weight:850;text-transform:uppercase;letter-spacing:.07em}.availability i{width:7px;height:7px;border-radius:50%;background:#48e9bc;box-shadow:0 0 11px #48e9bc}.support-hero h1{margin:15px 0 0;color:#fff;font:750 clamp(28px,8vw,40px) 'Space Grotesk',sans-serif;letter-spacing:-.04em}.support-hero p{max-width:470px;margin:8px 0 0;color:#aab9d8;font-size:13px;line-height:1.6}.support-cta{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;margin-top:19px;margin-bottom:18px;scroll-margin-bottom:calc(150px + env(safe-area-inset-bottom));border-radius:16px}.support-cta svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2}
-    .support-benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.benefit{padding:12px 8px;border:1px solid #7794de25;border-radius:16px;background:#ffffff07;text-align:center}.benefit strong{display:block;color:#dce8ff;font-size:11px}.benefit span{display:block;margin-top:4px;color:#71809e;font-size:9px;line-height:1.35}
-    .section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:23px 2px 10px}.section-head h2{color:#f3f6ff;font-size:18px}.section-head span{color:#71809d;font-size:10px}.tickets{overflow:hidden;border:1px solid #7c94d829;border-radius:22px;background:#ffffff07;box-shadow:0 18px 50px #0004}.ticket-row{display:grid;grid-template-columns:minmax(0,1fr) auto 20px;gap:11px;align-items:center;padding:15px;text-decoration:none;color:inherit}.ticket-row:not(:last-child){border-bottom:1px solid #ffffff10}.ticket-row:hover{background:#ffffff07}.ticket-subject{overflow:hidden;color:#ecf2ff;font-size:13px;font-weight:750;text-overflow:ellipsis;white-space:nowrap}.ticket-meta{margin-top:5px;color:#7786a4;font-size:10px}.ticket-arrow{color:#66ddff;font-size:19px}.status-chip{font-size:9px;font-weight:850;padding:5px 8px;border-radius:8px;text-transform:uppercase;white-space:nowrap}.open{background:#3b82f622;color:#69a7ff}.in_progress{background:#8b5cf622;color:#af8cff}.waiting_customer{background:#f5a62322;color:#f5bd5e}.resolved,.closed{background:#34e4b822;color:#50dcb7}.empty{padding:28px 20px;border:1px dashed #7189cb38;border-radius:20px;background:#ffffff05;text-align:center}.empty-icon{width:50px;height:50px;display:grid;place-items:center;margin:0 auto 11px;border-radius:16px;background:#4d80ff15;color:#70e1ff;font-size:24px}.empty strong{display:block;color:#e7eeff;margin-bottom:6px}.empty span{color:#7785a2;font-size:11px;line-height:1.5}
-    @media(max-width:420px){.support-page{padding-left:12px;padding-right:12px}.support-hero{padding:20px}.support-benefits{grid-template-columns:1fr}.benefit{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:11px 13px}.benefit span{margin:0}.ticket-row{grid-template-columns:minmax(0,1fr) auto}.ticket-arrow{display:none}}
-  </style>
-<link rel="stylesheet" href="cosmic.css"></head>
-<body class="has-bottomnav cosmic cosmic-enter"><main class="support-page"><div class="support-brand"><img src="assets/logo.webp" alt="Signal"><span>Signal Support</span></div><section class="support-hero"><span class="availability"><i></i> Центр допомоги працює</span><h1>Ми поруч</h1><p>eSIM, інтернет, оплата чи відновлення доступу — опишіть проблему один раз і стежте за відповіддю тут.</p><a class="btn support-cta" href="new-ticket.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Створити звернення</a><div class="support-benefits"><div class="benefit"><strong>Захищено</strong><span>Особисте листування</span></div><div class="benefit"><strong>З вкладеннями</strong><span>До 5 фото або PDF</span></div><div class="benefit"><strong>В одному місці</strong><span>Вся історія відповідей</span></div></div></section><div class="section-head"><h2>Мої звернення</h2><span>Останні оновлення</span></div><div id="loading" class="shimmer" style="height:130px"></div><div id="list" class="tickets" style="display:none"></div><div id="empty" class="empty" style="display:none"><div class="empty-icon">✦</div><strong>Звернень поки немає</strong><span>Створіть нове звернення — команда отримає його одразу.</span></div></main>
-  <nav class="bottomnav" aria-label="Головна навігація"><a href="dashboard.html" aria-label="Головна"></a><a href="plans.html" aria-label="Тарифи"></a><a href="usage.html" aria-label="Витрати"></a><a href="profile.html" aria-label="Профіль"></a></nav>
-  <script src="config.js"></script><script src="pwa.js"></script><script>
-    if(new URLSearchParams(location.search).get('maintenance')==='1')location.replace('/maintenance-support.html');const token=localStorage.getItem('signal_session_token');if(!token)location.href='login.html';const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),labels={open:'Відкрито',in_progress:'У роботі',waiting_customer:'Очікує вас',resolved:'Вирішено',closed:'Закрито'};
-    async function load(){const loading=document.getElementById('loading'),list=document.getElementById('list'),empty=document.getElementById('empty');try{const response=await fetch(`${API_URL}/api/support/tickets`,{headers:{'x-session-token':token}}),tickets=await response.json();if(!response.ok)throw new Error(tickets.error||'Помилка завантаження');loading.style.display='none';if(!tickets.length){empty.style.display='block';return}list.style.display='block';list.innerHTML=tickets.map(t=>`<a class="ticket-row" href="ticket.html?id=${encodeURIComponent(t.id)}"><div><div class="ticket-subject">#${esc(t.id)} · ${esc(t.subject)}</div><div class="ticket-meta">${esc(t.category)} · ${new Date(t.updatedAt).toLocaleString('uk-UA')}</div></div><span class="status-chip ${esc(t.status)}">${esc(labels[t.status]||t.status)}</span><span class="ticket-arrow">›</span></a>`).join('')}catch(error){loading.style.display='none';empty.style.display='block';empty.innerHTML=`<div class="empty-icon">!</div><strong>Не вдалося завантажити звернення</strong><span>${esc(error.message)}</span>`}}load();
+<head><script src="theme.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="Центр підтримки Signal: статус сервісу, історія звернень, швидкий зв’язок із командою.">
+  <title>Підтримка — Signal</title>
+  <link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="cosmic.css"><link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="support.css">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="theme-color" content="#05060d">
+</head>
+<body class="cosmic cosmic-enter sup-body sup-home">
+
+  <header class="sup-top">
+    <div class="sup-top__inner">
+      <a class="sup-back" href="dashboard.html" aria-label="На головну">←</a>
+      <a class="sup-brand" href="dashboard.html">
+        <img src="assets/logo.webp" alt="Signal">
+        <span><b>Signal Support</b><small>Центр допомоги</small></span>
+      </a>
+      <span class="sup-live" id="serviceState" data-state="checking" role="status" aria-live="polite"><i></i><span id="serviceStateText">Перевіряємо</span></span>
+    </div>
+  </header>
+
+  <main class="sup-shell sup-shell--nav">
+
+    <section class="sup-hero" aria-labelledby="supportTitle">
+      <p class="sup-kicker">Центр допомоги Signal</p>
+      <h1 id="supportTitle">Ми поруч</h1>
+      <p>eSIM, інтернет, оплата чи відновлення доступу — опишіть ситуацію один раз, а відповідь команди прийде сюди ж.</p>
+      <div class="sup-hero__actions">
+        <a class="sup-btn sup-btn--primary" href="new-ticket.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Створити звернення
+        </a>
+        <a class="sup-btn sup-btn--ghost" href="help.html">Довідка</a>
+      </div>
+      <ul class="sup-facts">
+        <li><b>Захищено</b><span>Особисте листування</span></li>
+        <li><b>До 5 фото або PDF</b><span>Скриншоти й документи</span></li>
+        <li><b>Одна історія</b><span>Усі відповіді поруч</span></li>
+      </ul>
+      <p class="sup-emergency">Терміново? <a href="mailto:support@esimsignalapp.com">support@esimsignalapp.com</a></p>
+    </section>
+
+    <div id="maintenanceBanner" class="sup-alert" role="status"></div>
+
+    <section class="sup-toolbar" aria-label="Пошук і фільтри звернень">
+      <label class="sup-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <input id="ticketSearch" type="search" autocomplete="off" placeholder="Пошук за темою або номером" aria-label="Пошук звернень">
+      </label>
+      <div class="sup-filters" role="tablist" aria-label="Фільтр за статусом">
+        <button class="sup-filter" type="button" role="tab" aria-selected="true" data-filter="all">Усі</button>
+        <button class="sup-filter" type="button" role="tab" aria-selected="false" data-filter="active">Активні</button>
+        <button class="sup-filter" type="button" role="tab" aria-selected="false" data-filter="waiting_customer">Очікують вас</button>
+        <button class="sup-filter" type="button" role="tab" aria-selected="false" data-filter="done">Вирішені</button>
+      </div>
+    </section>
+
+    <div class="sup-section-head">
+      <h2>Мої звернення</h2>
+      <span id="ticketSummary">Завантажуємо…</span>
+    </div>
+
+    <div id="loading" class="sup-skeleton-list" aria-hidden="true">
+      <div class="sup-skeleton"></div>
+      <div class="sup-skeleton"></div>
+      <div class="sup-skeleton"></div>
+    </div>
+
+    <div id="list" class="sup-ticket-list" hidden></div>
+
+    <div id="empty" class="sup-empty" hidden>
+      <div class="sup-empty__icon" aria-hidden="true">✦</div>
+      <strong id="emptyTitle">Звернень поки немає</strong>
+      <p id="emptyText">Створіть перше звернення — команда отримає його одразу й відповість тут.</p>
+      <a class="sup-btn sup-btn--primary" href="new-ticket.html">Створити звернення</a>
+    </div>
+
+    <div id="error" class="sup-error" hidden>
+      <div class="sup-error__icon" aria-hidden="true">!</div>
+      <strong>Не вдалося завантажити звернення</strong>
+      <p id="errorText">Перевірте інтернет і спробуйте ще раз.</p>
+      <button class="sup-btn sup-btn--ghost" type="button" id="retryBtn">Спробувати ще раз</button>
+    </div>
+
+  </main>
+
+  <nav class="bottomnav" aria-label="Головна навігація">
+    <a href="dashboard.html" aria-label="Головна"></a>
+    <a href="plans.html" aria-label="Тарифи"></a>
+    <a href="usage.html" aria-label="Витрати"></a>
+    <a href="profile.html" aria-label="Профіль"></a>
+  </nav>
+
+  <script src="config.js"></script>
+  <script src="pwa.js"></script>
+  <script>
+    if (new URLSearchParams(location.search).get('maintenance') === '1') location.replace('/maintenance-support.html');
+
+    const token = localStorage.getItem('signal_session_token');
+    if (!token) location.href = 'login.html';
+
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+    const labels = { open: 'Відкрито', in_progress: 'У роботі', waiting_customer: 'Очікує вас', resolved: 'Вирішено', closed: 'Закрито' };
+    const ACTIVE_STATUSES = ['open', 'in_progress', 'waiting_customer'];
+    const DONE_STATUSES = ['resolved', 'closed'];
+
+    const state = { tickets: [], filter: 'all', query: '' };
+    const nodes = {
+      loading: document.getElementById('loading'),
+      list: document.getElementById('list'),
+      empty: document.getElementById('empty'),
+      emptyTitle: document.getElementById('emptyTitle'),
+      emptyText: document.getElementById('emptyText'),
+      error: document.getElementById('error'),
+      errorText: document.getElementById('errorText'),
+      summary: document.getElementById('ticketSummary'),
+    };
+
+    function formatMoment(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return 'щойно';
+      const today = new Date();
+      const sameDay = date.toDateString() === today.toDateString();
+      return date.toLocaleString('uk-UA', sameDay
+        ? { hour: '2-digit', minute: '2-digit' }
+        : { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function statusClass(status) {
+      return ['open', 'in_progress', 'waiting_customer', 'resolved', 'closed'].includes(status) ? status : 'unknown';
+    }
+
+    function matchesFilter(ticket) {
+      const status = String(ticket.status || '').toLowerCase();
+      if (state.filter === 'active') return ACTIVE_STATUSES.includes(status);
+      if (state.filter === 'waiting_customer') return status === 'waiting_customer';
+      if (state.filter === 'done') return DONE_STATUSES.includes(status);
+      return true;
+    }
+
+    function matchesQuery(ticket) {
+      const query = state.query.trim().toLowerCase();
+      if (!query) return true;
+      return `#${ticket.id}`.includes(query)
+        || String(ticket.id || '').toLowerCase().includes(query)
+        || String(ticket.subject || '').toLowerCase().includes(query)
+        || String(ticket.category || '').toLowerCase().includes(query);
+    }
+
+    function cardMarkup(ticket) {
+      const status = String(ticket.status || '').toLowerCase();
+      const pill = labels[status] || 'Відкрито';
+      return `<a class="sup-ticket" href="ticket.html?id=${encodeURIComponent(ticket.id)}">
+        <span>
+          <span class="sup-ticket__subject"><span class="sup-ticket__id">#${esc(ticket.id)}</span>${esc(ticket.subject || 'Звернення')}</span>
+          <span class="sup-ticket__meta"><b>${esc(ticket.category || 'Підтримка')}</b><i class="sup-ticket__dot"></i>оновлено ${esc(formatMoment(ticket.updatedAt))}</span>
+        </span>
+        <span class="sup-ticket__side"><span class="sup-pill ${statusClass(status)}">${esc(pill)}</span></span>
+      </a>`;
+    }
+
+    function render() {
+      const visible = state.tickets.filter(ticket => matchesFilter(ticket) && matchesQuery(ticket));
+      const total = state.tickets.length;
+      nodes.loading.hidden = true;
+
+      if (!total) {
+        nodes.list.hidden = true;
+        nodes.list.innerHTML = '';
+        nodes.empty.hidden = false;
+        nodes.emptyTitle.textContent = 'Звернень поки немає';
+        nodes.emptyText.textContent = 'Створіть перше звернення — команда отримає його одразу й відповість тут.';
+        nodes.summary.textContent = '0 звернень';
+        return;
+      }
+
+      if (!visible.length) {
+        nodes.list.hidden = true;
+        nodes.list.innerHTML = '';
+        nodes.empty.hidden = false;
+        nodes.emptyTitle.textContent = 'Нічого не знайдено';
+        nodes.emptyText.textContent = 'Змініть фільтр або запит пошуку — можливо, звернення вже вирішено.';
+        nodes.summary.textContent = `${total} ${total === 1 ? 'звернення' : 'звернень'}`;
+        return;
+      }
+
+      nodes.empty.hidden = true;
+      nodes.list.hidden = false;
+      nodes.list.innerHTML = visible.map(cardMarkup).join('');
+      nodes.summary.textContent = visible.length === total
+        ? `${total} ${total === 1 ? 'звернення' : 'звернень'}`
+        : `${visible.length} із ${total}`;
+    }
+
+    function showError(message) {
+      nodes.loading.hidden = true;
+      nodes.list.hidden = true;
+      nodes.empty.hidden = true;
+      nodes.error.hidden = false;
+      nodes.errorText.textContent = message;
+      nodes.summary.textContent = 'Немає даних';
+    }
+
+    async function loadTickets() {
+      nodes.error.hidden = true;
+      nodes.loading.hidden = false;
+      nodes.empty.hidden = true;
+      try {
+        const response = await fetch(`${API_URL}/api/support/tickets`, { headers: { 'x-session-token': token } });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || 'Помилка завантаження');
+        state.tickets = Array.isArray(payload) ? payload : [];
+        render();
+      } catch (error) {
+        showError(error.message || 'Перевірте інтернет і спробуйте ще раз.');
+      }
+    }
+
+    async function loadServiceState() {
+      const badge = document.getElementById('serviceState');
+      const text = document.getElementById('serviceStateText');
+      try {
+        const response = await fetch(`${API_URL}/api/service-status`, { cache: 'no-store' });
+        const data = await response.json();
+        if (data.status === 'operational') {
+          badge.dataset.state = 'up';
+          text.textContent = 'Працює';
+          return;
+        }
+        badge.dataset.state = 'down';
+        text.textContent = data.status === 'maintenance' ? 'Технічні роботи' : 'Обмежено';
+        document.getElementById('maintenanceBanner').innerHTML = `Зараз тривають технічні роботи. Звернення можна надіслати <a href="maintenance-support.html">без входу в акаунт</a>.`;
+        document.getElementById('maintenanceBanner').dataset.visible = 'true';
+      } catch {
+        badge.dataset.state = 'checking';
+        text.textContent = 'Офлайн';
+      }
+    }
+
+    document.querySelectorAll('.sup-filter').forEach(button => {
+      button.addEventListener('click', () => {
+        state.filter = button.dataset.filter;
+        document.querySelectorAll('.sup-filter').forEach(other => other.setAttribute('aria-selected', String(other === button)));
+        render();
+      });
+    });
+
+    document.getElementById('ticketSearch').addEventListener('input', event => {
+      state.query = event.target.value;
+      render();
+    });
+
+    document.getElementById('retryBtn').addEventListener('click', loadTickets);
+
+    loadServiceState();
+    loadTickets();
   </script>
-</body></html>
+</body>
+</html>

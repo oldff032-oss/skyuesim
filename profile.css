@@ -1,0 +1,466 @@
+/* =====================================================================
+   profile.css — космічний профіль Signal v7.
+
+   Підключається останньою, тому перекриває загальні стилі.
+   Ключове: компактний хедер (аватар + ім'я + статус + дії) без
+   перекриттів на вузьких екранах, скляні групи меню та QR-блок.
+   ===================================================================== */
+
+.pv7-wrap {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding-top: calc(6px + env(safe-area-inset-top));
+  padding-bottom: calc(128px + env(safe-area-inset-bottom));
+}
+
+/* ---------- Компактний хедер ---------- */
+
+.pv7-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 15px 14px 13px;
+  border: 1px solid rgba(122, 180, 255, .2);
+  border-radius: 24px;
+  background: linear-gradient(158deg, rgba(17, 32, 64, .86), rgba(5, 10, 24, .92));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .08),
+    0 22px 50px rgba(0, 0, 0, .42);
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+}
+
+.pv7-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 10% -10%, rgba(79, 227, 255, .18), transparent 52%),
+    radial-gradient(circle at 94% 8%, rgba(123, 92, 255, .2), transparent 50%);
+}
+
+/* Аватар: фіксована колонка, фото — через background-image. */
+.pv7-avatar-wrap { position: relative; flex: none; }
+
+.pv7-avatar {
+  width: 66px;
+  height: 66px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(120, 200, 255, .42);
+  border-radius: 22px;
+  background: linear-gradient(145deg, #1d5ed9, #774cff);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  color: #fff;
+  font: 700 24px/1 'Space Grotesk', 'Inter', sans-serif;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .18),
+    0 0 26px rgba(44, 150, 255, .32);
+}
+
+.pv7-avatar.has-photo { color: transparent; }
+
+.pv7-avatar-edit {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(130, 200, 255, .5);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #123a63, #0a1630);
+  color: #8ee9ff;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .55);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.pv7-avatar-edit svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+.pv7-avatar-edit:active { transform: scale(.94); }
+
+@media (hover: hover) {
+  .pv7-avatar-edit:hover { box-shadow: 0 0 16px rgba(79, 227, 255, .45); }
+}
+
+.pv7-identity { min-width: 0; }
+
+.pv7-name {
+  margin: 0;
+  font: 700 20px/1.18 'Space Grotesk', 'Inter', sans-serif;
+  letter-spacing: -.025em;
+  color: #f2f8ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pv7-email {
+  margin: 4px 0 0;
+  color: #8ea6c9;
+  font-size: 11.5px;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Дії праворуч: окрема колонка — ніколи не наїжджають на аватар. */
+.pv7-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+}
+
+.pv7-action {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(122, 180, 255, .24);
+  border-radius: 14px;
+  background: rgba(8, 18, 38, .82);
+  color: #d7e8ff;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+
+.pv7-action svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (hover: hover) {
+  .pv7-action:hover {
+    transform: translateY(-1px);
+    border-color: rgba(124, 233, 255, .5);
+    box-shadow: 0 0 18px rgba(79, 227, 255, .25);
+  }
+}
+
+.pv7-action:active { transform: scale(.95); }
+
+/* Текстова мітка кнопки поширення — лише для скрінрідерів. */
+.pv7-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Другий рядок хедера: статус, дата, керування фото. */
+.pv7-meta {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 1px;
+}
+
+.pv7-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
+
+.pv7-status i {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.pv7-status span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pv7-status[data-tone="ok"] { color: #6ff3d4; border-color: rgba(73, 238, 196, .4); background: rgba(9, 60, 54, .55); }
+.pv7-status[data-tone="warn"] { color: #ffd07c; border-color: rgba(255, 198, 95, .35); background: rgba(66, 44, 10, .5); }
+.pv7-status[data-tone="idle"] { color: #9db2d6; border-color: rgba(140, 170, 220, .3); background: rgba(18, 28, 50, .62); }
+
+.pv7-member { color: #7f95b8; font-size: 10px; }
+
+.pv7-photo-remove {
+  margin-left: auto;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: #7fc4ff;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pv7-photo-remove[hidden] { display: none; }
+
+/* ---------- Активна eSIM ---------- */
+
+.pv7-esim {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 13px 14px;
+  border: 1px solid rgba(96, 216, 255, .32);
+  border-radius: 22px;
+  background: linear-gradient(150deg, rgba(8, 30, 62, .9), rgba(5, 12, 28, .93));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .08),
+    0 18px 42px rgba(0, 0, 0, .4);
+  color: inherit;
+  text-decoration: none;
+  transition: transform .24s ease, border-color .24s ease;
+}
+
+@media (hover: hover) { .pv7-esim:hover { transform: translateY(-2px); border-color: rgba(124, 233, 255, .5); } }
+.pv7-esim:active { transform: scale(.99); }
+
+.pv7-ring {
+  --remaining: 0;
+  position: relative;
+  flex: none;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(from 210deg, #42e8dd calc(var(--remaining) * 1%), rgba(255, 255, 255, .13) 0);
+  box-shadow: 0 0 18px rgba(48, 180, 255, .26);
+}
+
+.pv7-ring::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: #061024;
+}
+
+.pv7-ring b {
+  position: relative;
+  font: 700 12px/1 'Space Grotesk', 'Inter', sans-serif;
+  letter-spacing: -.02em;
+  color: #eaf7ff;
+}
+
+.pv7-esim-copy { min-width: 0; flex: 1; }
+.pv7-esim-copy small { display: block; color: #82a4cc; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; }
+.pv7-esim-copy strong { display: block; margin-top: 4px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv7-esim-copy span { display: block; margin-top: 3px; color: #93a9ca; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.pv7-chip {
+  flex: none;
+  padding: 5px 9px;
+  border: 1px solid rgba(120, 170, 240, .26);
+  border-radius: 999px;
+  background: rgba(12, 24, 46, .8);
+  color: #c9dcf7;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.pv7-chip.ok { color: #6ff3d4; border-color: rgba(73, 238, 196, .4); background: rgba(9, 60, 54, .55); }
+.pv7-chip.warn { color: #ffd07c; border-color: rgba(255, 198, 95, .35); background: rgba(66, 44, 10, .5); }
+
+/* ---------- QR (лише коли сервер віддав зображення) ---------- */
+
+.pv7-qr {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 12px 0 0;
+  padding: 12px;
+  border: 1px solid rgba(122, 180, 255, .22);
+  border-radius: 20px;
+  background: linear-gradient(150deg, rgba(15, 28, 56, .82), rgba(6, 12, 26, .9));
+}
+
+.pv7-qr img {
+  width: 96px;
+  height: 96px;
+  flex: none;
+  padding: 7px;
+  border-radius: 14px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.pv7-qr figcaption { min-width: 0; }
+.pv7-qr figcaption b { display: block; font-size: 12.5px; }
+.pv7-qr figcaption span { display: block; margin-top: 4px; color: #8ea6c9; font-size: 10.5px; line-height: 1.45; }
+
+/* ---------- Швидкі дії ---------- */
+
+.profile-v3-quick-grid,
+.pv7-quick-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.pv7-quick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 10px 12px;
+  border: 1px solid rgba(122, 180, 255, .2);
+  border-radius: 17px;
+  background: rgba(9, 18, 38, .72);
+  color: inherit;
+  text-decoration: none;
+  transition: transform .2s ease, border-color .2s ease;
+}
+
+@media (hover: hover) { .pv7-quick:hover { transform: translateY(-2px); border-color: rgba(124, 233, 255, .42); } }
+
+.pv7-quick-icon {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(88, 200, 255, .3);
+  border-radius: 11px;
+  background: linear-gradient(145deg, rgba(19, 62, 102, .9), rgba(16, 25, 54, .9));
+  color: #63e6ff;
+}
+
+.pv7-quick-icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pv7-quick-copy { min-width: 0; }
+.pv7-quick-copy b { display: block; font-size: 12px; }
+.pv7-quick-copy small { display: block; margin-top: 2px; color: #8296b6; font-size: 9.5px; }
+
+/* ---------- Групи меню ---------- */
+
+.pv7-group { margin-top: 18px; }
+
+.pv7-group-title {
+  margin: 0 0 8px 4px;
+  color: #7fc4ff;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.pv7-list {
+  border: 1px solid rgba(122, 180, 255, .17);
+  border-radius: 20px;
+  background: rgba(8, 16, 34, .66);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+  overflow: hidden;
+}
+
+.pv7-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 50px;
+  padding: 8px 12px;
+  color: inherit;
+  text-decoration: none;
+  transition: background .2s ease;
+}
+
+.pv7-row + .pv7-row { border-top: 1px solid rgba(122, 170, 240, .1); }
+.pv7-row:active { background: rgba(60, 130, 220, .12); }
+
+@media (hover: hover) { .pv7-row:hover { background: rgba(60, 130, 220, .09); } }
+
+.pv7-row-icon {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(122, 180, 255, .2);
+  border-radius: 10px;
+  background: rgba(16, 32, 60, .8);
+  color: #8fd9ff;
+}
+
+.pv7-row-icon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pv7-row-copy { min-width: 0; flex: 1; }
+.pv7-row-copy b { display: block; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv7-row-copy small { display: block; margin-top: 2px; color: #8296b6; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv7-row-arrow { flex: none; color: #6f88ad; font-size: 17px; line-height: 1; }
+
+/* ---------- Вихід ---------- */
+
+.pv7-logout {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 18px;
+  border: 1px solid rgba(255, 110, 140, .28);
+  border-radius: 16px;
+  background: rgba(52, 14, 26, .5);
+  color: #ff9bb1;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+}
+
+.pv7-logout:active { background: rgba(72, 18, 34, .7); }
+@media (hover: hover) { .pv7-logout:hover { border-color: rgba(255, 110, 140, .5); } }
+
+/* ---------- Стани завантаження ---------- */
+
+.pv7-skeleton { height: 118px; border-radius: 24px; }
+
+body.profile-photo-saving .pv7-avatar { opacity: .55; filter: saturate(.8); }
+
+/* ---------- Вузькі екрани (390px і менше) ---------- */
+
+@media (max-width: 400px) {
+  .pv7-hero { gap: 10px; padding: 13px 12px 12px; }
+  .pv7-avatar { width: 60px; height: 60px; border-radius: 20px; font-size: 22px; }
+  .pv7-name { font-size: 18.5px; }
+  .pv7-action { width: 37px; height: 37px; border-radius: 13px; }
+  .pv7-action svg { width: 18px; height: 18px; }
+  .pv7-esim-copy strong { font-size: 13px; }
+  .pv7-chip { display: none; }
+}
+
+@media (max-width: 340px) {
+  .pv7-avatar { width: 54px; height: 54px; border-radius: 18px; }
+  .pv7-email { font-size: 10.5px; }
+  .pv7-photo-remove { font-size: 9.5px; }
+}
+
+/* Повага до зменшення руху */
+@media (prefers-reduced-motion: reduce) {
+  .pv7-action, .pv7-esim, .pv7-quick, .pv7-row, .pv7-avatar-edit { transition: none; }
+}
