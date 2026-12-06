@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Офлайн — Signal</title>
+  <meta name="theme-color" content="#020611">
+  <link rel="manifest" href="/manifest.json">
+  <style>
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;display:grid;place-items:center;padding:28px;
+      color:#eaf2ff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+      background:
+        radial-gradient(circle at 18% -8%,rgba(36,108,255,.30),transparent 42%),
+        radial-gradient(circle at 88% 12%,rgba(130,74,255,.26),transparent 40%),
+        radial-gradient(circle at 50% 108%,rgba(20,220,200,.16),transparent 46%),
+        #020611;
+      overflow:hidden;
+    }
+    body::after{
+      content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+      background-image:
+        radial-gradient(1.2px 1.2px at 12% 22%,#9fd4ff,transparent),
+        radial-gradient(1px 1px at 78% 14%,#ffffff,transparent),
+        radial-gradient(1.4px 1.4px at 64% 68%,#a9c6ff,transparent),
+        radial-gradient(1px 1px at 28% 76%,#ffffff,transparent),
+        radial-gradient(1px 1px at 88% 54%,#7fe9ff,transparent),
+        radial-gradient(1.1px 1.1px at 44% 38%,#cfe4ff,transparent);
+      background-size:420px 420px,540px 540px,480px 480px,600px 600px,520px 520px,460px 460px;
+    }
+    main{position:relative;z-index:1;width:min(100%,420px);text-align:center}
+    .orbit{
+      position:relative;width:150px;height:150px;margin:0 auto 26px;display:grid;place-items:center;
+    }
+    .planet{
+      width:96px;height:96px;border-radius:50%;
+      background:radial-gradient(circle at 32% 28%,#7fe4ff,#1f6bff 46%,#3b1e9e 78%,#0a1330);
+      box-shadow:0 0 0 1px rgba(140,210,255,.35),0 0 48px rgba(50,150,255,.55),inset -14px -12px 26px rgba(3,6,20,.85);
+    }
+    .ring{
+      position:absolute;inset:0;border-radius:50%;
+      border:1px solid rgba(120,205,255,.35);
+      transform:rotate(-24deg) scaleY(.42);
+      box-shadow:0 0 22px rgba(80,190,255,.25);
+    }
+    .ring::after{
+      content:"";position:absolute;top:50%;left:-3px;width:6px;height:6px;border-radius:50%;
+      background:#7fe9ff;box-shadow:0 0 12px #5ad8ff;transform:translateY(-50%);
+      animation:orbit 6s linear infinite;
+    }
+    @keyframes orbit{
+      from{left:-4%;}to{left:104%;}
+    }
+    .kick{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:#7fa3d4;margin:0 0 12px}
+    h1{margin:0 0 12px;font-size:30px;line-height:1.12;letter-spacing:-.02em}
+    p{margin:0 auto;max-width:330px;color:#9db2d4;font-size:14px;line-height:1.65}
+    .actions{display:grid;gap:10px;margin-top:26px}
+    a{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:16px;text-decoration:none;font-weight:700;font-size:14px}
+    .primary{color:#04121f;background:linear-gradient(100deg,#7ff0ff,#39b4ff 55%,#7d7bff);box-shadow:0 14px 40px rgba(48,150,255,.35)}
+    .ghost{color:#cfe2ff;border:1px solid rgba(120,175,255,.35);background:rgba(10,24,46,.66)}
+    .hint{margin-top:20px;font-size:11px;color:#63769b}
+    @media(prefers-reduced-motion:reduce){.ring::after{animation:none}}
+  </style>
+<link rel="stylesheet" href="cosmic.css"></head>
+<body class="cosmic cosmic-enter">
+  <main>
+    <div class="orbit"><span class="ring" aria-hidden="true"></span><span class="planet" aria-hidden="true"></span></div>
+    <p class="kick">Signal · офлайн</p>
+    <h1>Немає зв’язку<br>з орбітою</h1>
+    <p>Ви переглядаєте збережену версію застосунку. Щойно мережа повернеться, дані eSIM і трафіку підтягнуться автоматично.</p>
+    <div class="actions">
+      <a class="primary" href="/dashboard.html" onclick="location.reload();return false;">Спробувати ще раз</a>
+      <a class="ghost" href="/offline-esim.html">Офлайн-картки eSIM</a>
+    </div>
+    <p class="hint">Стан мережі: <span id="state">перевіряємо…</span></p>
+  </main>
+  <script>
+    const state = document.getElementById('state');
+    const render = () => { state.textContent = navigator.onLine ? 'мережа доступна' : 'мережа відсутня'; };
+    render();
+    addEventListener('online', render); addEventListener('offline', render);
+  </script>
+</body>
+</html>

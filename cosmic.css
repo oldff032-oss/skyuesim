@@ -1,0 +1,381 @@
+/* =====================================================================
+   cosmic.css — космічна дизайн-система Signal (v6).
+
+   Підключається ОСТАННЬОЮ у <head>, тому перекриває стилі сторінок.
+   Принцип: жодних нових запитів до зображень — усе малюється градієнтами.
+   Анімується лише transform/opacity (дешево для GPU).
+   ===================================================================== */
+
+:root {
+  --space-void: #03040e;
+  --space-deep: #050818;
+  --space-panel: #0a1226;
+  --nebula-violet: #7b5cff;
+  --nebula-indigo: #372a86;
+  --aurora-cyan: #4fe3ff;
+  --aurora-blue: #2f8cff;
+  --aurora-teal: #3ff5c8;
+  --star-warm: #ffd9a8;
+  --ink: #eef4ff;
+  --ink-soft: #c3d3ec;
+  --ink-muted: #8ea6c8;
+  --glass-line: rgba(126, 174, 255, .18);
+  --glass-line-strong: rgba(126, 190, 255, .34);
+  --glass-fill: linear-gradient(158deg, rgba(17, 28, 56, .74), rgba(5, 9, 22, .84));
+  --glow-cyan: 0 0 32px rgba(79, 227, 255, .28);
+  --glow-violet: 0 0 36px rgba(123, 92, 255, .26);
+  --radius-lg: 26px;
+  --radius-md: 18px;
+  --ease: cubic-bezier(.22, .61, .36, 1);
+}
+
+/* ---------- Космічний фон сторінки ---------- */
+
+body.cosmic:not(.cosmic-keep-photo) {
+  background-color: var(--space-void) !important;
+  background-image:
+    /* зорі — дрібні, середні, великі */
+    radial-gradient(1px 1px at 18% 22%, rgba(219, 233, 255, .85), transparent 100%),
+    radial-gradient(1px 1px at 72% 12%, rgba(255, 255, 255, .75), transparent 100%),
+    radial-gradient(1.2px 1.2px at 44% 61%, rgba(190, 220, 255, .7), transparent 100%),
+    radial-gradient(1px 1px at 88% 47%, rgba(255, 255, 255, .65), transparent 100%),
+    radial-gradient(1.6px 1.6px at 8% 78%, rgba(123, 200, 255, .8), transparent 100%),
+    radial-gradient(1px 1px at 61% 88%, rgba(255, 236, 210, .6), transparent 100%),
+    /* аврора */
+    radial-gradient(ellipse 55% 38% at 12% -6%, rgba(47, 140, 255, .30), transparent 62%),
+    radial-gradient(ellipse 48% 34% at 92% 6%, rgba(123, 92, 255, .26), transparent 64%),
+    radial-gradient(ellipse 80% 46% at 50% 108%, rgba(63, 245, 200, .12), transparent 62%),
+    /* глибина */
+    linear-gradient(180deg, #04060f 0%, #020611 52%, #03040d 100%) !important;
+  background-repeat: repeat, repeat, repeat, repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat !important;
+  background-size: 340px 340px, 420px 420px, 300px 300px, 500px 500px, 380px 380px, 460px 460px, 100% 100%, 100% 100%, 100% 100%, 100% 100% !important;
+  background-position: 0 0, 40px 90px, 130px 30px, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0 !important;
+  background-attachment: scroll !important;
+  min-height: 100svh;
+}
+
+/* Екрани з фото Землі лишають свою картинку, але без дорогого fixed-режиму. */
+body.cosmic.cosmic-keep-photo {
+  background-attachment: scroll !important;
+  min-height: 100svh;
+}
+
+/* На космічних сторінках важке фонове фото не потрібне — його замінює градієнт. */
+body.cosmic:not(.cosmic-keep-photo)::before,
+body.cosmic:not(.cosmic-keep-photo)::after {
+  background-image: none !important;
+  background: transparent !important;
+}
+
+/* ---------- Типографіка ---------- */
+
+body.cosmic h1,
+body.cosmic h2,
+body.cosmic h3 {
+  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  letter-spacing: -.022em;
+  text-wrap: balance;
+}
+
+body.cosmic .cosmic-gradient-text,
+body.cosmic .xp-title,
+body.cosmic .o-logo-center h1 {
+  background: linear-gradient(96deg, #ffffff 6%, #a9e6ff 42%, #c3b6ff 78%, #ffffff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+body.cosmic a { -webkit-tap-highlight-color: transparent; }
+
+body.cosmic ::selection {
+  background: rgba(79, 227, 255, .28);
+  color: #fff;
+}
+
+/* ---------- Скло та картки ---------- */
+
+body.cosmic .glass,
+body.cosmic .glass-card,
+body.cosmic .o-glass,
+body.cosmic .o-card,
+body.cosmic .xp-panel,
+body.cosmic .xp-card,
+body.cosmic .sec-row,
+body.cosmic .feature-card,
+body.cosmic .support-card,
+body.cosmic .help-row {
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .07),
+    0 22px 50px rgba(0, 0, 0, .38);
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+}
+
+body.cosmic .feature-card,
+body.cosmic .support-card,
+body.cosmic .help-row,
+body.cosmic .xp-card,
+body.cosmic .sec-row {
+  transition: transform .28s var(--ease), border-color .28s var(--ease), box-shadow .28s var(--ease);
+}
+
+@media (hover: hover) {
+  body.cosmic .feature-card:hover,
+  body.cosmic .support-card:hover,
+  body.cosmic .help-row:hover,
+  body.cosmic .xp-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--glass-line-strong);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .1),
+      0 26px 60px rgba(0, 0, 0, .46),
+      var(--glow-cyan);
+  }
+}
+
+/* Головна картка eSIM — тонша рамка з космічним сяйвом. */
+body.cosmic .esim-card {
+  border-color: rgba(96, 216, 255, .38) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .12),
+    0 26px 64px rgba(0, 0, 0, .5),
+    0 0 42px rgba(52, 150, 255, .16) !important;
+}
+
+/* ---------- Кнопки ---------- */
+
+body.cosmic .btn,
+body.cosmic .o-btn,
+body.cosmic .xp-btn,
+body.cosmic .primary,
+body.cosmic .support-cta,
+body.cosmic button[type="submit"] {
+  position: relative;
+  border: 0;
+  border-radius: 16px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  background-image: linear-gradient(104deg, #35d8ff, #2b7bff 46%, #7b5cff 92%);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .34),
+    0 14px 34px rgba(32, 108, 255, .34);
+  transition: transform .18s var(--ease), box-shadow .24s var(--ease), filter .24s var(--ease);
+  overflow: hidden;
+}
+
+body.cosmic .btn::after,
+body.cosmic .o-btn::after,
+body.cosmic .xp-btn::after,
+body.cosmic .primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, .38) 50%, transparent 80%);
+  transform: translateX(-120%);
+  transition: transform .7s var(--ease);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  body.cosmic .btn:hover::after,
+  body.cosmic .o-btn:hover::after,
+  body.cosmic .xp-btn:hover::after,
+  body.cosmic .primary:hover::after { transform: translateX(120%); }
+
+  body.cosmic .btn:hover,
+  body.cosmic .o-btn:hover,
+  body.cosmic .xp-btn:hover,
+  body.cosmic .primary:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .42),
+      0 18px 42px rgba(32, 108, 255, .44),
+      0 0 30px rgba(79, 227, 255, .24);
+  }
+}
+
+body.cosmic .btn:active,
+body.cosmic .o-btn:active,
+body.cosmic .xp-btn:active,
+body.cosmic .primary:active { transform: scale(.985); }
+
+/* Другорядні кнопки не світяться. */
+body.cosmic .btn.ghost,
+body.cosmic .o-btn.ghost,
+body.cosmic .xp-btn.secondary,
+body.cosmic .btn.secondary {
+  background-image: none;
+  background-color: rgba(10, 22, 44, .78);
+  border: 1px solid var(--glass-line-strong);
+  color: #d8e7ff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+
+body.cosmic .btn.ghost::after,
+body.cosmic .o-btn.ghost::after,
+body.cosmic .xp-btn.secondary::after { display: none; }
+
+/* ---------- Поля вводу ---------- */
+
+body.cosmic .o-input,
+body.cosmic .xp-input,
+body.cosmic input[type="text"].o-input,
+body.cosmic input[type="email"].o-input,
+body.cosmic input[type="password"].o-input {
+  border: 1px solid rgba(120, 165, 225, .26);
+  border-radius: 14px;
+  background: rgba(9, 18, 38, .78);
+  color: var(--ink);
+  transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+
+body.cosmic .o-input:focus,
+body.cosmic .xp-input:focus {
+  outline: none;
+  border-color: rgba(79, 227, 255, .72);
+  box-shadow: 0 0 0 3px rgba(79, 227, 255, .16), 0 0 24px rgba(79, 227, 255, .18);
+}
+
+/* ---------- Доступність ---------- */
+
+body.cosmic :focus-visible {
+  outline: 2px solid rgba(79, 227, 255, .9);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+/* ---------- Нижня навігація ---------- */
+
+body.cosmic .bottomnav,
+body.cosmic .o-bottomnav {
+  border: 1px solid rgba(112, 172, 255, .24);
+  background: rgba(4, 9, 22, .82);
+  backdrop-filter: blur(24px) saturate(1.2);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .09),
+    0 20px 60px rgba(0, 0, 0, .6);
+}
+
+body.cosmic .bottomnav a.active,
+body.cosmic .o-bottomnav a.active {
+  color: #7cefff;
+  background: linear-gradient(180deg, rgba(30, 120, 190, .42), rgba(20, 40, 90, .18));
+  box-shadow: inset 0 0 22px rgba(60, 190, 255, .22);
+}
+
+body.cosmic .bottomnav a,
+body.cosmic .o-bottomnav a { transition: color .2s var(--ease), background .3s var(--ease), transform .2s var(--ease); }
+body.cosmic .bottomnav a:active,
+body.cosmic .o-bottomnav a:active { transform: scale(.94); }
+
+/* ---------- Дрібні акценти ---------- */
+
+body.cosmic .status-chip,
+body.cosmic .xp-badge,
+body.cosmic .best-chip {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 0 18px rgba(74, 226, 205, .16);
+}
+
+body.cosmic .xp-kicker,
+body.cosmic .eyebrow {
+  color: #7fc4ff;
+  letter-spacing: .2em;
+}
+
+body.cosmic .shimmer,
+body.cosmic .xp-skeleton,
+body.cosmic .loading {
+  background: linear-gradient(100deg, rgba(255, 255, 255, .03) 20%, rgba(120, 190, 255, .09) 42%, rgba(255, 255, 255, .03) 64%);
+  background-size: 230% 100%;
+  animation: cosmicShimmer 1.4s linear infinite;
+}
+
+@keyframes cosmicShimmer { to { background-position: -230% 0; } }
+
+/* ---------- Поява сторінки ---------- */
+
+body.cosmic.cosmic-enter > main,
+body.cosmic.cosmic-enter > .o-shell,
+body.cosmic.cosmic-enter > .xp-wrap {
+  animation: cosmicRise .5s var(--ease) both;
+}
+
+@keyframes cosmicRise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Космічні декорації (необов'язкові) ---------- */
+
+.cosmic-rings {
+  position: relative;
+  isolation: isolate;
+}
+
+.cosmic-rings::before,
+.cosmic-rings::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: 132%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgba(110, 190, 255, .16);
+  transform: translate(-50%, -50%) rotate(-12deg) scaleY(.42);
+  pointer-events: none;
+}
+
+.cosmic-rings::after {
+  width: 156%;
+  border-color: rgba(123, 92, 255, .14);
+  transform: translate(-50%, -50%) rotate(24deg) scaleY(.26);
+}
+
+.cosmic-orb {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, rgba(200, 240, 255, .95), rgba(64, 160, 255, .9) 34%, rgba(45, 40, 150, .92) 68%, #0a1030 100%);
+  box-shadow:
+    inset -10px -12px 26px rgba(2, 4, 14, .8),
+    0 0 42px rgba(60, 160, 255, .42);
+}
+
+.cosmic-glow-line {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(90deg, transparent, rgba(120, 200, 255, .5), transparent);
+}
+
+/* ---------- Повага до налаштувань руху ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  body.cosmic.cosmic-enter > main,
+  body.cosmic.cosmic-enter > .o-shell,
+  body.cosmic.cosmic-enter > .xp-wrap { animation: none; }
+
+  body.cosmic .btn::after,
+  body.cosmic .o-btn::after,
+  body.cosmic .xp-btn::after { display: none; }
+
+  body.cosmic *,
+  .cosmic-rings::before,
+  .cosmic-rings::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+/* ---------- Друкарня / офлайн ---------- */
+
+@media print {
+  body.cosmic { background: #fff !important; color: #000 !important; }
+  body.cosmic .bottomnav { display: none !important; }
+}

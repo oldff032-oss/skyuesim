@@ -2,14 +2,14 @@
 <html lang="uk">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>Пакети — Signal</title><link rel="stylesheet" href="style.css"><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#020713"><script src="pwa.js"></script>
-</head>
-<body class="has-bottomnav signal-vision vision-plans">
+  <title>Пакети — Signal</title><link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="style.css"><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#020713"><script src="pwa.js"></script>
+<link rel="stylesheet" href="cosmic.css"></head>
+<body class="has-bottomnav signal-vision vision-plans cosmic cosmic-enter">
   <main class="vision-shell">
-    <header class="vision-header"><a class="vision-brand" href="dashboard.html"><img src="signal-premium-logo.png" alt="Signal"><span><b>Signal</b><small>eSIM для подорожей</small></span></a><a class="vision-header-button" href="notifications.html" aria-label="Сповіщення"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></a></header>
+    <header class="vision-header"><a class="vision-brand" href="dashboard.html"><img src="assets/logo.webp" alt="Signal"><span><b>Signal</b><small>eSIM для подорожей</small></span></a><a class="vision-header-button" href="notifications.html" aria-label="Сповіщення"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></a></header>
     <section class="vision-title"><span>ПОДОРОЖУЙ БЕЗ МЕЖ</span><h1>Пакети інтернету</h1><p>Обери потрібний обсяг — підключення займає кілька хвилин.</p></section>
     <section id="activePackage" class="vision-active-plan" aria-live="polite"><div class="vision-plan-skeleton"></div></section>
-    <div class="vision-section-head"><h2>Обери напрямок</h2><a href="travel-plans.html">Усі країни →</a></div>
+    <div class="vision-section-head"><h2>Обери напрямок</h2><a href="map.html">Карта покриття →</a></div>
     <div class="vision-filters" role="group" aria-label="Регіони"><button class="active" type="button">Популярні</button><button type="button">Європа</button><button type="button">Азія</button><button type="button">Америка</button></div>
     <section class="vision-plan-grid">
       <article class="tier vision-tier selected" data-plan="basic" onclick="selectTier(this)"><span class="vision-tier-icon">◎</span><div><small>ЛЕГКИЙ СТАРТ</small><h3>10 ГБ</h3><p>30 днів · Європа</p></div><strong>$9.99</strong></article>

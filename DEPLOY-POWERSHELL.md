@@ -1,52 +1,60 @@
-# Deploy from PowerShell
+# Деплой з PowerShell
 
-## 1. Configure production services
+## Одна команда
 
-Configure all secret values directly in the protected Environment settings of the backend host. Never place a real `.env` file, API key, password or webhook secret in GitHub or in the deployment ZIP.
-
-Required before accepting payments:
-
-- persistent PostgreSQL `DATABASE_URL`;
-- live Stripe secret, prices and webhook secret;
-- eSIM Access credentials with `ESIM_MOCK_MODE=false`;
-- verified Resend sender and webhook secret;
-- long random auth, recovery, backup and security secrets;
-- VAPID keys when push notifications are enabled.
-
-Configure these webhook URLs:
-
-- Stripe: `https://YOUR-BACKEND/api/webhook`;
-- Resend inbound: `https://YOUR-BACKEND/api/inbound-email`.
-
-Enable Stripe Customer Portal in the Stripe Dashboard before users open the billing screen.
-
-## 2. Verify locally
+Відкрий PowerShell у теці проєкту (або скопіюй рядок повністю) і натисни Enter:
 
 ```powershell
-Set-Location 'C:\path\to\skyuesim'
-powershell.exe -ExecutionPolicy Bypass -File .\deploy.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy.ps1 -Push
 ```
 
-## 3. Commit and push
+Скрипт сам:
 
-If Render and Netlify are connected to the `main` branch, this command verifies, commits and pushes the revision, which triggers both deployments:
+1. поставить залежності (`npm ci`);
+2. перезбере зображення, шрифти та карту;
+3. проганяє синтаксис, аудит ассетів і всі тести;
+4. закомітить зміни й запушить у `main`.
+
+Render і Netlify підключені до `main`, тому одразу почнуть деплой.
+
+Якщо ти не в теці проєкту:
 
 ```powershell
-powershell.exe -ExecutionPolicy Bypass -File .\deploy.ps1 -Push
+powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Users\oldff\OneDrive\Документи\deepseek-harness\default-workspace\skyuesim\deploy.ps1" -Push
 ```
 
-Use a custom commit message when needed:
+## Перевірка без публікації
 
 ```powershell
-powershell.exe -ExecutionPolicy Bypass -File .\deploy.ps1 -Push -CommitMessage 'Deploy Signal eSIM production release'
+powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy.ps1
 ```
 
-## 4. Post-deploy smoke test
+Виконає всі кроки, але нічого не запушить.
 
-1. Open `/api/service-status` and confirm the backend responds.
-2. Register a fresh test account and verify the email-change code flow.
-3. Complete one Stripe test checkout and confirm the order tracker reaches `eSIM ready`.
-4. Deliver the same Stripe test event twice and confirm the second response contains `duplicate: true`.
-5. Open `payments.html`, enter Stripe Customer Portal, then return to the application.
-6. Recover an existing test eSIM and confirm no new provider order is created.
-7. Create and reply to a support ticket by email.
+## Корисні прапорці
+
+| Прапорець | Навіщо |
+|---|---|
+| `-SkipInstall` | не виконувати `npm ci` (залежності вже стоять) |
+| `-CommitMessage "текст"` | власне повідомлення коміту |
+| `-Branch dev` | деплой з іншої гілки |
+
+## Що налаштувати один раз у Render
+
+У **Environment** бекенду мають бути production-змінні (див. README):
+`DATABASE_URL`, ключі Stripe, eSIM Access, Resend, VAPID, `FRONTEND_URL`,
+`PASSKEY_ORIGIN`, `PASSKEY_RP_ID`.
+
+Вебхуки:
+
+- Stripe → `https://YOUR-BACKEND/api/webhook`
+- Resend inbound → `https://YOUR-BACKEND/api/inbound-email`
+
+## Після деплою (smoke test)
+
+1. `https://signal-backend-7bov.onrender.com/api/health` → `{"status":"ok"}`
+2. `https://skyesim.netlify.app/map.html` → карта малюється, пошук працює.
+3. Зареєструй тестовий акаунт і пройди Stripe test checkout (`4242 4242 4242 4242`).
+4. Перевір, що Webhook не створює дубль eSIM при повторній доставці події.
+5. Відкрий застосунок офлайн (DevTools → Network → Offline) — має показатись
+   космічна офлайн-сторінка, а не помилка браузера.

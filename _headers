@@ -1,9 +1,13 @@
+# Security + caching policy for the Signal static application (Netlify).
+# HTML завжди ревалідується (миттєві оновлення), ассети — з довгим кешем.
+
 /*
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(self)
-  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://checkout.stripe.com; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https:; manifest-src 'self'
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://checkout.stripe.com; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; connect-src 'self' https:; manifest-src 'self'; worker-src 'self'
+  Vary: Accept-Encoding
 
 /admin-*
   X-Robots-Tag: noindex, nofollow, noarchive
@@ -11,20 +15,76 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
 
-/pwa.js
-  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+# --- HTML: завжди свіжий (304 замість повторного завантаження) ---
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
 
-/style.css
-  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
-
-/signal-v5.css
-  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
-
-/manifest.json
-  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
-
+# --- Критичні файли, які оновлюються при кожному деплої ---
 /sw.js
   Cache-Control: no-store, no-cache, must-revalidate, max-age=0
 
-/*.html
-  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+/manifest.json
+  Cache-Control: max-age=0, must-revalidate
+
+/pwa.js
+  Cache-Control: max-age=0, must-revalidate
+
+/_headers
+  Cache-Control: no-store
+
+# --- Стилі та скрипти: 1 година + фонова ревалідація ---
+/*.css
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/*.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+# --- Незмінні ассети: 1 рік ---
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
+
+/assets/earth.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/earth.avif
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/earth-tiny.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/logo.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/logo.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/logo-512.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/nav-home.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/nav-plans.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/nav-usage.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/nav-profile.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/world-dots.svg
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/world-places.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/icon-192.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/icon-512.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/favicon-32.png
+  Cache-Control: public, max-age=31536000, immutable

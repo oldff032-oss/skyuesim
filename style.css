@@ -49,7 +49,7 @@ body{
 .brand{ display:flex; align-items:center; gap:11px; margin-bottom:8px; }
 .brand .mark{
   width:38px; height:38px; border-radius:12px;
-  background:#07102b url('/signal-premium-logo.png') center/cover no-repeat;
+  background:#07102b url('/assets/logo.webp') center/cover no-repeat;
   display:flex; align-items:center; justify-content:center;
   box-shadow: 0 0 22px var(--blue-glow);
   font-size:0; color:transparent; overflow:hidden;
@@ -200,7 +200,7 @@ input.error{ border-color:var(--danger); animation: shake .3s ease; }
 @keyframes navSelect{0%{transform:translateY(5px) scale(.72) rotate(-6deg);opacity:.5}58%{transform:translateY(-5px) scale(1.14) rotate(3deg);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
 @media(max-width:380px){.bottomnav{width:calc(100% - 16px);bottom:max(7px,env(safe-area-inset-bottom));padding-inline:5px}.bottomnav a{font-size:9px}.bottomnav a::before{width:34px;height:34px}}
 @media(prefers-reduced-motion:reduce){.bottomnav a,.bottomnav a::before,.bottomnav a::after,.bottomnav .nav-icon,.bottomnav .nav-art,.usage-fill,.history-bar{animation:none!important;transition:none!important}}
-.logo-orbit{width:48px!important;height:48px!important;border-radius:15px!important;background:#050817 url('/signal-premium-logo.png') center/cover no-repeat!important;overflow:hidden!important;box-shadow:0 0 0 1px rgba(70,205,255,.22),0 10px 32px rgba(59,130,246,.38)!important}.logo-orbit svg{display:none!important}.logo-orbit img{width:100%;height:100%;display:block;object-fit:cover}
+.logo-orbit{width:48px!important;height:48px!important;border-radius:15px!important;background:#050817 url('/assets/logo.webp') center/cover no-repeat!important;overflow:hidden!important;box-shadow:0 0 0 1px rgba(70,205,255,.22),0 10px 32px rgba(59,130,246,.38)!important}.logo-orbit svg{display:none!important}.logo-orbit img{width:100%;height:100%;display:block;object-fit:cover}
 
 /* Signal authentication experience */
 html.signal-auth-page body{background:#03050d;position:relative}
@@ -482,7 +482,7 @@ code.qr{ display:block; background:#000; color:var(--success); font-family:'Spac
 @media(prefers-reduced-motion:reduce){.home .trip-promo .trip-art{animation:none}}
 
 /* Signal Orbit v107 — unified luminous customer surfaces */
-html:not(.light-theme) body{background:linear-gradient(180deg,rgba(2,7,18,.12),rgba(2,7,18,.62) 58%,#020611 96%),radial-gradient(circle at 18% 8%,rgba(29,145,255,.25),transparent 33%),url('/signal-earth-v1.png') center top/auto 1080px fixed no-repeat,#020611}
+html:not(.light-theme) body{background:linear-gradient(180deg,rgba(2,7,18,.12),rgba(2,7,18,.62) 58%,#020611 96%),radial-gradient(circle at 18% 8%,rgba(29,145,255,.25),transparent 33%),url('/assets/earth.webp') center top/auto 1080px fixed no-repeat,#020611}
 html:not(.light-theme) body:after{content:"";position:fixed;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(circle at 83% 21%,rgba(111,61,255,.18),transparent 28%),linear-gradient(rgba(255,255,255,.012) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.01) 1px,transparent 1px);background-size:auto,42px 42px,42px 42px;mask-image:linear-gradient(#000,transparent 82%)}
 html:not(.light-theme) .wrap{width:min(100%,500px);padding-left:18px;padding-right:18px;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 html:not(.light-theme) .glass,html:not(.light-theme) .card,html:not(.light-theme) .panel,html:not(.light-theme) .list-card,html:not(.light-theme) .settings-card{border-color:rgba(102,174,255,.27);background:linear-gradient(145deg,rgba(9,28,53,.82),rgba(5,11,26,.8));box-shadow:inset 0 1px rgba(255,255,255,.08),0 20px 55px rgba(0,0,0,.35);backdrop-filter:blur(22px) saturate(1.15);-webkit-backdrop-filter:blur(22px) saturate(1.15)}
@@ -522,7 +522,7 @@ nav.bottomnav.signal-bottomnav{position:fixed;z-index:8000;left:50%;bottom:max(9
 @media(prefers-reduced-motion:reduce){.signal-nav-assist:before,.signal-nav-orb,.signal-bottomnav .nav-icon{animation:none!important}.signal-bottomnav *{transition:none!important}}
 
 /* Signal Vision v114 — approved luminous mobile system */
-body.signal-vision{--vision-cyan:#36e7ff;--vision-blue:#208cff;--vision-violet:#7750ff;--vision-mint:#48efd0;--vision-line:rgba(105,188,255,.34);min-height:100svh;color:#f8fbff;background:#020713 url('/signal-earth-v1.png') center top/auto 1050px fixed no-repeat!important}
+body.signal-vision{--vision-cyan:#36e7ff;--vision-blue:#208cff;--vision-violet:#7750ff;--vision-mint:#48efd0;--vision-line:rgba(105,188,255,.34);min-height:100svh;color:#f8fbff;background:#020713 url('/assets/earth.webp') center top/auto 1050px fixed no-repeat!important}
 body.signal-vision:before{content:"";position:fixed;z-index:-2;inset:0;background:linear-gradient(180deg,rgba(1,5,16,.02),rgba(2,8,22,.46) 46%,#020713 96%),radial-gradient(circle at 50% 10%,rgba(31,154,255,.18),transparent 38%)}
 body.signal-vision:after{content:"";position:fixed;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(circle at 20% 21%,rgba(44,224,255,.13),transparent 28%),radial-gradient(circle at 85% 35%,rgba(126,72,255,.14),transparent 30%)}
 .vision-shell{width:min(100%,460px);box-sizing:border-box;margin:auto;padding:calc(15px + env(safe-area-inset-top)) 17px calc(120px + env(safe-area-inset-bottom))}

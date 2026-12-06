@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Сповіщення — Signal</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="experience.css">
   <script src="pwa.js"></script>
   <style>
     .xp-notification-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   </style>
-</head>
-<body class="xp-page has-bottomnav">
+<link rel="stylesheet" href="cosmic.css"></head>
+<body class="xp-page has-bottomnav cosmic cosmic-enter">
   <main class="xp-wrap">
-    <header class="xp-head"><a class="xp-back" href="profile.html" aria-label="Назад">‹</a><img class="xp-logo" src="signal-premium-logo.png" alt="Signal"><b>Сповіщення</b><span class="xp-head-spacer"></span></header>
+    <header class="xp-head"><a class="xp-back" href="profile.html" aria-label="Назад">‹</a><img class="xp-logo" src="assets/logo.webp" alt="Signal"><b>Сповіщення</b><span class="xp-head-spacer"></span></header>
     <section class="xp-hero"><div class="xp-kicker">ВАЖЛИВЕ В ОДНОМУ МІСЦІ</div><h1 class="xp-title">Нічого не пропусти</h1><p class="xp-lead">Відповіді підтримки, зміни трафіку, стан eSIM та важливі повідомлення Signal.</p></section>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-top:22px"><h2 style="font-size:18px">Останні</h2><button id="readAll" class="xp-btn secondary" style="width:auto;padding:10px 13px;font-size:10px">Прочитати всі</button></div>
     <div id="list" class="xp-list"><div class="xp-skeleton"></div></div>

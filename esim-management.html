@@ -4,24 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Керування eSIM — Сигнал</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+
+
+<link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="style.css">
 <script src="pwa.js"></script>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#05060d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>.install-wizard{display:grid;gap:9px;margin-top:14px}.install-step{display:flex;gap:11px;align-items:flex-start;padding:12px;border:1px solid var(--border);border-radius:13px;background:rgba(255,255,255,.025);cursor:pointer}.install-step input{width:20px;height:20px;accent-color:#6d6fff;flex:none}.install-step b{display:block;font-size:13px}.install-step span span{display:block;font-size:11px;line-height:1.45;margin-top:3px;color:var(--text-muted)}.offline-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.state-card{padding:15px;border:1px solid rgba(93,205,255,.2);border-radius:15px;background:linear-gradient(135deg,rgba(44,132,255,.12),rgba(135,73,255,.08));margin-top:16px}.state-card strong{display:block;margin-bottom:6px}.state-card p{font-size:12px;line-height:1.55;color:var(--text-muted)}@media(max-width:430px){.offline-actions{grid-template-columns:1fr}}</style>
-</head>
-<body class="has-bottomnav">
+<link rel="stylesheet" href="cosmic.css"></head>
+<body class="has-bottomnav cosmic cosmic-enter">
   <div class="wrap">
     <div class="brand"><div class="mark">📱</div><span>Сигнал</span></div>
     <h1 style="margin-top:20px;">Керування <em>eSIM</em></h1>
     <p class="lead">Актуальний стан профілю, безпечне встановлення та перевірка з’єднання.</p>
     <div id="content" style="margin-top:22px;"><div class="shimmer" style="height:260px;"></div></div>
   </div>
-  <nav class="bottomnav" aria-label="Головна навігація"><a href="dashboard.html" aria-label="Головна" title="Головна" data-nav="dashboard"><span class="nav-icon" aria-hidden="true"><img class="nav-art" src="nav-home-v2.png" alt=""></span></a><a href="plans.html" aria-label="Тарифи" title="Тарифи" data-nav="plans"><span class="nav-icon" aria-hidden="true"><img class="nav-art" src="nav-plans-v2.png" alt=""></span></a><a href="usage.html" aria-label="Витрати" title="Витрати" data-nav="usage"><span class="nav-icon" aria-hidden="true"><img class="nav-art" src="nav-usage-v2.png" alt=""></span></a><a href="profile.html" class="active" aria-label="Профіль" title="Профіль" data-nav="profile"><span class="nav-icon" aria-hidden="true"><img class="nav-art" src="nav-profile-v2.png" alt=""></span></a></nav>
+  <nav class="bottomnav" aria-label="Головна навігація"><a href="dashboard.html" aria-label="Головна" title="Головна" data-nav="dashboard"><span class="nav-icon" aria-hidden="true"><img class="nav-art" src="assets/nav-home.webp" alt=""></span></a><a href="plans.html" aria-label="Тарифи" title="Тарифи" data-nav="plans"><span class="nav-icon" aria-hidden="true"><img class="nav-art" src="assets/nav-plans.webp" alt=""></span></a><a href="usage.html" aria-label="Витрати" title="Витрати" data-nav="usage"><span class="nav-icon" aria-hidden="true"><img class="nav-art" src="assets/nav-usage.webp" alt=""></span></a><a href="profile.html" class="active" aria-label="Профіль" title="Профіль" data-nav="profile"><span class="nav-icon" aria-hidden="true"><img class="nav-art" src="assets/nav-profile.webp" alt=""></span></a></nav>
   <script src="config.js"></script>
   <script src="offline-esim.js"></script>
   <script>

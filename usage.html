@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Витрати — Сигнал</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Space+Mono&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="signal-v5.css">
+
+
+<link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="signal-v5.css">
 <script src="pwa.js"></script>
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -21,8 +21,8 @@
 .sync-state{margin-top:14px;padding:12px 13px;border-radius:14px;border:1px solid rgba(69,225,190,.28);background:rgba(25,107,91,.16);font-size:12px;line-height:1.45}.sync-state.warn{border-color:rgba(255,185,77,.4);background:rgba(130,80,18,.18);color:#ffd78d}.sync-meta{display:grid;gap:5px;margin-top:10px;font-size:11px;color:var(--muted)}
 @keyframes usageGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes usageShine{0%,35%{transform:translateX(-110%)}70%,100%{transform:translateX(110%)}}@keyframes barRise{from{transform:scaleY(0);opacity:.25}to{transform:scaleY(1);opacity:1}}
 </style>
-</head>
-<body class="signal-v5 client-v5 usage-v5 has-bottomnav">
+<link rel="stylesheet" href="cosmic.css"></head>
+<body class="signal-v5 client-v5 usage-v5 has-bottomnav cosmic cosmic-enter">
   <div class="o-shell">
     <header class="screen-title"><a href="dashboard.html" aria-label="Назад">‹</a><h1>Витрати трафіку</h1><i></i></header>
     <p class="usage-lead">Точний залишок і використання за даними оператора</p>

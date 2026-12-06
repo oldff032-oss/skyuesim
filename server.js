@@ -5,6 +5,7 @@
 
 require('dotenv').config();
 const express = require('express');
+const compression = require('compression');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const { generateRegistrationOptions, verifyRegistrationResponse } = require('@simplewebauthn/server');
@@ -60,6 +61,22 @@ if(process.env.NODE_ENV!=='production'){allowedOrigins.add('http://localhost:300
 app.use(cors({origin(origin,callback){if(!origin||allowedOrigins.has(String(origin).replace(/\/$/,'')))return callback(null,true);callback(new Error('Origin is not allowed'));},methods:['GET','POST','PUT','PATCH','DELETE','OPTIONS'],allowedHeaders:['Content-Type','x-session-token','x-admin-token','x-maintenance-preview-token','x-device-name','stripe-signature','svix-id','svix-timestamp','svix-signature'],exposedHeaders:['x-request-id'],maxAge:86400}));
 app.use((req,res,next)=>{req.requestId=String(req.headers['x-request-id']||crypto.randomUUID()).slice(0,100);res.setHeader('x-request-id',req.requestId);next();});
 app.use((req,res,next)=>{res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');res.setHeader('Cross-Origin-Resource-Policy','same-site');if(req.path.startsWith('/api/'))res.setHeader('Cache-Control','no-store');next();});
+
+// Стискаємо вiдповiдi API: JSON-списки eSIM, тiкетiв i аудиту зменшуються в 4–8 разiв.
+app.use(compression({ threshold: 1024, level: 6 }));
+
+// Публiчний health-check для монiторингу та smoke-тестiв пiсля деплою.
+// Не торкається сховища i не розкриває даних акаунтiв.
+app.get('/api/health', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({
+    status: 'ok',
+    service: 'signal-backend',
+    version: operationsStore.store().versionInfo?.backend || null,
+    uptimeSeconds: Math.round(process.uptime()),
+    checkedAt: new Date().toISOString(),
+  });
+});
 
 function upsertPurchase(email, purchaseId, patch, defaults = {}) {
   const user = getUser(email) || {};

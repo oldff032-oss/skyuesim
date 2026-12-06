@@ -88,7 +88,7 @@ test('Signal Orbit visual system keeps real provider data on mobile home', () =>
   for (const action of ['Потрібна допомога?','Швидкі дії','Додати пакет','Витрати','Мої пакети','Підтримка']) assert.match(dashboard, new RegExp(action));
   assert.doesNotMatch(dashboard, /Добрий вечір|greetingName/);
   assert.doesNotMatch(dashboard, /mobile-topup\.html|Поповнення мобільного/);
-  assert.match(theme, /signal-earth-v1\.png/);
+  assert.match(theme, /assets\/earth\.webp/);
   assert.match(theme, /\.o-bottomnav/);
 });
 
@@ -103,9 +103,13 @@ test('premium atlas is shipped in the offline shell and version is coherent', ()
   const worker = read('sw.js');
   const pwa = read('pwa.js');
   const operations = read('operationsStore.js');
-  assert.match(worker, /'\/signal-card-scenes-v1\.png'/);
-  assert.match(worker, /signal-shell-v116-home-polish/);
-  assert.match(pwa, /SIGNAL_FRONTEND_VERSION='5\.0\.0'/);
-  assert.match(operations, /frontend:'5\.0\.0', backend:'3\.2\.0', serviceWorker:'v116'/);
-  assert.ok(fs.statSync(path.join(root, 'signal-card-scenes-v1.png')).size > 100000);
+  assert.match(worker, /const VERSION = 'signal-v120-cosmic'/);
+  assert.match(worker, /\/assets\/logo\.webp/);
+  assert.match(pwa, /SIGNAL_FRONTEND_VERSION='6\.0\.0'/);
+  assert.match(pwa, /SIGNAL_CACHE_VERSION='signal-v120-cosmic'/);
+  assert.match(operations, /frontend:'6\.0\.0'/);
+  assert.match(operations, /serviceWorker:'v120'/);
+  // Бюджет ваги: космічний фон має лишатися оптимізованим (а не 2 МБ PNG).
+  const earth = fs.statSync(path.join(root, 'assets', 'earth.webp')).size;
+  assert.ok(earth > 20_000 && earth < 400_000, 'assets/earth.webp має бути стисненим');
 });

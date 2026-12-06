@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Нове звернення — Signal</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="style.css">
   <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="theme-color" content="#05060d">
@@ -19,10 +19,10 @@
     .privacy{display:flex;gap:10px;margin-top:16px;padding:12px;border:1px solid #4d8dff24;border-radius:14px;background:#3874ff0d;color:#8796b5;font-size:11px;line-height:1.55}.privacy svg{width:18px;height:18px;flex:none;fill:none;stroke:#69dfff;stroke-width:1.8}.send-btn{min-height:54px;margin-top:18px;border-radius:16px}.send-btn:disabled{opacity:.6}.err-text{display:none;margin-top:14px}
     @media(max-width:420px){.support-create{padding-left:12px;padding-right:12px}.support-intro{padding:19px}.form-card{padding:16px;border-radius:22px}.form-card textarea{min-height:190px}.upload-zone{min-height:150px}}
   </style>
-</head>
-<body>
+<link rel="stylesheet" href="cosmic.css"></head>
+<body class="cosmic cosmic-enter">
   <main class="support-create">
-    <header class="support-head"><a class="back" href="support.html" aria-label="Назад">←</a><div class="support-brand"><img src="signal-premium-logo.png" alt="Signal"><span>Signal Support</span></div></header>
+    <header class="support-head"><a class="back" href="support.html" aria-label="Назад">←</a><div class="support-brand"><img src="assets/logo.webp" alt="Signal"><span>Signal Support</span></div></header>
     <section class="support-intro"><small>ПІДТРИМКА 24/7</small><h1>Нове звернення</h1><p>Опишіть ситуацію та додайте скриншоти — команда отримає все в одному повідомленні.</p></section>
     <section class="form-card">
       <div class="field-group"><label class="field-label" for="category">Категорія</label><div class="select-wrap"><select class="field-control" id="category"><option>eSIM не активується</option><option>Немає інтернету</option><option>Оплата або пакет не активувався</option><option>Питання про підписку</option><option>Відновлення доступу</option><option>Інше</option></select></div></div>

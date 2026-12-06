@@ -1,130 +1,102 @@
-# Сигнал — застосунок глобальної підписки на eSIM
+# Signal — глобальний eSIM-застосунок
 
-Робочий код (не макет): фронтенд + бекенд. Локально вже зараз можна натиснути
-"Оформити підписку" і пройти справжню оплату в **тестовому режимі Stripe**.
-eSIM видається через заглушку (mock), поки не підключиш реального провайдера.
+Повноцінний PWA: статичний фронтенд + Node.js/Express бекенд.
+Оплата — Stripe, видача eSIM — eSIM Access (або mock-режим), сповіщення — Web Push.
 
 ## Структура проєкту
 
 ```
-signal-app/
-  backend/          — сервер (Node.js/Express)
-    server.js        — головний файл, усі маршрути API
-    services/
-      stripeService.js  — оплата й підписки
-      esimService.js    — видача eSIM (зараз mock, тут підключиш реального провайдера)
-    db.js             — проста файлова "база" (data/users.json)
-    .env.example       — сюди встав свої ключі
-  frontend/          — сайт (звичайний HTML/CSS/JS, без збірки)
-    index.html         — головна
-    plans.html          — вибір тарифу й оплата
-    success.html         — сторінка після оплати
-    dashboard.html         — кнопка "Підключити" + статус eSIM
+skyuesim/
+  server.js                 — увесь API (Express, ~230 маршрутів)
+  *.html                    — сторінки (83 файли, без збірки та фреймворків)
+  style.css / signal-v5.css — базові стилі
+  experience.css            — стилі внутрішніх екранів (xp-*)
+  cosmic.css                — космічна тема Signal v6 (підключена останньою)
+  assets/                   — оптимізовані зображення, шрифти, карта
+    fonts.css               — локальні @font-face (без Google Fonts)
+    earth.webp / earth.avif — космічний фон (замість PNG на 2,3 МБ)
+    logo.webp               — прозорий знак «S» для темного UI
+    world-dots.svg          — точкова карта світу (14 КБ у gzip)
+    world-places.json       — 73 напрямки з координатами для маркерів
+  tools/
+    build-images.js         — конвеєр зображень (sharp)
+    fetch-fonts.js          — завантаження variable-шрифтів
+    build-map.js            — генерація карти з геоданих Natural Earth
+    audit-assets.js         — аудит ваги та цілісності ассетів
+  tests/                    — 13 файлів node:test (структурні + юніт)
+  sw.js                     — service worker v120
+  deploy.ps1                — деплой однією командою
 ```
 
-## Крок 1 — Запустити локально (з тестовими ключами)
+## Швидкий старт
 
-### Постійне зберігання даних у production
-
-Не запускай production лише з локальною папкою `data/`: на Render та схожих
-хостингах вона може очищатися після перезапуску. Створи PostgreSQL-базу
-(Render Postgres, Neon або Supabase) і додай її connection string у змінну
-оточення `DATABASE_URL` бекенду. Під час першого запуску застосунок сам
-використає таблицю `app_state` і перенесе до неї наявні JSON-дані.
-
-Без `DATABASE_URL` застосунок працює локально з JSON-файлами, але в логах
-буде попередження, що ці дані не є постійними.
-
-1. Зареєструйся на **stripe.com** (безкоштовно). У дашборді Stripe:
-   - Ввімкни **Test mode** (перемикач зверху)
-   - Developers → API keys → скопіюй **Secret key** (`sk_test_...`)
-   - Product catalog → Add product → створи 3 продукти (Базовий $9.99/міс,
-     Стандарт $19.99/міс, Безліміт $34.99/міс), тип — **Recurring**.
-     Для кожного скопіюй **Price ID** (`price_...`)
-   - Developers → Webhooks → Add endpoint → адреса
-     `http://localhost:4242/api/webhook` (для локального тесту знадобиться
-     Stripe CLI, див. крок 3) → скопіюй **Signing secret** (`whsec_...`)
-
-2. У папці `backend`:
-   ```bash
-   cp .env.example .env
-   ```
-   Встав у `.env` скопійовані `sk_test_...`, три `price_...` і `whsec_...`.
-
-3. Встанови залежності й запусти сервер:
-   ```bash
-   cd backend
-   npm install
-   npm start
-   ```
-   Побачиш `Signal backend running on http://localhost:4242`
-
-4. Щоб Stripe міг достукатись до твого локального сервера вебхуком,
-   встанови [Stripe CLI](https://docs.stripe.com/stripe-cli) і в окремому терміналі:
-   ```bash
-   stripe listen --forward-to localhost:4242/api/webhook
-   ```
-   Він покаже свій `whsec_...` — постав саме його в `.env` замість того, що з дашборду
-   (для локальної розробки).
-
-5. Відкрий `frontend/index.html` просто у браузері (або запусти будь-який простий
-   сервер, наприклад `npx serve frontend`). Пройди весь шлях: тариф → оплата
-   (використай тестову картку Stripe `4242 4242 4242 4242`, будь-яка майбутня дата,
-   будь-який CVC) → дашборд → побачиш видану (тестову) eSIM і кнопку "Підключити".
-
-## Крок 2 — Підключити реального eSIM-провайдера
-
-Зареєструйся як партнер в одного з агрегаторів (наприклад eSIM Access,
-Airalo Partner API, Monty Mobile — шукай "reseller API" або "partner API"
-на їхніх сайтах). Отримаєш `API_URL` і `API_KEY`.
-
-Встав їх у `.env`:
-```
-ESIM_PROVIDER_API_URL=...
-ESIM_PROVIDER_API_KEY=...
+```powershell
+npm ci
+npm start            # http://localhost:4242
 ```
 
-Відкрий `backend/services/esimService.js` — там уже є готовий шаблон
-реального запиту (`fetch(...)`). Тобі треба буде підлаштувати назви полів
-під формат саме твого провайдера (це є в їхній документації) — сама
-структура коду вже готова.
+Фронтенд — статичні файли: відкрий `index.html` через будь-який статичний
+сервер (Netlify у продакшені або `npx serve .` локально).
 
-## Крок 3 — Задеплоїти по-справжньому (щоб працювало не тільки на твоєму компʼютері)
+## Команди
 
-- **Backend**: Render.com, Railway.app або Fly.io — усі мають безкоштовний
-  старт, підтримують Node.js "з коробки". Завантаж туди папку `backend`,
-  встав змінні з `.env` у їхні "Environment variables".
-- **Frontend**: Netlify, Vercel або GitHub Pages — просто завантаж папку
-  `frontend`, вона повністю статична.
-- Онови `frontend/config.js` — встав туди реальну адресу задеплоєного бекенду
-  замість `http://localhost:4242`.
-- У Stripe онови webhook endpoint на реальну адресу задеплоєного бекенду.
-- Переключи Stripe з Test mode на Live mode (і встав уже `sk_live_...` замість `sk_test_...`).
+| Команда | Що робить |
+|---|---|
+| `npm start` | запуск бекенду |
+| `npm test` | тести (`node --test`) |
+| `npm run check` | синтаксис + аудит ассетів + тести |
+| `npm run build` | перезбирає зображення та шрифти |
+| `npm run audit:assets` | звіт про вагу сторінок і биті посилання |
 
-## Що ще варто зробити перед реальним запуском
+## Продуктивність (v6)
 
-- Замінити файлову "базу" (`db.js`) на справжню БД, коли зʼявиться більше
-  кількох користувачів (файл не витримає одночасних записів).
-- Показувати юзеру Умови використання й Політику конфіденційності
-  (обов'язково для збору платежів і email).
-- Чітко вказати умови підписки (ціна, періодичність, як скасувати) —
-  це юридична вимога в ЄС/США (ясна згода на автопродовження).
-# Сигнал eSIM
+- зображення: **7,7 МБ → 0,3 МБ** (WebP/AVIF, логотип став прозорим);
+- сторінка: **~3,7 МБ → ~0,33 МБ** критичного шляху;
+- шрифти локальні (variable woff2), без запитів до Google Fonts;
+- service worker: маленький precache, stale-while-revalidate, офлайн-сторінка;
+- кеш-політика Netlify: HTML ревалідується, ассети — `immutable` на рік;
+- API віддається з `compression` (gzip/brotli від Render).
 
-## Постійна робота та push-сповіщення
+Регресії ловить `tests/performance-budget.test.js`.
 
-1. У Render відкрий Backend Web Service → **Settings** → **Instance Type** → обери **Starter** (не Free). Free-сервіс засинає через 15 хвилин без запитів.
-2. Переконайся, що `DATABASE_URL` веде до постійної PostgreSQL бази. Не використовуй локальні JSON-файли як базу у production.
-3. На комп’ютері у теці проєкту виконай `npm install`, потім `npm run generate:vapid`. Збережи обидва рядки: приватний ключ нікому не передавай.
-4. У Render → Backend Web Service → **Environment** додай:
-   - `VAPID_SUBJECT` = `mailto:твій-email@example.com`
-   - `VAPID_PUBLIC_KEY` = значення з команди
-   - `VAPID_PRIVATE_KEY` = значення з команди
-5. Задеплой нову версію. У застосунку: **Профіль → Сповіщення про трафік → Увімкнути push-сповіщення → Надіслати тестове сповіщення**.
-6. Створи в Render **Cron Job** з цього ж GitHub-репозиторію:
-   - Command: `node pushWorker.js`
-   - Schedule: `0 * * * *` (раз на годину)
-   - Додай у нього ті ж `DATABASE_URL`, `VAPID_SUBJECT`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` і ключі eSIM-провайдера, що є у Backend.
+## Карта покриття
 
-На iPhone користувач має додати PWA на початковий екран і натиснути кнопку ввімкнення push власноруч.
+`map.html` — інтерактивна точкова карта світу. Точки генеруються з реальних
+геоданих (`world-atlas`), маркери проєктуються тією ж проєкцією Natural Earth.
+Вибір країни показує живі пакети з `/api/account/coverage`.
 
+Перегенерація: `node tools/build-map.js`.
+
+## Production-змінні (Render → Environment)
+
+Не тримай секрети в репозиторії.
+
+- `DATABASE_URL` — PostgreSQL (інакше дані в `data/*.json` зникнуть після рестарту);
+- `STRIPE_SECRET_KEY`, `STRIPE_PRICE_*`, `STRIPE_WEBHOOK_SECRET`;
+- `ESIM_ACCESS_*` (або `ESIM_MOCK_MODE=false` з реальними ключами);
+- `RESEND_API_KEY` + верифікований домен для листів;
+- `VAPID_SUBJECT`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` для push;
+- `FRONTEND_URL`, `PASSKEY_ORIGIN`, `PASSKEY_RP_ID`.
+
+Вебхуки:
+
+- Stripe → `https://YOUR-BACKEND/api/webhook`
+- Resend inbound → `https://YOUR-BACKEND/api/inbound-email`
+
+## Деплой
+
+Одна команда (перевіряє, збирає, комітить і пушить — Render і Netlify
+деплоять автоматично):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy.ps1 -Push
+```
+
+Деталі — у [DEPLOY-POWERSHELL.md](DEPLOY-POWERSHELL.md).
+
+## Що варто зробити перед реальним запуском
+
+- показати Умови використання та Політику конфіденційності (вимога ЄС/США);
+- вказати умови автопродовження підписки й спосіб скасування;
+- перевести `db.js` з файлового сховища на PostgreSQL при зростанні;
+- увімкнути Stripe Customer Portal у дашборді Stripe.

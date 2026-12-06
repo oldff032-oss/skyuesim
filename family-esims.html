@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>eSIM для близьких — Signal</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="style.css">
   <link rel="manifest" href="/manifest.json">
   <script src="pwa.js"></script>
   <style>
@@ -13,8 +13,8 @@
     .family-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}.family-guide{display:none;margin-top:16px;padding:15px;border:1px solid rgba(91,198,255,.26);border-radius:16px;background:linear-gradient(145deg,rgba(29,75,126,.16),rgba(82,44,135,.13))}.family-guide.open{display:block;animation:guideIn .35s ease both}.guide-step{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07)}.guide-step:last-child{border:0}.guide-no{width:25px;height:25px;flex:none;display:grid;place-items:center;border-radius:9px;background:linear-gradient(145deg,#2c8cff,#835cff);font-size:11px;font-weight:800}.guide-step b{display:block;font-size:12.5px}.guide-step span span{display:block;color:var(--text-muted);font-size:11px;line-height:1.5;margin-top:3px}.privacy-note{font-size:10.5px;line-height:1.45;margin-top:12px;padding:10px;border-radius:12px;background:rgba(245,166,35,.08);color:#c8b98e}
     @keyframes guideIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}@media(max-width:430px){.family-actions{grid-template-columns:1fr}.family-card{padding:17px}}
   </style>
-</head>
-<body class="has-bottomnav">
+<link rel="stylesheet" href="cosmic.css"></head>
+<body class="has-bottomnav cosmic cosmic-enter">
   <main class="wrap">
     <div class="brand"><div class="mark">👨‍👩‍👧</div><span>Signal</span></div>
     <h1 style="margin-top:22px">eSIM для близьких</h1>
@@ -22,7 +22,7 @@
     <a class="btn" href="travel-plans.html" style="margin-top:18px">+ Купити для близької людини</a>
     <div id="content" style="margin-top:18px"><div class="shimmer" style="height:180px"></div></div>
   </main>
-  <nav class="bottomnav" aria-label="Головна навігація"><a href="dashboard.html"><span class="nav-icon"><img class="nav-art" src="nav-home-v2.png" alt=""></span></a><a href="plans.html"><span class="nav-icon"><img class="nav-art" src="nav-plans-v2.png" alt=""></span></a><a href="usage.html"><span class="nav-icon"><img class="nav-art" src="nav-usage-v2.png" alt=""></span></a><a href="profile.html" class="active"><span class="nav-icon"><img class="nav-art" src="nav-profile-v2.png" alt=""></span></a></nav>
+  <nav class="bottomnav" aria-label="Головна навігація"><a href="dashboard.html"><span class="nav-icon"><img class="nav-art" src="assets/nav-home.webp" alt=""></span></a><a href="plans.html"><span class="nav-icon"><img class="nav-art" src="assets/nav-plans.webp" alt=""></span></a><a href="usage.html"><span class="nav-icon"><img class="nav-art" src="assets/nav-usage.webp" alt=""></span></a><a href="profile.html" class="active"><span class="nav-icon"><img class="nav-art" src="assets/nav-profile.webp" alt=""></span></a></nav>
   <script src="config.js"></script>
   <script src="offline-esim.js"></script>
   <script>

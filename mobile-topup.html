@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Поповнити мою SIM — Signal</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="style.css">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#070914">
   <script src="pwa.js"></script>
@@ -13,8 +13,8 @@
     @media(max-width:560px){.topup{padding-left:15px!important;padding-right:15px!important}.topup-hero{padding:21px}.hero-grid{grid-template-columns:minmax(0,1fr) 86px}.signal-art{width:82px;height:82px}.signal-core{width:45px;height:60px}.signal-core svg{width:25px}.field-grid,.phone-row,.products{grid-template-columns:minmax(0,1fr)}.load-btn{width:100%}.product-foot{align-items:stretch;flex-direction:column}.buy{width:100%;min-height:44px}.order{grid-template-columns:42px minmax(0,1fr)}.order .status{grid-column:2;justify-self:start}}
     @media(prefers-reduced-motion:no-preference){.wave{animation:pulseWave 2.2s ease-out infinite}.wave.two{animation-delay:.45s}.wave.three{animation-delay:.9s}.signal-core{animation:floatSignal 3.1s ease-in-out infinite}.provider-dot{animation:blink 1.5s ease-in-out infinite}.product{animation:riseProduct .4s ease both}@keyframes pulseWave{0%{transform:scale(.72);opacity:.15}45%{opacity:.8}100%{transform:scale(1.12);opacity:.05}}@keyframes floatSignal{50%{transform:translateY(-5px) rotate(1deg)}}@keyframes blink{50%{opacity:.38}}@keyframes riseProduct{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}}
   </style>
-</head>
-<body class="has-bottomnav">
+<link rel="stylesheet" href="cosmic.css"></head>
+<body class="has-bottomnav cosmic cosmic-enter">
   <main class="wrap topup">
     <a class="back" href="dashboard.html">← Головна</a>
     <section class="topup-hero">
@@ -42,7 +42,7 @@
     <section class="orders"><div class="catalog-head"><div><h2>Мої поповнення</h2><p>Оплата, зарахування та помилки в одному місці</p></div><button id="refreshOrders" class="btn ghost" style="width:auto;padding:8px 11px">Оновити</button></div><div id="orderList"><div class="shimmer" style="height:92px;margin-top:12px"></div></div></section>
     <p class="secure-note">Оплату захищає Stripe. Signal ніколи не отримує повний номер банківської картки. Пакет зараховує вибраний мобільний оператор через партнерську мережу.</p>
   </main>
-  <nav class="bottomnav" aria-label="Головна навігація"><a href="dashboard.html" aria-label="Головна" title="Головна" data-nav="dashboard"><span class="nav-icon" aria-hidden="true"><img class="nav-art" src="nav-home-v2.png" alt=""></span></a><a href="plans.html" aria-label="Тарифи" title="Тарифи" data-nav="plans"><span class="nav-icon" aria-hidden="true"><img class="nav-art" src="nav-plans-v2.png" alt=""></span></a><a href="usage.html" aria-label="Витрати" title="Витрати" data-nav="usage"><span class="nav-icon" aria-hidden="true"><img class="nav-art" src="nav-usage-v2.png" alt=""></span></a><a href="profile.html" aria-label="Профіль" title="Профіль" data-nav="profile"><span class="nav-icon" aria-hidden="true"><img class="nav-art" src="nav-profile-v2.png" alt=""></span></a></nav>
+  <nav class="bottomnav" aria-label="Головна навігація"><a href="dashboard.html" aria-label="Головна" title="Головна" data-nav="dashboard"><span class="nav-icon" aria-hidden="true"><img class="nav-art" src="assets/nav-home.webp" alt=""></span></a><a href="plans.html" aria-label="Тарифи" title="Тарифи" data-nav="plans"><span class="nav-icon" aria-hidden="true"><img class="nav-art" src="assets/nav-plans.webp" alt=""></span></a><a href="usage.html" aria-label="Витрати" title="Витрати" data-nav="usage"><span class="nav-icon" aria-hidden="true"><img class="nav-art" src="assets/nav-usage.webp" alt=""></span></a><a href="profile.html" aria-label="Профіль" title="Профіль" data-nav="profile"><span class="nav-icon" aria-hidden="true"><img class="nav-art" src="assets/nav-profile.webp" alt=""></span></a></nav>
   <div id="toast" class="toast" role="status"></div>
   <script src="config.js"></script>
   <script>

@@ -18,7 +18,7 @@ test('home has one compact branded header, a hidden zero badge and support acces
   const dashboard=read('dashboard.html');
   const header=dashboard.match(/<header class="home-top">[\s\S]*?<\/header>/)?.[0]||'';
   assert.doesNotMatch(dashboard,/aria-label="Меню"/);
-  assert.match(header,/signal-premium-logo\.png/);
+  assert.match(header,/assets\/logo\.webp/);
   assert.match(header,/href="profile\.html"/);
   assert.match(dashboard,/\.notice-badge\[hidden\]\{display:none\}/);
   assert.match(dashboard,/function setBadge\(count\)/);

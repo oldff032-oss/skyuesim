@@ -9,18 +9,31 @@
     "dev": "node server.js",
     "generate:vapid": "node generate-vapid-keys.js",
     "push:check": "node pushWorker.js",
+    "build": "node tools/build-images.js && node tools/build-map.js && node tools/fetch-fonts.js",
+    "build:assets": "node tools/build-images.js",
+    "build:fonts": "node tools/fetch-fonts.js",
+    "audit:assets": "node tools/audit-assets.js",
+    "preview": "node tools/serve.js",
     "test": "node --test tests/*.test.js",
-    "check": "node --check server.js && node --check esimService.js && node --check esimInventoryService.js && node --check engagementService.js && node --check notificationPolicyService.js && node --check googleWalletService.js && node --check stripeService.js && node --check ticketStore.js && node --check offline-esim.js && node --check mobileTopupService.js && node --check pushWorker.js && node --check controlCenterService.js && node --check operationsStore.js && node --check adminAuthService.js && node --check translationService.js && node --check authService.js && node --check persistentState.js && npm test"
+    "check": "node --check server.js && node --check esimService.js && node --check esimInventoryService.js && node --check engagementService.js && node --check notificationPolicyService.js && node --check googleWalletService.js && node --check stripeService.js && node --check ticketStore.js && node --check offline-esim.js && node --check mobileTopupService.js && node --check pushWorker.js && node --check controlCenterService.js && node --check operationsStore.js && node --check adminAuthService.js && node --check translationService.js && node --check authService.js && node --check persistentState.js && node --check sw.js && node tools/audit-assets.js --check && npm test"
   },
   "dependencies": {
     "@simplewebauthn/browser": "^13.3.0",
     "@simplewebauthn/server": "^13.3.2",
     "bcryptjs": "^2.4.3",
+    "compression": "^1.8.2",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "pg": "^8.13.0",
     "stripe": "^16.2.0",
     "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "d3-geo": "^3.1.2",
+    "sharp": "^0.35.6",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
   }
 }
+

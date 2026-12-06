@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Звернення — Signal</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="style.css">
   <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="theme-color" content="#05060d">
@@ -18,10 +18,10 @@
     #replyBox{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;inset:auto!important;box-sizing:border-box;width:100%;height:auto!important;min-height:0!important;margin:18px 0 0!important;padding:14px;border:1px solid var(--glass-border);border-radius:22px;background:var(--glass);box-shadow:0 18px 50px #00000024}#replyBox[hidden]{display:none!important}.reply-hint{display:none;margin:0 0 10px;color:#9eb5ef;font-size:12px;line-height:1.45}#replyText{box-sizing:border-box;display:block;width:100%;min-height:96px;margin:0;padding:14px;border-radius:14px;background:#ffffff0b;border:1px solid var(--border);color:var(--text);font:inherit;font-size:16px;line-height:1.45;resize:vertical;-webkit-appearance:none}#replyText:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px #3e77ff1f}.ticket-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.reply-attachment-row{display:flex;align-items:center;gap:10px;margin-top:10px}.reply-attachment-button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 13px;border:1px solid #60d7ff40;border-radius:12px;background:#3d89ff14;color:#79e5ff;font-size:11px;font-weight:800;cursor:pointer}.reply-file-summary{min-width:0;overflow:hidden;color:#7f8da8;font-size:10px;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}#replyBtn{box-sizing:border-box;width:100%;min-height:50px;margin:10px 0 0}.message-attachments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}.message-attachment{display:block;min-width:0;overflow:hidden;border:1px solid #ffffff24;border-radius:11px;background:#0002;color:inherit;text-decoration:none}.message-attachment img{width:100%;height:120px;display:block;object-fit:cover}.message-attachment.file{grid-column:1/-1;padding:10px;font-size:12px;overflow-wrap:anywhere}
     @media(max-width:600px){.ticket-page{padding-left:14px;padding-right:14px}.ticket-top{margin-bottom:14px}.ticket-card{padding:16px;border-radius:19px}.ticket-card h1{font-size:19px}.ticket-message{max-width:92%;font-size:14px}#replyBox{padding:12px;border-radius:19px}.ticket-file{font-size:11px}}
   </style>
-</head>
-<body>
+<link rel="stylesheet" href="cosmic.css"></head>
+<body class="cosmic cosmic-enter">
   <main class="ticket-page">
-    <header class="ticket-top"><a class="ticket-back" href="support.html" aria-label="Назад">←</a><div class="ticket-brand"><img class="mark" src="signal-premium-logo.png" alt="Signal"><span>Signal</span></div></header>
+    <header class="ticket-top"><a class="ticket-back" href="support.html" aria-label="Назад">←</a><div class="ticket-brand"><img class="mark" src="assets/logo.webp" alt="Signal"><span>Signal</span></div></header>
     <div id="ticketLoading" class="shimmer ticket-loading" aria-label="Завантаження"></div>
     <div id="ticketError" role="alert"></div>
     <section id="ticketShell" hidden>

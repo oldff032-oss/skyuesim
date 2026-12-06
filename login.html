@@ -4,17 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Вхід — Signal</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="signal-v5.css?v=105">
+  
+  
+  <link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="signal-v5.css?v=105">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#03112b">
   <script src="pwa.js"></script>
-</head>
-<body class="signal-v5 auth-v5">
+<link rel="stylesheet" href="cosmic.css"></head>
+<body class="signal-v5 auth-v5 cosmic cosmic-enter cosmic-keep-photo">
   <div class="orbit-bg"></div>
   <main class="o-shell">
-    <div class="o-logo-center"><img src="signal-premium-logo.png" alt="Signal"><h1>Signal</h1><p>Подорожуй без меж</p></div>
+    <div class="o-logo-center"><img src="assets/logo.webp" alt="Signal"><h1>Signal</h1><p>Подорожуй без меж</p></div>
     <section class="o-glass auth-panel">
       <div id="resetBanner" hidden>✓ Пароль оновлено. Увійди з новим паролем.</div>
       <div class="o-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><input class="o-input" type="email" id="email" placeholder="Електронна пошта" autocomplete="email"></div>

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Карта покриття — Signal</title>
+  <meta name="theme-color" content="#020611">
+  <meta name="description" content="Інтерактивна карта країн і регіонів, де працює eSIM Signal. Обери напрямок і подивись доступні пакети.">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="experience.css">
+  <link rel="stylesheet" href="cosmic.css">
+  <script src="pwa.js"></script>
+  <style>
+    .map-card{position:relative;margin-top:16px;padding:14px 14px 12px;border:1px solid rgba(122,180,255,.2);border-radius:26px;background:linear-gradient(160deg,rgba(12,24,50,.82),rgba(4,9,22,.9));box-shadow:inset 0 1px rgba(255,255,255,.08),0 26px 60px rgba(0,0,0,.45);overflow:hidden}
+    .map-stage{position:relative;aspect-ratio:2/1;border-radius:18px;background:
+      radial-gradient(ellipse 60% 50% at 50% 40%,rgba(30,90,190,.22),transparent 70%),
+      radial-gradient(ellipse 40% 30% at 82% 74%,rgba(120,80,255,.16),transparent 70%),
+      rgba(3,8,20,.72)}
+    .map-stage::before{content:"";position:absolute;inset:0;border-radius:inherit;background-image:linear-gradient(rgba(120,170,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(120,170,255,.05) 1px,transparent 1px);background-size:32px 32px;mask-image:radial-gradient(ellipse at 50% 50%,#000 55%,transparent 100%)}
+    .map-dots{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;opacity:.95;filter:drop-shadow(0 0 6px rgba(70,160,255,.18))}
+    .map-pin{position:absolute;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;color:#7ce9ff}
+    .map-pin::before{content:"";position:absolute;inset:3px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor,0 0 16px rgba(80,210,255,.45)}
+    .map-pin::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid currentColor;opacity:.55;animation:pinPulse 3.4s ease-out infinite;animation-delay:var(--d,0s)}
+    .map-pin[aria-pressed="true"]{color:#b9a4ff;z-index:3}
+    .map-pin[aria-pressed="true"]::before{box-shadow:0 0 14px currentColor,0 0 34px rgba(160,120,255,.8)}
+    .map-pin[hidden]{display:none}
+    @keyframes pinPulse{0%{transform:scale(.6);opacity:.7}70%{transform:scale(2.1);opacity:0}100%{opacity:0}}
+    .map-toolbar{display:flex;gap:10px;align-items:center;margin-top:14px}
+    .map-search{position:relative;flex:1}
+    .map-search svg{position:absolute;left:13px;top:50%;width:17px;height:17px;transform:translateY(-50%);stroke:#7f97bd;fill:none;stroke-width:2}
+    .map-search input{width:100%;height:46px;padding:0 14px 0 38px;border:1px solid rgba(122,170,240,.24);border-radius:14px;background:rgba(7,16,34,.85);color:#eaf2ff;font-size:14px}
+    .map-search input::placeholder{color:#7d92b6}
+    .map-count{flex:none;color:#8fa6c8;font-size:11px;text-align:right;line-height:1.35}
+    .map-count b{display:block;color:#eaf4ff;font-size:16px}
+    .map-legend{display:flex;gap:14px;margin-top:10px;color:#7f95b8;font-size:10px}
+    .map-legend i{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:#7ce9ff;box-shadow:0 0 8px #7ce9ff;vertical-align:1px}
+
+    .place-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:9px;margin-top:12px}
+    .place-card{display:flex;align-items:center;gap:10px;min-height:58px;padding:10px 12px;border:1px solid rgba(122,170,240,.18);border-radius:16px;background:rgba(9,18,38,.72);color:#eaf2ff;text-align:left;cursor:pointer;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+    .place-card:hover{transform:translateY(-2px);border-color:rgba(124,233,255,.45);box-shadow:0 12px 26px rgba(0,0,0,.35)}
+    .place-card[aria-pressed="true"]{border-color:rgba(160,130,255,.6);background:linear-gradient(150deg,rgba(42,26,92,.85),rgba(10,16,38,.9))}
+    .place-flag{font-size:22px;line-height:1}
+    .place-meta{min-width:0;flex:1}
+    .place-meta b{display:block;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .place-meta small{display:block;margin-top:3px;color:#8399bc;font-size:10px;letter-spacing:.06em}
+    .place-card[hidden]{display:none}
+
+    .sheet{position:fixed;z-index:60;left:50%;bottom:0;width:min(100%,460px);max-height:86svh;display:flex;flex-direction:column;padding:18px 18px calc(20px + env(safe-area-inset-bottom));border:1px solid rgba(122,180,255,.26);border-bottom:0;border-radius:26px 26px 0 0;background:linear-gradient(170deg,rgba(12,24,50,.98),rgba(4,8,20,.99));box-shadow:0 -30px 80px rgba(0,0,0,.65);transform:translate(-50%,102%);transition:transform .38s cubic-bezier(.22,.61,.36,1)}
+    .sheet.open{transform:translate(-50%,0)}
+    .sheet-grip{width:44px;height:4px;margin:0 auto 14px;border-radius:99px;background:rgba(150,190,255,.35)}
+    .sheet-head{display:flex;align-items:center;gap:12px}
+    .sheet-head .flag{font-size:30px}
+    .sheet-head h2{margin:0;font-size:20px}
+    .sheet-head small{display:block;margin-top:3px;color:#8aa2c6;font-size:11px}
+    .sheet-close{margin-left:auto;width:38px;height:38px;border:1px solid rgba(122,170,240,.24);border-radius:12px;background:rgba(10,20,40,.8);color:#cfe0ff;font-size:18px;cursor:pointer}
+    .sheet-body{margin-top:14px;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+    .pkg{display:flex;align-items:center;gap:12px;padding:12px 13px;margin-top:9px;border:1px solid rgba(122,170,240,.16);border-radius:15px;background:rgba(9,18,38,.66)}
+    .pkg b{font-size:14px}
+    .pkg small{display:block;margin-top:3px;color:#8aa2c6;font-size:10.5px;line-height:1.45}
+    .pkg .go{margin-left:auto;flex:none;min-height:38px;padding:0 14px;display:inline-flex;align-items:center;border-radius:11px;background:linear-gradient(100deg,#35d8ff,#2b7bff 55%,#7b5cff);color:#fff;font-size:11px;font-weight:800;text-decoration:none}
+    .sheet-note{margin-top:12px;color:#8299bd;font-size:11px;line-height:1.55}
+    .sheet-empty{padding:22px 12px;text-align:center;color:#8aa2c6;font-size:13px;line-height:1.6}
+    .sheet-hint{padding:14px;border:1px dashed rgba(122,170,240,.3);border-radius:14px;color:#9db4d6;font-size:12px;line-height:1.6;text-align:center}
+    .sheet-hint a{color:#7ce9ff;font-weight:700}
+    @media(max-width:380px){.place-grid{grid-template-columns:1fr 1fr}.map-count b{font-size:14px}}
+  </style>
+</head>
+<body class="xp-page cosmic cosmic-enter">
+<main class="xp-wrap">
+  <header class="xp-head">
+    <a class="xp-back" href="dashboard.html" aria-label="Назад">‹</a>
+    <img class="xp-logo" src="assets/logo.webp" alt="Signal">
+    <b>Карта покриття</b>
+    <span class="xp-head-spacer"></span>
+    <span class="xp-badge" id="networkBadge">онлайн</span>
+  </header>
+
+  <section class="xp-hero">
+    <div class="xp-kicker">ГЛОБАЛЬНА МЕРЕЖА</div>
+    <h1 class="xp-title">Уся планета —<br>в одному Signal</h1>
+    <p class="xp-lead">Обери країну на карті й побач реальні пакети, які вже доступні твоєму акаунту.</p>
+  </section>
+
+  <section class="map-card" aria-label="Інтерактивна карта покриття">
+    <div class="map-stage">
+      <img class="map-dots" src="assets/world-dots.svg" alt="" aria-hidden="true" width="1000" height="500" loading="lazy" decoding="async">
+      <div id="pins"></div>
+    </div>
+    <div class="map-toolbar">
+      <label class="map-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <input id="search" type="search" autocomplete="off" placeholder="Знайти країну або код" aria-label="Пошук країни">
+      </label>
+      <span class="map-count"><b id="visibleCount">0</b>напрямків</span>
+    </div>
+    <div class="map-legend"><span><i></i>Доступно у Signal</span><span id="hintText">Натисни на точку</span></div>
+  </section>
+
+  <section class="xp-section">
+    <h2>Усі напрямки</h2>
+    <div id="places" class="place-grid"><div class="xp-skeleton wide"></div></div>
+  </section>
+
+  <p class="xp-note">Покриття оновлюється з eSIM Access. Якщо країни немає у списку — напиши в підтримку, ми додамо її в наступному оновленні.</p>
+</main>
+
+<section id="sheet" class="sheet" role="dialog" aria-modal="false" aria-labelledby="sheetTitle">
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <div class="sheet-head">
+    <span class="flag" id="sheetFlag">🌍</span>
+    <div><h2 id="sheetTitle">Країна</h2><small id="sheetSub">Оберіть напрямок на карті</small></div>
+    <button class="sheet-close" id="sheetClose" type="button" aria-label="Закрити">✕</button>
+  </div>
+  <div class="sheet-body" id="sheetBody"></div>
+</section>
+
+<script src="config.js"></script>
+<script src="experience.js"></script>
+<script>
+document.body.insertAdjacentHTML('beforeend', xpNav());
+document.querySelectorAll('.bottomnav a').forEach((link) => { if (link.getAttribute('href') === 'plans.html') link.classList.add('active'); });
+
+const token = localStorage.getItem('signal_session_token');
+const state = { places: [], query: '', selected: null, cache: new Map() };
+const $ = (id) => document.getElementById(id);
+
+function placeMatches(place, query) {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return place.name.toLowerCase().includes(q) || place.code.toLowerCase().includes(q);
+}
+
+function renderPins() {
+  $('pins').innerHTML = state.places.map((place) => `
+    <button class="map-pin" type="button" data-code="${place.code}"
+      style="left:${place.x}%;top:${place.y}%;--d:${(place.lat % 2.4 + 2.4) % 2.4}s"
+      aria-label="${xpEsc(place.name)}" aria-pressed="false" title="${xpEsc(place.name)}"></button>`).join('');
+}
+
+function renderList() {
+  const list = state.places.filter((place) => placeMatches(place, state.query));
+  $('visibleCount').textContent = String(list.length);
+  $('places').innerHTML = list.map((place) => `
+    <button class="place-card" type="button" data-code="${place.code}" aria-pressed="false">
+      <span class="place-flag" aria-hidden="true">${place.flag}</span>
+      <span class="place-meta"><b>${xpEsc(place.name)}</b><small>${place.code}</small></span>
+    </button>`).join('') || '<p class="xp-muted">Нічого не знайдено. Спробуйте іншу назву.</p>';
+  $('pins').querySelectorAll('.map-pin').forEach((pin) => {
+    const place = state.places.find((item) => item.code === pin.dataset.code);
+    pin.hidden = !placeMatches(place, state.query);
+  });
+}
+
+function markSelected(code) {
+  state.selected = code;
+  document.querySelectorAll('[data-code]').forEach((node) => {
+    node.setAttribute('aria-pressed', String(node.dataset.code === code));
+  });
+}
+
+async function openPlace(code) {
+  const place = state.places.find((item) => item.code === code);
+  if (!place) return;
+  markSelected(code);
+  $('sheetFlag').textContent = place.flag;
+  $('sheetTitle').textContent = place.name;
+  $('sheetSub').textContent = `${place.code} · мобільний інтернет без роумінгу`;
+  $('sheetBody').innerHTML = '<div class="sheet-empty">Перевіряємо доступні пакети…</div>';
+  $('sheet').classList.add('open');
+
+  if (!token) {
+    $('sheetBody').innerHTML = `<div class="sheet-hint">Увійдіть в акаунт, щоб побачити живі пакети для цієї країни.<br><a href="login.html">Увійти в Signal →</a></div>`;
+    return;
+  }
+
+  try {
+    let data = state.cache.get(code);
+    if (!data) {
+      data = await xpFetch(`/api/account/coverage?location=${encodeURIComponent(code)}`);
+      state.cache.set(code, data);
+    }
+    const packages = Array.isArray(data.packages) ? data.packages.slice(0, 8) : [];
+    if (!packages.length) {
+      $('sheetBody').innerHTML = `<div class="sheet-empty">Для цієї країни поки немає активних пакетів.<br>Спробуйте <a href="plans.html" style="color:#7ce9ff">регіональний тариф</a>.</div>`;
+      return;
+    }
+    $('sheetBody').innerHTML = packages.map((item) => {
+      const volume = item.volume ? `${item.volume} ГБ` : 'Безліміт';
+      const duration = item.duration ? `${item.duration} ${item.durationUnit === 'day' ? 'дн.' : item.durationUnit || ''}` : '';
+      const speed = item.speed ? `${item.speed}` : '4G/5G';
+      return `<article class="pkg">
+        <span><b>${xpEsc(volume)}</b><small>${xpEsc(duration)} · ${xpEsc(speed)} · ${xpEsc(item.name || item.packageCode)}</small></span>
+        <a class="go" href="plans.html?country=${encodeURIComponent(code)}">Обрати</a>
+      </article>`;
+    }).join('') + `<p class="sheet-note">Ціни та фінальний пакет підтверджуються на кроці оплати. Дані безпосередньо з eSIM Access.</p>`;
+  } catch (error) {
+    $('sheetBody').innerHTML = `<div class="sheet-empty">${xpEsc(error.message || 'Не вдалося отримати покриття.')}</div>`;
+  }
+}
+
+function closeSheet() {
+  $('sheet').classList.remove('open');
+  markSelected(null);
+}
+
+$('search').addEventListener('input', (event) => {
+  state.query = event.target.value;
+  renderList();
+  if (state.query.trim().length === 0) closeSheet();
+});
+
+document.addEventListener('click', (event) => {
+  const target = event.target.closest('[data-code]');
+  if (target) openPlace(target.dataset.code);
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closeSheet();
+});
+$('sheetClose').addEventListener('click', closeSheet);
+
+function updateNetwork() {
+  const badge = $('networkBadge');
+  badge.textContent = navigator.onLine ? 'онлайн' : 'офлайн';
+  badge.style.color = navigator.onLine ? '' : '#ffb27c';
+}
+addEventListener('online', updateNetwork); addEventListener('offline', updateNetwork); updateNetwork();
+
+fetch('assets/world-places.json', { cache: 'force-cache' })
+  .then((response) => response.json())
+  .then((places) => {
+    state.places = places;
+    renderPins();
+    renderList();
+  })
+  .catch(() => {
+    $('places').innerHTML = '<p class="xp-muted">Не вдалося завантажити карту. Оновіть сторінку.</p>';
+  });
+</script>
+</body>
+</html>
+

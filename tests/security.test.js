@@ -81,7 +81,9 @@ test('language selection is explicit, persistent, and synchronized', () => {
 });
 
 test('all customer pages load localization support', () => {
-  const excluded = new Set(['maintenance-support.html']);
+  // offline.html навмисно самодостатня: її відкриває service worker, коли
+  // pwa.js/i18n.js можуть бути недоступні.
+  const excluded = new Set(['maintenance-support.html', 'offline.html']);
   const customerPages = fs.readdirSync(root).filter(name => name.endsWith('.html') && !name.startsWith('admin-') && !excluded.has(name));
   for (const page of customerPages) assert.match(read(page), /pwa\.js/, `${page} must load customer localization`);
   assert.match(read('maintenance-support.html'), /i18n\.js/);
@@ -155,7 +157,7 @@ test('customer support screens are mobile friendly and free of legacy mojibake',
   for (const pageName of ['support.html','new-ticket.html','ticket.html']) {
     const page = read(pageName);
     assert.match(page, /viewport-fit=cover/);
-    assert.match(page, /signal-premium-logo\.png/);
+    assert.match(page, /assets\/logo\.webp/);
     assert.doesNotMatch(page, /Рџ|РЎРё|вЂ/);
   }
 });
@@ -202,7 +204,7 @@ test('maintenance support works without account unlock and remains rate limited'
   assert.match(page, /JSON\.stringify\(\{email,subject,message,attachments\}\)/);
   assert.match(server, /req\.path==='\/api\/maintenance-support'/);
   assert.match(server, /category:'Технічні роботи',subject,message,attachments:safeAttachments/);
-  assert.match(page, /signal-premium-logo\.png/);
+  assert.match(page, /assets\/logo\.webp/);
   assert.doesNotMatch(page, /pwa\.js/);
 });
 
@@ -231,10 +233,11 @@ test('maintenance and security modes enforce a server-side Super Admin lockdown'
 test('service worker bypasses stale cache for maintenance and localization assets', () => {
   const worker=read('sw.js');
   const support=read('support.html');
-    assert.match(worker, /signal-shell-v116-home-polish/);
-  assert.match(worker, /fetch\(event\.request, \{ cache:'no-store' \}\)/);
+    assert.match(worker, /signal-v120-cosmic/);
+  assert.match(worker, /const NETWORK_FIRST = new Set\(\[/);
   assert.match(worker, /'\/i18n\.js'/);
   assert.match(worker, /'\/style\.css'/);
+  assert.match(worker, /'\/admin-common\.js'/);
   assert.match(support, /maintenance-support\.html/);
 });
 
@@ -473,7 +476,7 @@ test('offline eSIM cards are encrypted and API responses are never cached',()=>{
   assert.match(vault,/card\.qrDownloadUrl\|\|card\.qrCodeUrl/);
   assert.match(vault,/'x-session-token':authToken/);
   assert.match(manager,/qr-image\?scope=primary/);
-  assert.match(worker,/if \(event\.request\.url\.includes\('\/api\/'\)\) return/);
+  assert.match(worker,/if \(url\.pathname\.startsWith\('\/api\/'\)\) return/);
   for(const file of ['/offline-esim.html','/offline-esim.js','/esim-management.html'])assert.match(worker,new RegExp(file.replace('.','\\.')));
 });
 

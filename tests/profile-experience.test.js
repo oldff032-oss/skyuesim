@@ -57,8 +57,10 @@ test('profile photo upload is compressed on device and saved through the protect
   assert.match(profile,/new Worker\('\/vendor\/heic-worker-1\.5\.2\.js',\{type:'module'\}\)/);
   assert.match(profile,/function isHeicFile\(file\)/);
   assert.match(heicWorker,/import buildLibheif from '\.\/libheif-1\.22\.2\.js'/);
-  assert.match(worker,/\/vendor\/heic-worker-1\.5\.2\.js/);
-  assert.match(worker,/\/vendor\/libheif-1\.22\.2\.js/);
+  // 3 МБ libheif свідомо НЕ потрапляє в precache: він потрібен лише для HEIC,
+  // тому service worker кешує його на льоту (stale-while-revalidate).
+  assert.match(worker,/staleWhileRevalidate/);
+  assert.doesNotMatch(worker,/'\/vendor\/libheif-1\.22\.2\.js'/);
   assert.ok(fs.statSync(path.join(root,'vendor','libheif-1.22.2.js')).size>3_000_000);
   assert.match(profile,/xpFetch\('\/api\/account\/profile',\{method:'PUT'/);
   assert.match(server,/app\.put\('\/api\/account\/profile',\s*requireUserSession/);

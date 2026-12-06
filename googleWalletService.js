@@ -96,7 +96,7 @@ function passResources(card, env = process.env) {
     cardTitle:localized('Signal Travel Pass'),
     header:localized(dataHeadline),
     subheader:localized(readinessLabel(card)),
-    logo:{sourceUri:{uri:`${base}/signal-premium-logo.png`},contentDescription:localized('Signal')},
+    logo:{sourceUri:{uri:`${base}/assets/logo-512.png`},contentDescription:localized('Signal')},
     hexBackgroundColor:'#111a42',
     textModulesData:textModules,
     messages:[{id:'signal_status',header:'Signal Travel Pass',body:`${readinessLabel(card)}. ${dataHeadline}.`,messageType:'TEXT'}],
