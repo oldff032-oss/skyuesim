@@ -1,0 +1,376 @@
+/* security.css — центр безпеки Signal.
+   Завантажується останньою: перекриває загальні стилі лише для цієї сторінки. */
+
+.security-v5 {
+  --sec-line: rgba(126, 174, 255, .18);
+  --sec-line-strong: rgba(126, 190, 255, .34);
+  --sec-ink: #eef4ff;
+  --sec-ink-soft: #b9cbe6;
+  --sec-muted: #8ea6c8;
+  --sec-ok: #4ff0c8;
+  --sec-warn: #ffcf7a;
+  --sec-bad: #ff8ba1;
+  min-height: 100svh;
+  background: #020611;
+}
+
+.security-v5 .sec-shell {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(132px + env(safe-area-inset-bottom));
+}
+
+/* ---------- шапка ---------- */
+.security-v5 .sec-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 16px;
+}
+
+.security-v5 .sec-back {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--sec-line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .05);
+  color: var(--sec-ink);
+  font-size: 24px;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.security-v5 .sec-head h1 {
+  margin: 0;
+  font: 700 24px/1.1 'Space Grotesk', 'Inter', sans-serif;
+  letter-spacing: -.025em;
+  color: var(--sec-ink);
+}
+
+.security-v5 .sec-head p {
+  margin: 4px 0 0;
+  color: var(--sec-muted);
+  font-size: 12px;
+}
+
+/* ---------- статус акаунта ---------- */
+.security-v5 .sec-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--sec-line-strong);
+  border-radius: 20px;
+  background: linear-gradient(150deg, rgba(14, 42, 82, .82), rgba(7, 15, 34, .9));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 18px 40px rgba(0, 0, 0, .35);
+}
+
+.security-v5 .sec-hero__shield {
+  width: 46px;
+  height: 52px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  clip-path: polygon(50% 0, 95% 18%, 88% 71%, 50% 100%, 12% 71%, 5% 18%);
+  background: linear-gradient(155deg, #35d8a8, #0fa3c9);
+  color: #04231e;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.security-v5 .sec-hero b {
+  display: block;
+  color: var(--sec-ink);
+  font-size: 15px;
+}
+
+.security-v5 .sec-hero small {
+  display: block;
+  margin-top: 4px;
+  color: var(--sec-ink-soft);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.security-v5 .sec-hero[data-state="warn"] {
+  border-color: rgba(255, 200, 110, .4);
+  background: linear-gradient(150deg, rgba(74, 54, 14, .82), rgba(20, 14, 6, .9));
+}
+
+.security-v5 .sec-hero[data-state="warn"] .sec-hero__shield {
+  background: linear-gradient(155deg, #ffd479, #f0a13a);
+  color: #2a1a04;
+}
+
+/* ---------- групи та рядки ---------- */
+.security-v5 .sec-group {
+  margin-top: 22px;
+}
+
+.security-v5 .sec-group > h2 {
+  margin: 0 0 8px 2px;
+  color: #7fc4ff;
+  font: 700 10.5px/1 'Inter', sans-serif;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.security-v5 .sec-card {
+  overflow: hidden;
+  border: 1px solid var(--sec-line);
+  border-radius: 18px;
+  background: linear-gradient(158deg, rgba(15, 26, 52, .76), rgba(5, 9, 22, .86));
+  backdrop-filter: blur(16px);
+}
+
+.security-v5 .sec-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 14px;
+  border: 0;
+  border-top: 1px solid rgba(126, 174, 255, .1);
+  background: none;
+  color: var(--sec-ink);
+  text-align: left;
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+  transition: background .2s ease;
+}
+
+.security-v5 .sec-row:first-child { border-top: 0; }
+
+@media (hover: hover) {
+  .security-v5 .sec-row:hover { background: rgba(90, 150, 255, .08); }
+}
+
+.security-v5 .sec-row:active { background: rgba(90, 150, 255, .14); }
+
+.security-v5 .sec-icon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(126, 190, 255, .26);
+  border-radius: 12px;
+  background: linear-gradient(150deg, rgba(40, 120, 200, .28), rgba(90, 60, 180, .3));
+  color: #bfe9ff;
+}
+
+.security-v5 .sec-icon svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.security-v5 .sec-copy { min-width: 0; }
+
+.security-v5 .sec-copy b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--sec-ink);
+}
+
+.security-v5 .sec-copy small {
+  display: block;
+  margin-top: 3px;
+  color: var(--sec-muted);
+  font-size: 11px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.security-v5 .sec-state {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid rgba(126, 174, 255, .22);
+  border-radius: 99px;
+  background: rgba(10, 20, 42, .7);
+  color: var(--sec-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.security-v5 .sec-state[data-tone="ok"] {
+  border-color: rgba(79, 240, 200, .38);
+  background: rgba(8, 58, 50, .6);
+  color: var(--sec-ok);
+}
+
+.security-v5 .sec-state[data-tone="warn"] {
+  border-color: rgba(255, 200, 110, .38);
+  background: rgba(70, 50, 10, .55);
+  color: var(--sec-warn);
+}
+
+.security-v5 .sec-chevron {
+  width: 18px;
+  height: 18px;
+  margin-left: 2px;
+  color: #7f9cc4;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* перемикач Face ID */
+.security-v5 .sec-toggle {
+  position: relative;
+  width: 46px;
+  height: 27px;
+  flex: none;
+  border-radius: 99px;
+  border: 1px solid rgba(126, 174, 255, .3);
+  background: rgba(10, 20, 40, .9);
+  transition: background .25s ease, border-color .25s ease;
+}
+
+.security-v5 .sec-toggle::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #8ea6c8;
+  transition: transform .25s cubic-bezier(.22, .61, .36, 1), background .25s ease;
+}
+
+.security-v5 .sec-toggle.on {
+  border-color: rgba(79, 240, 200, .55);
+  background: rgba(8, 84, 70, .8);
+}
+
+.security-v5 .sec-toggle.on::after {
+  transform: translateX(19px);
+  background: var(--sec-ok);
+}
+
+.security-v5 .sec-toggle[aria-disabled="true"] { opacity: .45; }
+
+/* ---------- сесії ---------- */
+.security-v5 .sec-card--list { padding: 4px 0; }
+
+.security-v5 .sec-session {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-top: 1px solid rgba(126, 174, 255, .1);
+}
+
+.security-v5 .sec-session:first-child { border-top: 0; }
+
+.security-v5 .sec-session b {
+  display: block;
+  color: var(--sec-ink);
+  font-size: 13px;
+}
+
+.security-v5 .sec-session small {
+  display: block;
+  margin-top: 3px;
+  color: var(--sec-muted);
+  font-size: 10.5px;
+}
+
+.security-v5 .sec-tag {
+  padding: 5px 9px;
+  border-radius: 99px;
+  border: 1px solid rgba(79, 240, 200, .35);
+  background: rgba(8, 58, 50, .55);
+  color: var(--sec-ok);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.security-v5 .sec-danger {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 10px;
+  border: 1px solid rgba(255, 120, 145, .4);
+  border-radius: 15px;
+  background: linear-gradient(120deg, rgba(70, 14, 30, .8), rgba(30, 8, 18, .85));
+  color: #ffc2cf;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.security-v5 .sec-danger[disabled] { opacity: .55; cursor: wait; }
+
+.security-v5 .sec-message {
+  min-height: 18px;
+  margin: 10px 2px 0;
+  color: var(--sec-muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.security-v5 .sec-message[data-tone="ok"] { color: var(--sec-ok); }
+.security-v5 .sec-message[data-tone="bad"] { color: var(--sec-bad); }
+
+/* ---------- дрібниці ---------- */
+.security-v5 .sec-note {
+  margin: 10px 2px 0;
+  color: #7f95b8;
+  font-size: 10.5px;
+  line-height: 1.55;
+}
+
+.security-v5 .sec-skel {
+  height: 58px;
+  margin: 8px 14px;
+  border-radius: 12px;
+  background: linear-gradient(100deg, rgba(255, 255, 255, .03) 20%, rgba(120, 190, 255, .09) 42%, rgba(255, 255, 255, .03) 64%);
+  background-size: 230% 100%;
+  animation: secShimmer 1.4s linear infinite;
+}
+
+@keyframes secShimmer { to { background-position: -230% 0; } }
+
+.security-v5 :focus-visible {
+  outline: 2px solid rgba(79, 227, 255, .9);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .security-v5 .sec-skel { animation: none; }
+  .security-v5 .sec-row,
+  .security-v5 .sec-toggle,
+  .security-v5 .sec-toggle::after { transition: none; }
+}
+
+@media (max-width: 370px) {
+  .security-v5 .sec-shell { padding-inline: 12px; }
+  .security-v5 .sec-row { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; padding: 11px 12px; }
+  .security-v5 .sec-icon { width: 34px; height: 34px; border-radius: 11px; }
+  .security-v5 .sec-head h1 { font-size: 21px; }
+}

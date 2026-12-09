@@ -1,4 +1,297 @@
-<!doctype html><html lang="uk"><head><script src="theme.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Центр безпеки — Signal</title><link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="signal-v5.css"><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#020713"><script src="pwa.js"></script><link rel="stylesheet" href="cosmic.css"><link rel="stylesheet" href="theme.css"></head>
-<body class="signal-v5 security-v5 cosmic cosmic-enter"><main class="security-shell"><header class="security-head"><img src="assets/logo.webp" alt=""><strong>Signal</strong></header><h1 class="sec-title">Центр безпеки</h1><p class="sec-sub">Захистіть свій акаунт і подорожі з eSIM</p><a class="sec-protected" href="#sessions"><span class="sec-shield">✓</span><span><b>Ваш акаунт захищено</b><small>Усі основні засоби безпеки активні</small></span><b>›</b></a><section class="sec-list"><button id="faceIdBtn" type="button" class="sec-row"><span class="sec-icon face">⌗</span><span><b>Face ID</b><small>Швидкий і безпечний вхід</small></span><i id="faceToggle" class="sec-toggle"></i></button><a class="sec-row" href="account-settings.html"><span class="sec-icon pin">⠿</span><span><b>PIN-код</b><small>Додатковий захист акаунта</small></span><b>›</b></a><a class="sec-row" href="security-pattern.html"><span class="sec-icon pattern">⌘</span><span><b>Графічний ключ</b><small>Альтернативний спосіб входу</small></span><b>›</b></a><a class="sec-row" href="#sessions"><span class="sec-icon device">▱</span><span><b>Довірені пристрої</b><small>Керування пристроями</small></span><em id="sessionCount">—</em><b>›</b></a><a class="sec-row" href="#sessions"><span class="sec-icon history">◷</span><span><b>Останні входи</b><small>Перегляньте активність</small></span><b>›</b></a></section><section id="sessions" class="sec-sessions"><h2>Активні пристрої</h2><div id="sessionList"><div class="shimmer" style="height:68px"></div></div><button id="revokeBtn" type="button">Вийти з інших пристроїв</button><p id="message"></p></section></main><nav class="o-bottomnav"><a href="dashboard.html"><svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 3l8.5 7.5M5.5 9.3V21h13V9.3M9.5 21v-6h5v6"/></svg><span>Головна</span></a><a href="plans.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3c2.5 2.6 3.8 5.6 3.8 9S14.5 18.4 12 21M12 3C9.5 5.6 8.2 8.6 8.2 12s1.3 6.4 3.8 9"/></svg><span>Пакети</span></a><a href="usage.html"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V5M16 20v-8M22 20V3M2 20h21"/></svg><span>Витрати</span></a><a class="active" href="profile.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21c.4-4.6 2.8-7 7-7s6.6 2.4 7 7"/></svg><span>Профіль</span></a></nav><script src="config.js"></script><script type="module">
-const token=localStorage.getItem('signal_session_token');if(!token)location.href='login.html';const headers={'x-session-token':token},esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));async function load(){const [lockResponse,sessionsResponse]=await Promise.all([fetch(`${API_URL}/api/account/lock`,{headers,cache:'no-store'}),fetch(`${API_URL}/api/account/sessions`,{headers,cache:'no-store'})]);if(lockResponse.status===401||sessionsResponse.status===401){location.href='login.html';return}const lock=await lockResponse.json(),data=await sessionsResponse.json();faceToggle.classList.toggle('on',Boolean(lock.hasPasskey));const sessions=data.sessions||[];sessionCount.textContent=sessions.length;sessionList.innerHTML=sessions.map(item=>`<div class="sec-session"><span class="sec-icon device">▱</span><span><b>${esc(item.deviceName)}</b><small>${item.current?'Цей пристрій · ':''}${new Date(item.createdAt).toLocaleString('uk-UA')}</small></span></div>`).join('')||'<p>Активних пристроїв не знайдено.</p>'}faceIdBtn.onclick=async()=>{try{faceIdBtn.disabled=true;const {startRegistration}=await import('https://cdn.jsdelivr.net/npm/@simplewebauthn/browser@13.3.0/+esm');let response=await fetch(`${API_URL}/api/account/passkeys/register/options`,{method:'POST',headers}),options=await response.json();if(!response.ok)throw Error(options.error);const registration=await startRegistration({optionsJSON:options});response=await fetch(`${API_URL}/api/account/passkeys/register/verify`,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(registration)});const data=await response.json();if(!response.ok)throw Error(data.error);faceToggle.classList.add('on');message.textContent='Face ID успішно ввімкнено.'}catch(error){message.textContent='Face ID не ввімкнено: '+error.message}finally{faceIdBtn.disabled=false}};revokeBtn.onclick=async()=>{revokeBtn.disabled=true;try{const response=await fetch(`${API_URL}/api/account/sessions/revoke-others`,{method:'POST',headers}),data=await response.json();if(!response.ok)throw Error(data.error);message.textContent=data.revoked?`Завершено входів: ${data.revoked}.`:'Інших активних входів немає.';await load()}catch(error){message.textContent=error.message}finally{revokeBtn.disabled=false}};load();
-</script></body></html>
+<!doctype html>
+<html lang="uk">
+<head>
+  <script src="theme.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Центр безпеки — Signal</title>
+  <link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="signal-v5.css">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#020713">
+  <script src="pwa.js"></script>
+  <link rel="stylesheet" href="cosmic.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="security.css">
+</head>
+<body class="signal-v5 security-v5 cosmic cosmic-enter">
+<main class="sec-shell">
+  <header class="sec-head">
+    <a class="sec-back" href="profile.html" aria-label="Назад до профілю">‹</a>
+    <div>
+      <h1>Центр безпеки</h1>
+      <p>Пароль, PIN та пристрої — все в одному місці</p>
+    </div>
+  </header>
+
+  <section class="sec-hero" id="heroStatus" aria-live="polite">
+    <span class="sec-hero__shield" aria-hidden="true">✓</span>
+    <div>
+      <b id="heroTitle">Перевіряємо захист…</b>
+      <small id="heroSub">Зчитуємо налаштування акаунта</small>
+    </div>
+  </section>
+
+  <section class="sec-group" aria-labelledby="groupLogin">
+    <h2 id="groupLogin">Вхід</h2>
+    <div class="sec-card">
+      <a class="sec-row" href="account-settings.html#password">
+        <span class="sec-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg></span>
+        <span class="sec-copy"><b>Пароль</b><small>Змінити пароль від акаунта</small></span>
+        <em class="sec-state">Змінити</em>
+        <svg class="sec-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </a>
+      <a class="sec-row" href="account-settings.html#email">
+        <span class="sec-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span>
+        <span class="sec-copy"><b>Email</b><small id="accountEmail">—</small></span>
+        <em class="sec-state">Змінити</em>
+        <svg class="sec-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <section class="sec-group" aria-labelledby="groupApp">
+    <h2 id="groupApp">Захист застосунку</h2>
+    <div class="sec-card">
+      <a class="sec-row" href="security-pin.html">
+        <span class="sec-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M9 7h6"/><path d="M9 11h.01M12 11h.01M15 11h.01M9 15h.01M12 15h.01M15 15h.01"/></svg></span>
+        <span class="sec-copy"><b>PIN-код</b><small>6 цифр для входу в застосунок</small></span>
+        <em class="sec-state" id="pinStatus">—</em>
+        <svg class="sec-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </a>
+      <a class="sec-row" href="security-pattern.html">
+        <span class="sec-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="5" r="1.6"/><circle cx="19" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/><path d="M5 12h14M12 5v14"/></svg></span>
+        <span class="sec-copy"><b>Графічний ключ</b><small>Альтернатива PIN — з’єднай 4–9 точок</small></span>
+        <em class="sec-state" id="patternStatus">—</em>
+        <svg class="sec-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </a>
+      <button class="sec-row" id="faceIdBtn" type="button" aria-describedby="faceHint">
+        <span class="sec-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M20 8V6a2 2 0 0 0-2-2h-2M4 16v2a2 2 0 0 0 2 2h2M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M9 10v1M15 10v1M9.5 15c.7.7 1.5 1 2.5 1s1.8-.3 2.5-1"/></svg></span>
+        <span class="sec-copy"><b>Face ID та біометрія</b><small id="faceHint">Вхід без пароля через passkey</small></span>
+        <i class="sec-toggle" id="faceToggle" role="img" aria-label="Face ID вимкнено"></i>
+      </button>
+    </div>
+  </section>
+
+  <section class="sec-group" id="sessions" aria-labelledby="groupDevices">
+    <h2 id="groupDevices">Пристрої та сесії</h2>
+    <div class="sec-card">
+      <a class="sec-row" href="#sessionList">
+        <span class="sec-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10 18h4"/></svg></span>
+        <span class="sec-copy"><b>Довірені пристрої</b><small>Активні сесії цього акаунта</small></span>
+        <em class="sec-state" id="sessionCount">—</em>
+        <svg class="sec-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </a>
+      <a class="sec-row" href="#sessionList">
+        <span class="sec-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <span class="sec-copy"><b>Останні входи</b><small>Коли і з якого пристрою</small></span>
+        <em class="sec-state" id="lastSeen">—</em>
+        <svg class="sec-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </a>
+    </div>
+
+    <div class="sec-card sec-card--list" style="margin-top:10px">
+      <div id="sessionList" aria-live="polite"><div class="sec-skel"></div><div class="sec-skel"></div></div>
+    </div>
+    <button class="sec-danger" id="revokeBtn" type="button">Вийти з інших пристроїв</button>
+    <p class="sec-message" id="message" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="sec-group" aria-labelledby="groupRecovery">
+    <h2 id="groupRecovery">Відновлення</h2>
+    <div class="sec-card">
+      <a class="sec-row" href="security-recovery.html">
+        <span class="sec-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.6V4"/><path d="M4 8.6h4.6"/></svg></span>
+        <span class="sec-copy"><b>Відновлення через email</b><small>Якщо забули PIN або графічний ключ</small></span>
+        <em class="sec-state">Відкрити</em>
+        <svg class="sec-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </a>
+    </div>
+    <p class="sec-note">Резервних кодів у застосунку немає: доступ відновлюється листом на email акаунта.</p>
+  </section>
+</main>
+
+<nav class="o-bottomnav" aria-label="Головна навігація">
+  <a href="dashboard.html"><svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 3l8.5 7.5M5.5 9.3V21h13V9.3M9.5 21v-6h5v6"/></svg><span>Головна</span></a>
+  <a href="plans.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3c2.5 2.6 3.8 5.6 3.8 9S14.5 18.4 12 21M12 3C9.5 5.6 8.2 8.6 8.2 12s1.3 6.4 3.8 9"/></svg><span>Тарифи</span></a>
+  <a href="usage.html"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V5M16 20v-8M22 20V3M2 20h21"/></svg><span>Витрати</span></a>
+  <a href="profile.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21c.4-4.6 2.8-7 7-7s6.6 2.4 7 7"/></svg><span>Профіль</span></a>
+</nav>
+
+<script src="config.js"></script>
+<script>
+  const token = localStorage.getItem('signal_session_token');
+  if (!token) location.href = 'login.html';
+
+  const headers = { 'x-session-token': token };
+  const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+
+  const faceBtn = document.getElementById('faceIdBtn');
+  const faceToggle = document.getElementById('faceToggle');
+  const sessionList = document.getElementById('sessionList');
+  const sessionCount = document.getElementById('sessionCount');
+  const lastSeen = document.getElementById('lastSeen');
+  const revokeBtn = document.getElementById('revokeBtn');
+  const message = document.getElementById('message');
+  const pinStatus = document.getElementById('pinStatus');
+  const patternStatus = document.getElementById('patternStatus');
+  const hero = document.getElementById('heroStatus');
+  const heroTitle = document.getElementById('heroTitle');
+  const heroSub = document.getElementById('heroSub');
+
+  const email = localStorage.getItem('signal_email') || '';
+  document.getElementById('accountEmail').textContent = email ? maskEmail(email) : 'Email не вказано';
+
+  function maskEmail(value) {
+    const [name, domain] = String(value).split('@');
+    if (!domain) return value;
+    return `${name.slice(0, 2)}${'•'.repeat(Math.max(2, Math.min(6, name.length - 2)))}@${domain}`;
+  }
+
+  function setMessage(text, tone) {
+    message.textContent = text || '';
+    if (tone) message.dataset.tone = tone; else delete message.dataset.tone;
+  }
+
+  function setStatus(node, text, tone) {
+    node.textContent = text;
+    if (tone) node.dataset.tone = tone; else delete node.dataset.tone;
+  }
+
+  function formatDate(value) {
+    if (!value) return '—';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '—';
+    const today = new Date().toDateString() === date.toDateString();
+    return today
+      ? `сьогодні, ${date.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })}`
+      : date.toLocaleDateString('uk-UA', { day: '2-digit', month: 'short' });
+  }
+
+  // Оновлюємо стан захисних факторів і заголовок.
+  function renderSecuritySummary(lock) {
+    const pin = Boolean(lock.hasPin || (lock.enabled && lock.preferredMethod === 'pin'));
+    const pattern = Boolean(lock.hasPattern || lock.preferredMethod === 'pattern');
+    const passkey = Boolean(lock.hasPasskey);
+
+    setStatus(pinStatus, pin ? 'Увімкнено' : 'Не налаштовано', pin ? 'ok' : 'warn');
+    setStatus(patternStatus, pattern ? 'Увімкнено' : 'Не налаштовано', pattern ? 'ok' : 'warn');
+
+    const enabled = [pin, pattern, passkey].filter(Boolean).length;
+    if (lock.lockedUntil) {
+      hero.dataset.state = 'warn';
+      heroTitle.textContent = 'Тимчасово заблоковано';
+      heroSub.textContent = `Забагато спроб входу. Спробуйте пізніше${lock.retryAfterSeconds ? ` (${Math.ceil(lock.retryAfterSeconds / 60)} хв)` : ''}.`;
+      return;
+    }
+    hero.dataset.state = enabled >= 2 ? 'ok' : 'warn';
+    heroTitle.textContent = enabled >= 2 ? 'Акаунт добре захищено' : 'Посильте захист акаунта';
+    heroSub.textContent = enabled
+      ? `Увімкнено ${enabled} з 3 способів захисту: ${[pin && 'PIN', pattern && 'графічний ключ', passkey && 'Face ID'].filter(Boolean).join(', ')}.`
+      : 'Додайте PIN, графічний ключ або Face ID — це займе менше хвилини.';
+  }
+
+  function renderSessions(sessions) {
+    sessionCount.textContent = String(sessions.length || 0);
+    const latest = sessions[0];
+    setStatus(lastSeen, latest ? formatDate(latest.createdAt) : '—', null);
+
+    sessionList.innerHTML = sessions.length
+      ? sessions.map((item) => `
+        <div class="sec-session">
+          <span class="sec-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10 18h4"/></svg></span>
+          <span class="sec-copy"><b>${esc(item.deviceName || 'Невідомий пристрій')}</b><small>${item.current ? 'Цей пристрій · ' : ''}${esc(formatDate(item.createdAt))}</small></span>
+          ${item.current ? '<span class="sec-tag">Зараз</span>' : ''}
+        </div>`).join('')
+      : '<p class="sec-note" style="margin:14px">Активних сесій не знайдено.</p>';
+
+    const others = sessions.filter((item) => !item.current).length;
+    revokeBtn.disabled = others === 0;
+    revokeBtn.textContent = others ? `Вийти з інших пристроїв (${others})` : 'Інших пристроїв немає';
+  }
+
+  async function load() {
+    try {
+      const [lockResponse, sessionsResponse] = await Promise.all([
+        fetch(`${API_URL}/api/account/lock`, { headers, cache: 'no-store' }),
+        fetch(`${API_URL}/api/account/sessions`, { headers, cache: 'no-store' }),
+      ]);
+      if (lockResponse.status === 401 || sessionsResponse.status === 401) { location.href = 'login.html'; return; }
+      const lock = await lockResponse.json();
+      const data = await sessionsResponse.json();
+      renderSecuritySummary(lock || {});
+      renderSessions(Array.isArray(data.sessions) ? data.sessions : []);
+      syncFaceToggle(Boolean(lock && lock.hasPasskey));
+    } catch (error) {
+      hero.dataset.state = 'warn';
+      heroTitle.textContent = 'Не вдалося перевірити захист';
+      heroSub.textContent = 'Перевірте з’єднання та оновіть сторінку.';
+      sessionList.innerHTML = '<p class="sec-note" style="margin:14px">Дані про сесії недоступні.</p>';
+    }
+  }
+
+  // ── Face ID / passkey ──────────────────────────────────────────────
+  const webauthnSupported = Boolean(window.PublicKeyCredential && navigator.credentials);
+
+  function syncFaceToggle(on) {
+    faceToggle.classList.toggle('on', on);
+    faceToggle.setAttribute('aria-label', on ? 'Face ID увімкнено' : 'Face ID вимкнено');
+  }
+
+  if (!webauthnSupported) {
+    faceBtn.disabled = true;
+    faceToggle.setAttribute('aria-disabled', 'true');
+    document.getElementById('faceHint').textContent = 'Біометрія недоступна на цьому пристрої';
+  }
+
+  faceBtn.addEventListener('click', async () => {
+    if (!webauthnSupported) return;
+    faceBtn.disabled = true;
+    setMessage('Підключаємо Face ID…');
+    try {
+      const { startRegistration } = await import('https://cdn.jsdelivr.net/npm/@simplewebauthn/browser@13.3.0/+esm');
+      let response = await fetch(`${API_URL}/api/account/passkeys/register/options`, { method: 'POST', headers });
+      const options = await response.json();
+      if (!response.ok) throw new Error(options.error || 'Не вдалося почати реєстрацію');
+      const registration = await startRegistration({ optionsJSON: options });
+      response = await fetch(`${API_URL}/api/account/passkeys/register/verify`, {
+        method: 'POST',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify(registration),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Face ID не підтверджено');
+      syncFaceToggle(true);
+      setMessage('Face ID увімкнено. Наступного разу вхід — без пароля.', 'ok');
+      load();
+    } catch (error) {
+      setMessage('Face ID не увімкнено: ' + (error.message || 'скасовано'), 'bad');
+    } finally {
+      faceBtn.disabled = false;
+    }
+  });
+
+  // ── сесії ──────────────────────────────────────────────────────────
+  revokeBtn.addEventListener('click', async () => {
+    if (revokeBtn.disabled) return;
+    revokeBtn.disabled = true;
+    setMessage('Завершуємо інші сесії…');
+    try {
+      const response = await fetch(`${API_URL}/api/account/sessions/revoke-others`, { method: 'POST', headers });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Не вдалося завершити сесії');
+      setMessage(data.revoked ? `Завершено сесій: ${data.revoked}.` : 'Інших активних сесій не було.', 'ok');
+      load();
+    } catch (error) {
+      setMessage(error.message || 'Помилка', 'bad');
+    } finally {
+      revokeBtn.disabled = false;
+    }
+  });
+
+  load();
+</script>
+</body>
+</html>

@@ -44,6 +44,9 @@
   Cache-Control: public, max-age=31536000, immutable
   Access-Control-Allow-Origin: *
 
+/assets/art/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /assets/earth.webp
   Cache-Control: public, max-age=31536000, immutable
 

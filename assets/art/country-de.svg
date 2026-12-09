@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" role="img" aria-label="Німеччина">
+<defs>
+<linearGradient id="base" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#081228"/><stop offset="1" stop-color="#03060f"/></linearGradient>
+<radialGradient id="glow" cx="0.3" cy="0.2" r="0.9"><stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#02050d" stop-opacity="0.85"/></linearGradient>
+</defs>
+<rect width="360" height="220" fill="url(#base)"/>
+<rect x="0" y="0" width="360" height="73.33333333333333" fill="#111111" opacity="0.75"/><rect x="0" y="73.33333333333333" width="360" height="73.33333333333333" fill="#dd0000" opacity="0.75"/><rect x="0" y="146.66666666666666" width="360" height="73.33333333333333" fill="#ffce00" opacity="0.75"/>
+<rect width="360" height="220" fill="url(#glow)"/>
+<rect width="360" height="220" fill="url(#fade)"/>
+<rect x="0.5" y="0.5" width="359" height="219" rx="18" fill="none" stroke="#7fb6ff" stroke-opacity="0.22"/>
+</svg>

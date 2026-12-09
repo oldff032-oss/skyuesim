@@ -16,25 +16,28 @@ function enabled() {
   return Boolean(process.env.DEEPL_API_KEY) && operationsStore.store().featureFlags?.deepl !== false;
 }
 
+const TARGETS = { en: 'EN-US', cs: 'CS' };
+
 async function translate(text, targetLanguage) {
   const source = String(text || '');
-  if (!source || targetLanguage !== 'en' || !enabled()) return source;
+  if (!source || !TARGETS[targetLanguage] || !enabled()) return source;
 
   const result = await translateBatch([source], targetLanguage);
   return result[source] || source;
 }
 
 async function translateBatch(texts, targetLanguage) {
+  const lang = TARGETS[targetLanguage] ? targetLanguage : 'en';
   const sources = [...new Set((Array.isArray(texts) ? texts : []).map(value=>String(value||'').trim()).filter(Boolean))].slice(0,40);
-  const output = Object.fromEntries(sources.map(source=>[source,cache[`en:${source}`]||source]));
-  if (!sources.length || targetLanguage !== 'en' || !enabled() || Date.now() < cooldownUntil) return output;
-  const missing = sources.filter(source=>!cache[`en:${source}`]);
+  const output = Object.fromEntries(sources.map(source=>[source,cache[`${lang}:${source}`]||source]));
+  if (!sources.length || !TARGETS[lang] || !enabled() || Date.now() < cooldownUntil) return output;
+  const missing = sources.filter(source=>!cache[`${lang}:${source}`]);
   if (!missing.length) return output;
   health.requests += 1;
 
   const endpoint = process.env.DEEPL_API_URL || 'https://api-free.deepl.com/v2/translate';
   try {
-    const body = new URLSearchParams({ target_lang: 'EN-US', source_lang: 'UK' });
+    const body = new URLSearchParams({ target_lang: TARGETS[lang], source_lang: 'UK' });
     missing.forEach(source=>body.append('text',source));
     const response = await fetch(endpoint, {
       method: 'POST',
@@ -52,7 +55,7 @@ async function translateBatch(texts, targetLanguage) {
     }
     if (!response.ok) throw new Error(`DeepL HTTP ${response.status}`);
     const result = await response.json();
-    missing.forEach((source,index)=>{const translated=result?.translations?.[index]?.text;if(translated){cache[`en:${source}`]=translated;output[source]=translated;}});
+    missing.forEach((source,index)=>{const translated=result?.translations?.[index]?.text;if(translated){cache[`${lang}:${source}`]=translated;output[source]=translated;}});
     health.translated += missing.filter(source=>output[source]!==source).length; health.lastSuccessAt=new Date().toISOString();
     Promise.resolve(storage.save('translations.json', cache)).catch(()=>{});
     return output;
@@ -65,7 +68,7 @@ async function translateBatch(texts, targetLanguage) {
 
 function status(){return {...health,enabled:enabled(),cacheSize:Object.keys(cache).length,cooldownUntil:cooldownUntil?new Date(cooldownUntil).toISOString():null};}
 function clearCache(){const removed=Object.keys(cache).length;cache={};storage.save('translations.json',cache);return removed;}
-function setManual(source,translated){const key=String(source||'').trim(),value=String(translated||'').trim();if(!key||!value)throw new Error('Вкажіть оригінал і переклад');cache[`en:${key}`]=value;storage.save('translations.json',cache);return {source:key,translated:value};}
+function setManual(source,translated,language='en'){const key=String(source||'').trim(),value=String(translated||'').trim(),lang=TARGETS[language]?language:'en';if(!key||!value)throw new Error('Вкажіть оригінал і переклад');cache[`${lang}:${key}`]=value;storage.save('translations.json',cache);return {source:key,translated:value,language:lang};}
 
 async function forEmail(email, text, getUser) {
   return translate(text, getUser(email)?.language || 'uk');

@@ -92,6 +92,73 @@
     'Оплата й підписка': 'Platba a předplatné', 'Картка, чеки та пакети': 'Karta, účtenky a balíčky',
     'Допомога та звернення': 'Nápověda a požadavky', 'Бонуси та переваги': 'Bonusy a výhody', 'Країни та історія': 'Země a historie',
     'Сім’я': 'Rodina', 'Моя економія': 'Moje úspora', 'Планувальник': 'Plánovač', 'Історія активності': 'Historie aktivity',
+
+    // Розширення для головної, 3D-вибору, профілю, безпеки, підтримки та дозволів.
+    'Моя eSIM': 'Moje eSIM',
+    'Швидкі дії': 'Rychlé akce',
+    'Потрібна допомога?': 'Potřebujete pomoc?',
+    'Використання пакета': 'Využití balíčku',
+    'залишилось': 'zbývá',
+    'використано з': 'vyčerpáno z',
+    'Оновлено оператором': 'Aktualizováno operátorem',
+    'Очікуємо свіжі дані оператора': 'Čekáme na čerstvá data operátora',
+    'Готується': 'Připravuje se',
+    'Готова': 'Připraveno',
+    'Активна eSIM': 'Aktivní eSIM',
+    'Без підписки': 'Bez předplatného',
+    'Пакет завершено': 'Balíček vyčerpán',
+    'Термін завершився': 'Platnost skončila',
+    'Історія': 'Historie',
+    'Обери напрямок': 'Vyberte destinaci',
+    'Країна → пакет → оплата': 'Země → balíček → platba',
+    'Нахили або торкнись позначки країни': 'Nakloňte nebo klepněte na značku země',
+    'Знайти країну за назвою': 'Najít zemi podle názvu',
+    'Змінити': 'Změnit',
+    'Інший напрямок': 'Jiná destinace',
+    'Оплатити та підключити': 'Zaplatit a připojit',
+    'за 30 днів': 'na 30 dní',
+    'Найкращий вибір': 'Nejlepší volba',
+    'Готуємо твій інтернет': 'Připravujeme vaše připojení',
+    'Акаунт': 'Účet',
+    'Підписка': 'Předplatné',
+    'Ще': 'Další',
+    'Поширити': 'Sdílet',
+    'Безпека': 'Zabezpečení',
+    'Мова': 'Jazyk',
+    'Тема': 'Téma',
+    'Оплата': 'Platba',
+    'Тарифи': 'Tarify',
+    'Моя економія': 'Moje úspora',
+    'Планувальник': 'Plánovač',
+    'Вийти': 'Odhlásit se',
+    'Пароль': 'Heslo',
+    'PIN-код': 'PIN kód',
+    'Графічний ключ': 'Grafický klíč',
+    'Біометрія': 'Biometrie',
+    'Активні пристрої': 'Aktivní zařízení',
+    'Останні входи': 'Poslední přihlášení',
+    'Відновлення доступу': 'Obnovení přístupu',
+    'Змінити пароль': 'Změnit heslo',
+    'Увімкнено': 'Zapnuto',
+    'Вимкнено': 'Vypnuto',
+    'Не налаштовано': 'Nenastaveno',
+    'Центр допомоги': 'Centrum nápovědy',
+    'Мої звернення': 'Moje požadavky',
+    'Пошук за темою або номером': 'Hledat podle tématu nebo čísla',
+    'Усі': 'Vše',
+    'Активні': 'Aktivní',
+    'Очікують вас': 'Čekají na vás',
+    'Вирішені': 'Vyřešené',
+    'Немає даних': 'Žádná data',
+    'Дозволи': 'Oprávnění',
+    'Дозволити': 'Povolit',
+    'Пізніше': 'Později',
+    'Нагадати завтра': 'Připomenout zítra',
+    'Документи': 'Dokumenty',
+    'Умови та політика': 'Podmínky a zásady',
+    'Ознайомитись': 'Přečíst',
+    'Прийняти': 'Přijmout',
+    'Прийнято': 'Přijato',
   };
 
   const dictionaries = { en: phrases, cs };
@@ -209,9 +276,9 @@
     } catch { return language; }
   };
 
-  if (language === 'en') {
+  if (language === 'en' || language === 'cs') {
     let remoteCache = {};
-    try { remoteCache = JSON.parse(localStorage.getItem('signal_translation_cache_en') || '{}'); } catch {}
+    try { remoteCache = JSON.parse(localStorage.getItem('signal_translation_cache_' + language) || '{}'); } catch {}
     let translationTimer = null;
     let remoteRequestInFlight = false;
     let nextRemoteAttemptAt = 0;
@@ -240,7 +307,7 @@
           if (!response.ok){nextRemoteAttemptAt=Date.now()+30*1000;return;}
           const result = await response.json();
           Object.assign(remoteCache,result.translations||{});
-          localStorage.setItem('signal_translation_cache_en',JSON.stringify(Object.fromEntries(Object.entries(remoteCache).slice(-800))));
+          localStorage.setItem('signal_translation_cache_' + language,JSON.stringify(Object.fromEntries(Object.entries(remoteCache).slice(-800))));
           candidates.forEach(({node,source})=>{if(remoteCache[source]&&node.isConnected)node.nodeValue=node.nodeValue.replace(source,remoteCache[source]);});
         } catch {nextRemoteAttemptAt=Date.now()+30*1000;} finally {remoteRequestInFlight=false;}
       }, 120);

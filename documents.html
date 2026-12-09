@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Умови та політика — Signal</title>
+  <meta name="theme-color" content="#020611">
+  <script src="theme.js"></script>
+  <script src="pwa.js"></script>
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="cosmic.css">
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    .doc-shell{max-width:640px;margin:0 auto;padding:20px 16px calc(120px + env(safe-area-inset-bottom))}
+    .doc-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+    .doc-back{width:44px;height:44px;border-radius:14px;border:1px solid rgba(126,174,255,.22);background:rgba(255,255,255,.05);color:#eaf2ff;font-size:24px;cursor:pointer}
+    .doc-head h1{margin:0;font:700 22px/1.15 'Space Grotesk','Inter',sans-serif}
+    .doc-card{padding:18px;margin-top:12px;border:1px solid rgba(126,174,255,.18);border-radius:20px;background:linear-gradient(158deg,rgba(17,28,56,.72),rgba(5,9,22,.84))}
+    .doc-card h2{margin:0 0 10px;font-size:16px}
+    .doc-card p,.doc-card li{color:#a9bdd9;font-size:12.5px;line-height:1.65}
+    .doc-card ul{margin:8px 0 0 18px;padding:0}
+    .doc-accept{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(100% - 32px,608px);
+      min-height:56px;border:0;border-radius:16px;color:#04121f;font-weight:800;font-size:15px;cursor:pointer;
+      background-image:linear-gradient(104deg,var(--accent-a),var(--accent-b) 48%,var(--accent-c));box-shadow:0 16px 40px rgba(30,110,255,.4)}
+    .doc-accept[disabled]{opacity:.8;cursor:default}
+    .doc-status{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);color:#7fe6c8;font-size:12px;font-weight:700}
+  </style>
+</head>
+<body class="cosmic cosmic-enter">
+<main class="doc-shell">
+  <header class="doc-head">
+    <button class="doc-back" type="button" onclick="history.length > 1 ? history.back() : location.href='permissions.html'" aria-label="Назад">‹</button>
+    <h1>Умови та політика</h1>
+  </header>
+
+  <!-- ТЕКСТ-ЗАГОТОВКА: перед публікацією замініть на юридично перевірений. -->
+  <section class="doc-card">
+    <h2>Умови використання</h2>
+    <p>Signal надає доступ до мобільного інтернету через eSIM. Купуючи пакет, ви погоджуєтесь із цими умовами.</p>
+    <ul>
+      <li>Пакет діє 30 днів з моменту активації eSIM і не поновлюється автоматично без вашої згоди.</li>
+      <li>Оплата проводиться через Stripe. Ціна показується перед оплатою і є остаточною в USD.</li>
+      <li>Повернення коштів можливе, якщо eSIM не була активована або послуга не надавалася з нашої вини.</li>
+      <li>Підписку можна скасувати в профілі — доступ збережеться до кінця оплаченого періоду.</li>
+      <li>Заборонено використовувати сервіс для незаконних дій або розповсюдження шкідливого трафіку.</li>
+    </ul>
+  </section>
+
+  <section class="doc-card">
+    <h2>Політика конфіденційності</h2>
+    <p>Ми обробляємо лише ті дані, які потрібні для роботи сервісу.</p>
+    <ul>
+      <li>Email і ім'я — для входу, підтримки та повідомлень про пакет.</li>
+      <li>Платіжні дані обробляє Stripe; ми не зберігаємо номери карток.</li>
+      <li>Технічні журнали (пристрій, помилки) — для стабільності застосунку.</li>
+      <li>Використання трафіку зберігається лише в обсязі, потрібному для показу залишку.</li>
+      <li>Ви можете запросити видалення акаунта через підтримку: support@esimsignalapp.com.</li>
+    </ul>
+  </section>
+
+  <p class="doc-status" id="status" aria-live="polite"></p>
+  <button class="doc-accept" id="acceptBtn" type="button">Прийняти умови та політику</button>
+</main>
+
+<script src="config.js"></script>
+<script>
+  const KEY = 'signal_permissions_v1';
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+  const acceptBtn = document.getElementById('acceptBtn');
+  const status = document.getElementById('status');
+
+  if (read().documentsAccepted) {
+    acceptBtn.textContent = 'Документи вже прийнято ✓';
+    acceptBtn.disabled = true;
+  }
+
+  acceptBtn.addEventListener('click', () => {
+    const next = { ...read(), documentsAccepted: true, documentsAcceptedAt: Date.now(), lastPromptAt: Date.now() };
+    localStorage.setItem(KEY, JSON.stringify(next));
+    acceptBtn.textContent = 'Прийнято ✓';
+    acceptBtn.disabled = true;
+    status.textContent = 'Дякуємо! Повертаємось…';
+    setTimeout(() => {
+      const back = new URLSearchParams(location.search).get('from');
+      location.href = back === 'permissions' ? 'permissions.html' : 'dashboard.html';
+    }, 600);
+  });
+</script>
+</body>
+</html>

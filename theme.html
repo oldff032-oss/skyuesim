@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Тема застосунку — Signal</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#020611">
+<script src="theme.js"></script>
+<script src="pwa.js"></script>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="cosmic.css">
+<link rel="stylesheet" href="theme.css">
+<style>
+  .pref-shell{max-width:560px;margin:0 auto;padding:0 16px calc(60px + env(safe-area-inset-bottom))}
+  .pref-head{display:flex;align-items:center;gap:14px;margin:18px 0 22px}
+  .pref-back{width:44px;height:44px;flex:none;border-radius:14px;border:1px solid rgba(126,174,255,.22);background:rgba(255,255,255,.05);color:#eaf2ff;font-size:24px;line-height:1;cursor:pointer}
+  .pref-head h1{margin:0;font-size:24px;letter-spacing:-.02em}
+  .pref-head p{margin:4px 0 0;color:#8ea6c8;font-size:12.5px}
+  .theme-grid{display:grid;gap:12px}
+  .theme-tile{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:14px;padding:12px;border-radius:20px;border:1px solid rgba(126,174,255,.18);background:rgba(8,14,30,.72);color:#eef4ff;text-align:left;cursor:pointer;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+  .theme-tile:hover{transform:translateY(-2px)}
+  .theme-tile.selected{border-color:var(--accent-a);box-shadow:0 0 26px var(--accent-glow)}
+  .theme-swatch{display:block;height:66px;border-radius:14px;position:relative;overflow:hidden}
+  .theme-swatch::after{content:"";position:absolute;inset:auto -20% -60% -20%;height:120%;background:radial-gradient(ellipse at 50% 100%,rgba(255,255,255,.25),transparent 65%)}
+  .sw-cosmos{background:linear-gradient(160deg,#04102a,#0a2a66 45%,#2f8cff 78%,#7b5cff)}
+  .sw-nebula{background:linear-gradient(160deg,#140424,#4c1d95 45%,#a855f7 76%,#f472b6)}
+  .sw-aurora{background:linear-gradient(160deg,#03110f,#064e3b 45%,#10b981 76%,#22d3ee)}
+  .sw-ember{background:linear-gradient(160deg,#160704,#7c2d12 45%,#f97316 76%,#ff7a59)}
+  .theme-copy b{display:block;font:700 16px/1.15 'Space Grotesk','Inter',sans-serif}
+  .theme-copy small{display:block;margin-top:4px;color:#8ea6c8;font-size:11.5px;line-height:1.4}
+  .theme-check{width:26px;height:26px;flex:none;border:2px solid rgba(140,170,210,.5);border-radius:50%;display:grid;place-items:center;font-size:13px;color:transparent}
+  .selected .theme-check{border-color:var(--accent-a);background:var(--accent-a);color:#03121a}
+  .pref-status{min-height:22px;margin-top:18px;text-align:center;color:#8ea6c8;font-size:12.5px}
+</style>
+</head>
+<body class="cosmic cosmic-enter">
+<main class="pref-shell">
+  <header class="pref-head">
+    <button class="pref-back" type="button" onclick="history.length > 1 ? history.back() : location.href='profile.html'" aria-label="Назад">‹</button>
+    <div><h1>Тема</h1><p>Обери настрій застосунку</p></div>
+  </header>
+
+  <div class="theme-grid" id="themes">
+    <button class="theme-tile" type="button" data-theme-id="cosmos">
+      <span class="theme-swatch sw-cosmos" aria-hidden="true"></span>
+      <span class="theme-copy"><b>Cosmos</b><small>Класична Signal · синьо-фіолетова</small></span>
+      <span class="theme-check">✓</span>
+    </button>
+    <button class="theme-tile" type="button" data-theme-id="nebula">
+      <span class="theme-swatch sw-nebula" aria-hidden="true"></span>
+      <span class="theme-copy"><b>Nebula</b><small>Магента й фіолет · ніжна</small></span>
+      <span class="theme-check">✓</span>
+    </button>
+    <button class="theme-tile" type="button" data-theme-id="aurora">
+      <span class="theme-swatch sw-aurora" aria-hidden="true"></span>
+      <span class="theme-copy"><b>Aurora</b><small>Смарагд і бірюза · свіжа</small></span>
+      <span class="theme-check">✓</span>
+    </button>
+    <button class="theme-tile" type="button" data-theme-id="ember">
+      <span class="theme-swatch sw-ember" aria-hidden="true"></span>
+      <span class="theme-copy"><b>Ember</b><small>Тепло зорі · контрастна</small></span>
+      <span class="theme-check">✓</span>
+    </button>
+  </div>
+
+  <p class="pref-status" id="status" aria-live="polite"></p>
+</main>
+
+<script src="config.js"></script>
+<script>
+  const status = document.getElementById('status');
+  function markTheme() {
+    const current = (window.signalTheme && window.signalTheme()) || 'cosmos';
+    document.querySelectorAll('[data-theme-id]').forEach((tile) => {
+      const active = tile.dataset.themeId === current;
+      tile.classList.toggle('selected', active);
+      tile.setAttribute('aria-pressed', String(active));
+    });
+  }
+  document.querySelectorAll('[data-theme-id]').forEach((tile) => {
+    tile.addEventListener('click', () => {
+      window.signalSetTheme(tile.dataset.themeId);
+      markTheme();
+      status.textContent = 'Тему застосовано';
+      if (navigator.vibrate) navigator.vibrate(8);
+    });
+  });
+  markTheme();
+</script>
+</body>
+</html>

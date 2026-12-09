@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Мова і вигляд — Signal</title>
+<title>Мова застосунку — Signal</title>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#020611">
 <script src="theme.js"></script>
@@ -13,90 +13,47 @@
 <link rel="stylesheet" href="cosmic.css">
 <link rel="stylesheet" href="theme.css">
 <style>
-  .pref-shell{max-width:560px;margin:0 auto;padding:0 16px 40px}
-  .pref-head{display:flex;align-items:center;gap:14px;margin:18px 0 24px}
+  .pref-shell{max-width:560px;margin:0 auto;padding:0 16px calc(60px + env(safe-area-inset-bottom))}
+  .pref-head{display:flex;align-items:center;gap:14px;margin:18px 0 22px}
   .pref-back{width:44px;height:44px;flex:none;border-radius:14px;border:1px solid rgba(126,174,255,.22);background:rgba(255,255,255,.05);color:#eaf2ff;font-size:24px;line-height:1;cursor:pointer}
   .pref-head h1{margin:0;font-size:24px;letter-spacing:-.02em}
   .pref-head p{margin:4px 0 0;color:#8ea6c8;font-size:12.5px}
-  .pref-section{margin-top:22px}
-  .pref-section>h2{margin:0 0 10px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#7fc4ff}
-  .pref-card{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;margin-top:9px;border-radius:18px;border:1px solid rgba(126,174,255,.18);background:linear-gradient(158deg,rgba(17,28,56,.72),rgba(5,9,22,.82));color:#eef4ff;text-align:left;cursor:pointer;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+  .pref-card{display:flex;align-items:center;gap:14px;width:100%;padding:15px 16px;margin-top:10px;border-radius:18px;border:1px solid rgba(126,174,255,.18);background:linear-gradient(158deg,rgba(17,28,56,.72),rgba(5,9,22,.82));color:#eef4ff;text-align:left;cursor:pointer;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
   .pref-card:hover{transform:translateY(-2px);border-color:rgba(79,227,255,.4)}
   .pref-card.selected{border-color:var(--accent-a);box-shadow:0 12px 34px rgba(0,0,0,.35),0 0 24px var(--accent-glow)}
-  .pref-flag{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.07);font-size:23px}
+  .pref-flag{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.07);font-size:22px;font-weight:800;letter-spacing:.02em}
   .pref-copy{flex:1;min-width:0}
   .pref-name{display:block;font-family:'Space Grotesk','Inter',sans-serif;font-size:16px;font-weight:700}
   .pref-note{display:block;color:#93a8ca;font-size:12px;margin-top:3px}
   .pref-check{width:24px;height:24px;flex:none;border:2px solid rgba(140,170,210,.5);border-radius:50%;display:grid;place-items:center;font-size:13px;color:transparent}
   .selected .pref-check{border-color:var(--accent-a);background:var(--accent-a);color:#03121a}
-  .theme-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-  .theme-tile{padding:12px;border-radius:18px;border:1px solid rgba(126,174,255,.18);background:rgba(8,14,30,.7);color:#eef4ff;text-align:left;cursor:pointer;transition:transform .2s ease,border-color .2s ease}
-  .theme-tile:hover{transform:translateY(-2px)}
-  .theme-tile.selected{border-color:var(--accent-a);box-shadow:0 0 22px var(--accent-glow)}
-  .theme-swatch{display:block;height:64px;border-radius:12px;margin-bottom:10px;position:relative;overflow:hidden}
-  .theme-swatch::after{content:"";position:absolute;inset:auto -20% -60% -20%;height:120%;background:radial-gradient(ellipse at 50% 100%,rgba(255,255,255,.25),transparent 65%)}
-  .sw-cosmos{background:linear-gradient(160deg,#04102a,#0a2a66 45%,#2f8cff 78%,#7b5cff)}
-  .sw-nebula{background:linear-gradient(160deg,#140424,#4c1d95 45%,#a855f7 76%,#f472b6)}
-  .sw-aurora{background:linear-gradient(160deg,#03110f,#064e3b 45%,#10b981 76%,#22d3ee)}
-  .sw-ember{background:linear-gradient(160deg,#160704,#7c2d12 45%,#f97316 76%,#ff7a59)}
-  .theme-tile b{display:block;font-size:13.5px}
-  .theme-tile small{display:block;margin-top:3px;color:#8ea6c8;font-size:11px}
   .pref-status{min-height:22px;margin-top:16px;text-align:center;color:#8ea6c8;font-size:12.5px}
-  @media(min-width:520px){.theme-grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body class="cosmic cosmic-enter">
 <main class="pref-shell">
   <header class="pref-head">
     <button class="pref-back" type="button" onclick="history.length > 1 ? history.back() : location.href='profile.html'" aria-label="Назад">‹</button>
-    <div>
-      <h1>Мова і вигляд</h1>
-      <p>Мова інтерфейсу та космічна тема Signal</p>
-    </div>
+    <div><h1>Мова</h1><p>Мова інтерфейсу та повідомлень</p></div>
   </header>
 
-  <section class="pref-section">
-    <h2>Мова</h2>
-    <div id="languages">
-      <button class="pref-card" data-language="uk" type="button">
-        <span class="pref-flag" aria-hidden="true">🇺🇦</span>
-        <span class="pref-copy"><span class="pref-name">Українська</span><span class="pref-note">Українська</span></span>
-        <span class="pref-check">✓</span>
-      </button>
-      <button class="pref-card" data-language="en" type="button">
-        <span class="pref-flag" aria-hidden="true">🇬🇧</span>
-        <span class="pref-copy"><span class="pref-name">English</span><span class="pref-note">English</span></span>
-        <span class="pref-check">✓</span>
-      </button>
-      <button class="pref-card" data-language="cs" type="button">
-        <span class="pref-flag" aria-hidden="true">🇨🇿</span>
-        <span class="pref-copy"><span class="pref-name">Čeština</span><span class="pref-note">Čeština</span></span>
-        <span class="pref-check">✓</span>
-      </button>
-    </div>
-  </section>
-
-  <section class="pref-section">
-    <h2>Тема</h2>
-    <div class="theme-grid" id="themes">
-      <button class="theme-tile" data-theme-id="cosmos" type="button">
-        <span class="theme-swatch sw-cosmos" aria-hidden="true"></span>
-        <b>Cosmos</b><small>Класична Signal</small>
-      </button>
-      <button class="theme-tile" data-theme-id="nebula" type="button">
-        <span class="theme-swatch sw-nebula" aria-hidden="true"></span>
-        <b>Nebula</b><small>Магента й фіолет</small>
-      </button>
-      <button class="theme-tile" data-theme-id="aurora" type="button">
-        <span class="theme-swatch sw-aurora" aria-hidden="true"></span>
-        <b>Aurora</b><small>Смарагд і бірюза</small>
-      </button>
-      <button class="theme-tile" data-theme-id="ember" type="button">
-        <span class="theme-swatch sw-ember" aria-hidden="true"></span>
-        <b>Ember</b><small>Тепло зорі</small>
-      </button>
-    </div>
-  </section>
+  <div id="languages">
+    <button class="pref-card" data-language="uk" type="button">
+      <span class="pref-flag" aria-hidden="true">UA</span>
+      <span class="pref-copy"><span class="pref-name">Українська</span><span class="pref-note">Українська</span></span>
+      <span class="pref-check">✓</span>
+    </button>
+    <button class="pref-card" data-language="en" type="button">
+      <span class="pref-flag" aria-hidden="true">EN</span>
+      <span class="pref-copy"><span class="pref-name">English</span><span class="pref-note">English</span></span>
+      <span class="pref-check">✓</span>
+    </button>
+    <button class="pref-card" data-language="cs" type="button">
+      <span class="pref-flag" aria-hidden="true">CZ</span>
+      <span class="pref-copy"><span class="pref-name">Čeština</span><span class="pref-note">Čeština</span></span>
+      <span class="pref-check">✓</span>
+    </button>
+  </div>
 
   <p class="pref-status" id="status" aria-live="polite"></p>
 </main>
@@ -104,17 +61,14 @@
 <script src="config.js"></script>
 <script>
   const status = document.getElementById('status');
-
   function markLanguage() {
     const current = localStorage.getItem('signal_language') || 'uk';
-    document.querySelectorAll('[data-language]').forEach((card) => card.classList.toggle('selected', card.dataset.language === current));
+    document.querySelectorAll('[data-language]').forEach((card) => {
+      const active = card.dataset.language === current;
+      card.classList.toggle('selected', active);
+      card.setAttribute('aria-pressed', String(active));
+    });
   }
-
-  function markTheme() {
-    const current = (window.signalTheme && window.signalTheme()) || 'cosmos';
-    document.querySelectorAll('[data-theme-id]').forEach((tile) => tile.classList.toggle('selected', tile.dataset.themeId === current));
-  }
-
   document.querySelectorAll('[data-language]').forEach((card) => {
     card.addEventListener('click', async () => {
       const language = card.dataset.language;
@@ -130,18 +84,7 @@
       }
     });
   });
-
-  document.querySelectorAll('[data-theme-id]').forEach((tile) => {
-    tile.addEventListener('click', () => {
-      window.signalSetTheme(tile.dataset.themeId);
-      markTheme();
-      status.textContent = 'Тему застосовано';
-      if (navigator.vibrate) navigator.vibrate(8);
-    });
-  });
-
   markLanguage();
-  markTheme();
 </script>
 </body>
 </html>

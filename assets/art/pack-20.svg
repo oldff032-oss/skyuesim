@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" role="img" aria-label="20 ГБ">
+<defs>
+<linearGradient id="base" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#081228"/><stop offset="1" stop-color="#03060f"/></linearGradient>
+<radialGradient id="glow" cx="0.3" cy="0.2" r="0.9"><stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#02050d" stop-opacity="0.85"/></linearGradient>
+</defs>
+<rect width="360" height="220" fill="url(#base)"/>
+<g opacity="0.9"><rect x="56" y="160" width="18" height="16" rx="6" fill="#7b5cff" opacity="0.45"/><rect x="86" y="136" width="18" height="40" rx="6" fill="#7b5cff" opacity="0.56"/><rect x="116" y="112" width="18" height="64" rx="6" fill="#7b5cff" opacity="0.67"/><rect x="146" y="88" width="18" height="88" rx="6" fill="#7b5cff" opacity="0.78"/><rect x="176" y="64" width="18" height="112" rx="6" fill="#7b5cff" opacity="0.89"/><text x="196" y="132" font-family="Space Grotesk,Inter,sans-serif" font-size="56" font-weight="700" fill="#eaf4ff" opacity="0.9">20</text><text x="196" y="164" font-family="Inter,sans-serif" font-size="20" fill="#a99bff">GB</text></g>
+<rect width="360" height="220" fill="url(#glow)"/>
+<rect width="360" height="220" fill="url(#fade)"/>
+<rect x="0.5" y="0.5" width="359" height="219" rx="18" fill="none" stroke="#7fb6ff" stroke-opacity="0.22"/>
+</svg>

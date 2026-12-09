@@ -1109,10 +1109,10 @@ app.post('/api/account/rescue/credit-request',requireUserSession,rateLimit('resc
 
 app.post('/api/translations/batch', requireUserSession, rateLimit('ui_translation',60*1000,20,req=>req.userEmail), async (req,res) => {
   const language = getUser(req.userEmail)?.language || 'uk';
-  if (language !== 'en') return res.json({ translations: {}, enabled:false });
+  if (!['en','cs'].includes(language)) return res.json({ translations: {}, enabled:false });
   const texts = Array.isArray(req.body?.texts) ? [...new Set(req.body.texts.map(value=>String(value||'').trim()).filter(value=>value && value.length<=300))].slice(0,40) : [];
   if (!texts.length) return res.json({ translations:{}, enabled:translationService.enabled() });
-  const translated = await translationService.translateBatch(texts,'en');
+  const translated = await translationService.translateBatch(texts, language);
   res.json({ translations:Object.fromEntries(Object.entries(translated).filter(([source,target])=>target && target!==source)), enabled:translationService.enabled() });
 });
 
