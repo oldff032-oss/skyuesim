@@ -55,7 +55,7 @@ const signalNavItems={
   'usage.html':{label:'Витрати',labelEn:'Usage',icon:'<svg class="nav-art nav-vector" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V5M16 20v-8M22 20V3M2 20h21"/></svg>'},
   'profile.html':{label:'Профіль',labelEn:'Profile',icon:'<svg class="nav-art nav-vector" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21c.4-4.6 2.8-7 7-7s6.6 2.4 7 7"/></svg>'}
 };
-const signalNoBottomNavPages=new Set([...signalAuthPages,'index.html','welcome.html','access-recovery.html','access-recovery-complete.html','rescue-mode.html','account-created.html','security-setup.html','security-pin.html','security-pattern.html','security-recovery.html']);
+const signalNoBottomNavPages=new Set([...signalAuthPages,'index.html','welcome.html','new-ticket.html','ticket.html','access-recovery.html','access-recovery-complete.html','rescue-mode.html','account-created.html','security-setup.html','security-pin.html','security-pattern.html','security-recovery.html']);
 const signalHomePages=new Set(['dashboard.html','notifications.html','signal-universe.html','smart-assist.html']);
 const signalPlanPages=new Set(['plans.html','esim-topup.html','travel-plans.html','travel-assistant.html','esim-management.html','installing.html','success.html','offline-esim.html','family-esims.html','family-share.html','family-trip.html','mobile-topup.html']);
 const signalUsagePages=new Set(['usage.html','traffic-alerts.html','activity.html','savings.html']);
@@ -148,7 +148,7 @@ async function signalConsumeMaintenancePreviewCode(){
   url.searchParams.delete('maintenance_preview');history.replaceState(null,'',`${url.pathname}${url.search}${url.hash}`);
   try{const response=await signalOriginalFetch(`${API_URL}/api/maintenance-preview/exchange`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code}),cache:'no-store'}),data=await response.json();if(!response.ok)throw Error(data.error||'Preview failed');sessionStorage.setItem('signal_maintenance_preview_token',data.previewToken);sessionStorage.setItem('signal_maintenance_preview_expires',data.expiresAt);location.replace(url.href);return true;}catch{return false;}
 }
-const SIGNAL_FRONTEND_VERSION='7.0.0',SIGNAL_SW_VERSION='v121',SIGNAL_CACHE_VERSION='signal-v121-cosmic7';
+const SIGNAL_FRONTEND_VERSION='7.1.0',SIGNAL_SW_VERSION='v122',SIGNAL_CACHE_VERSION='signal-v122-cosmic71';
 window.SIGNAL_APP_VERSION=SIGNAL_FRONTEND_VERSION;
 window.addEventListener('load',async()=>{
   if(typeof API_URL==='undefined')return;

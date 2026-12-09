@@ -42,17 +42,6 @@
           "sizes": "192x192"
         }
       ]
-    },
-    {
-      "name": "Глобус країн",
-      "short_name": "Глобус",
-      "url": "/globe.html",
-      "icons": [
-        {
-          "src": "/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
     }
   ],
   "icons": [

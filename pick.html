@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Обери країну — Signal</title>
+  <meta name="theme-color" content="#020611">
+  <meta name="description" content="Тривимірна карта покриття: обери країну, пакет даних і підключи eSIM Signal за хвилину.">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="preload" href="assets/world-dots.svg" as="image" type="image/svg+xml">
+  <script src="theme.js"></script>
+  <script src="pwa.js"></script>
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="experience.css">
+  <link rel="stylesheet" href="cosmic.css">
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    .pick-shell{max-width:560px;margin:0 auto;padding:0 16px calc(124px + env(safe-area-inset-bottom))}
+    .pick-head{display:flex;align-items:center;gap:12px;margin:16px 0 10px}
+    .pick-back{width:44px;height:44px;flex:none;border-radius:14px;border:1px solid rgba(126,174,255,.22);background:rgba(255,255,255,.05);color:#eaf2ff;font-size:24px;line-height:1;cursor:pointer}
+    .pick-head h1{margin:0;font:700 20px/1.15 'Space Grotesk','Inter',sans-serif;letter-spacing:-.02em}
+    .pick-head p{margin:3px 0 0;color:#8ea6c8;font-size:11.5px}
+
+    /* індикатор кроків */
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 6px}
+    .step-dot{position:relative;padding-top:14px;text-align:center;font-size:10px;letter-spacing:.06em;color:#6f86a8;text-transform:uppercase}
+    .step-dot::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;border-radius:99px;background:rgba(255,255,255,.1)}
+    .step-dot.on{color:#bfe9ff}
+    .step-dot.on::before{background:linear-gradient(90deg,var(--accent-a),var(--accent-c));box-shadow:0 0 14px var(--accent-glow)}
+    .step-dot.done{color:#7fe6c8}
+    .step-dot.done::before{background:linear-gradient(90deg,#3ff5c8,#22d3ee)}
+
+    .view{display:none;animation:viewIn .38s cubic-bezier(.22,.61,.36,1) both}
+    .view.on{display:block}
+    @keyframes viewIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+    /* ── 3D сцена з картою ── */
+    .scene{position:relative;perspective:900px;perspective-origin:50% 20%;height:300px;margin:8px 0 4px;touch-action:pan-y;border-radius:24px;overflow:hidden;
+      background:radial-gradient(ellipse 70% 60% at 50% 30%,rgba(30,90,190,.28),transparent 72%),rgba(3,8,20,.55);
+      border:1px solid rgba(122,180,255,.16)}
+    .scene::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 120%,rgba(0,0,0,.55),transparent 60%)}
+    .plane{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx,54deg)) rotateZ(var(--rz,0deg)) scale(1.18);transition:transform .25s ease}
+    .plane-map{position:absolute;inset:0;background-image:url('assets/world-dots.svg');background-size:100% 100%;opacity:.85;
+      filter:drop-shadow(0 0 10px rgba(70,160,255,.25))}
+    .pin{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;padding:0;border:0;background:none;cursor:pointer;transform:rotateX(calc(var(--rx,54deg) * -1)) translateZ(6px);transform-style:preserve-3d;-webkit-tap-highlight-color:transparent}
+    .pin i{position:absolute;inset:6px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor,0 0 22px rgba(90,210,255,.5);color:#6fe6ff;transition:transform .2s ease}
+    .pin::before{content:"";position:absolute;left:50%;bottom:50%;width:1px;height:22px;background:linear-gradient(currentColor,transparent);color:#6fe6ff;transform:translateX(-50%);opacity:.7}
+    .pin::after{content:"";position:absolute;inset:2px;border-radius:50%;border:1px solid currentColor;color:#6fe6ff;opacity:.35;animation:pinPulse 3.4s ease-out infinite;animation-delay:var(--d,0s)}
+    .pin:hover i{transform:scale(1.35)}
+    .pin[aria-pressed="true"] i{color:#ffd479;box-shadow:0 0 14px #ffd479,0 0 30px rgba(255,212,121,.6);transform:scale(1.5)}
+    @keyframes pinPulse{0%{transform:scale(.6);opacity:.7}70%{transform:scale(2.2);opacity:0}100%{opacity:0}}
+    .scene-hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:10.5px;color:#8ea6c8;letter-spacing:.04em;pointer-events:none}
+
+    .pick-search{position:relative;margin-top:12px}
+    .pick-search input{width:100%;height:46px;padding:0 14px;border:1px solid rgba(122,170,240,.24);border-radius:14px;background:rgba(7,16,34,.85);color:#eaf2ff;font-size:14px}
+    .pick-search input::placeholder{color:#7d92b6}
+    .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+    .chips::-webkit-scrollbar{display:none}
+    .chip{flex:none;padding:9px 13px;border:1px solid rgba(122,170,240,.22);border-radius:99px;background:rgba(9,18,38,.7);color:#cfe0ff;font-size:12px;cursor:pointer;white-space:nowrap}
+    .chip.active{border-color:var(--accent-a);background:linear-gradient(120deg,rgba(20,60,110,.9),rgba(40,26,90,.8));color:#fff}
+
+    .country-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-top:10px}
+    .country-card{display:flex;align-items:center;gap:9px;min-height:56px;padding:10px 11px;border:1px solid rgba(122,170,240,.18);border-radius:15px;background:rgba(9,18,38,.72);color:#eaf2ff;text-align:left;cursor:pointer;transition:transform .2s ease,border-color .2s ease}
+    .country-card:hover{transform:translateY(-2px);border-color:rgba(79,227,255,.45)}
+    .country-card b{font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .country-card small{display:block;color:#8399bc;font-size:10px;margin-top:2px}
+    .country-card[hidden]{display:none}
+
+    /* обрана країна */
+    .country-hero{position:relative;display:flex;align-items:center;gap:14px;padding:16px;margin-top:12px;border:1px solid rgba(122,180,255,.24);border-radius:20px;overflow:hidden;
+      background:linear-gradient(135deg,rgba(18,44,86,.9),rgba(30,20,70,.86))}
+    .country-hero::after{content:"";position:absolute;right:-30px;top:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,var(--accent-glow),transparent 70%)}
+    .country-hero .flag{font-size:38px;line-height:1}
+    .country-hero b{display:block;font:700 21px/1.1 'Space Grotesk','Inter',sans-serif}
+    .country-hero small{display:block;margin-top:5px;color:#9db4d6;font-size:11.5px}
+    .country-hero .change{margin-left:auto;flex:none;padding:9px 12px;border:1px solid rgba(122,170,240,.3);border-radius:12px;background:rgba(8,16,34,.7);color:#bfe9ff;font-size:11px;cursor:pointer}
+
+    /* ── 3D картки пакетів ── */
+    .plan-stage{perspective:1000px;margin-top:14px;display:grid;gap:12px}
+    .plan-card{position:relative;display:flex;align-items:center;gap:14px;padding:18px;border-radius:22px;border:1px solid rgba(122,170,240,.2);cursor:pointer;text-align:left;color:#eaf4ff;overflow:hidden;
+      background:linear-gradient(150deg,rgba(12,24,50,.94),rgba(5,10,24,.96));
+      transform:rotateX(6deg) rotateY(-4deg);transform-style:preserve-3d;transition:transform .28s cubic-bezier(.22,.61,.36,1),border-color .25s ease,box-shadow .25s ease}
+    .plan-card:nth-child(2){transform:rotateX(4deg) rotateY(3deg)}
+    .plan-card:nth-child(3){transform:rotateX(7deg) rotateY(-2deg)}
+    .plan-card:hover{transform:rotateX(0) rotateY(0) translateY(-3px)}
+    .plan-card[aria-pressed="true"]{border-color:var(--accent-a);box-shadow:0 0 0 1px var(--accent-a),0 18px 50px rgba(0,0,0,.5),0 0 34px var(--accent-glow);transform:rotateX(0) rotateY(0) scale(1.015)}
+    .plan-card::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 35%,rgba(255,255,255,.07) 50%,transparent 65%);transform:translateX(-60%);transition:transform .8s ease;pointer-events:none}
+    .plan-card:hover::after{transform:translateX(60%)}
+    .plan-badge{display:inline-block;margin-bottom:6px;padding:4px 9px;border-radius:99px;background:linear-gradient(100deg,var(--accent-b),var(--accent-c));color:#fff;font-size:9px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+    .plan-icon{width:54px;height:54px;flex:none;display:grid;place-items:center;border-radius:16px;font-size:22px;
+      background:linear-gradient(150deg,rgba(40,140,220,.28),rgba(90,60,180,.3));border:1px solid rgba(140,200,255,.28);box-shadow:inset 0 1px rgba(255,255,255,.18)}
+    .plan-copy{flex:1;min-width:0}
+    .plan-copy b{display:block;font:700 19px/1.1 'Space Grotesk','Inter',sans-serif}
+    .plan-copy small{display:block;margin-top:5px;color:#94aacb;font-size:11px;line-height:1.4}
+    .plan-price{flex:none;text-align:right}
+    .plan-price strong{display:block;font:700 22px/1 'Space Grotesk','Inter',sans-serif}
+    .plan-price span{display:block;margin-top:4px;color:#7f95b8;font-size:10px}
+
+    .pay-btn{width:100%;min-height:58px;margin-top:16px;border:0;border-radius:17px;color:#04121f;font-weight:800;font-size:15px;cursor:pointer;
+      background-image:linear-gradient(104deg,var(--accent-a),var(--accent-b) 48%,var(--accent-c));box-shadow:0 16px 40px rgba(30,110,255,.35),inset 0 1px rgba(255,255,255,.4)}
+    .pay-btn[disabled]{opacity:.6;cursor:wait}
+    .pay-note{margin:10px 0 0;text-align:center;color:#7f95b8;font-size:10.5px;line-height:1.5}
+    .step-actions{display:flex;gap:10px;margin-top:14px}
+    .step-back{flex:none;min-height:54px;padding:0 20px;border:1px solid rgba(122,170,240,.28);border-radius:16px;background:rgba(9,18,38,.75);color:#cfe0ff;font-size:13px;cursor:pointer}
+
+    /* ── анімація оплати ── */
+    .pay-overlay{position:fixed;inset:0;z-index:90;display:none;place-items:center;text-align:center;padding:28px;background:radial-gradient(circle at 50% 38%,rgba(20,60,140,.55),rgba(2,5,14,.96) 62%)}
+    .pay-overlay.on{display:grid}
+    .pay-core{position:relative;width:190px;height:190px;display:grid;place-items:center;margin:0 auto 26px}
+    .pay-ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(90,200,255,.35);border-top-color:rgba(123,92,255,.9);animation:paySpin 1.6s linear infinite}
+    .pay-ring.two{inset:22px;border-top-color:rgba(79,227,255,.9);animation-duration:2.3s;animation-direction:reverse}
+    .pay-ring.three{inset:44px;border-top-color:rgba(255,255,255,.55);animation-duration:3.1s}
+    .pay-rocket{font-size:44px;animation:payFloat 2.2s ease-in-out infinite}
+    @keyframes paySpin{to{transform:rotate(360deg)}}
+    @keyframes payFloat{50%{transform:translateY(-7px) rotate(-6deg)}}
+    .pay-title{margin:0 0 8px;font:700 24px 'Space Grotesk','Inter',sans-serif}
+    .pay-step{margin:0;color:#9db4d6;font-size:13px;min-height:20px}
+    .pay-bar{width:min(260px,70vw);height:4px;margin:18px auto 0;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+    .pay-bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--accent-a),var(--accent-c));transition:width .5s ease}
+    .pay-err{margin-top:14px;color:#ff9db1;font-size:12.5px}
+
+    @media(prefers-reduced-motion:reduce){
+      .pin::after,.pay-ring,.pay-rocket{animation:none!important}
+      .plane,.plan-card{transition:none!important}
+      .plan-card{transform:none}
+    }
+  </style>
+</head>
+<body class="xp-page cosmic cosmic-enter">
+<main class="pick-shell">
+  <header class="pick-head">
+    <button class="pick-back" type="button" onclick="back()" aria-label="Назад">‹</button>
+    <div><h1>Обери напрямок</h1><p>Країна → пакет → оплата</p></div>
+  </header>
+
+  <div class="steps" aria-hidden="true">
+    <span class="step-dot on" id="stepDot1">Країна</span>
+    <span class="step-dot" id="stepDot2">Пакет</span>
+    <span class="step-dot" id="stepDot3">Оплата</span>
+  </div>
+
+  <!-- КРОК 1: країна -->
+  <section class="view on" id="viewCountry" aria-label="Крок 1: вибір країни">
+    <div class="scene" id="scene">
+      <div class="plane" id="plane">
+        <div class="plane-map"></div>
+        <div id="pins"></div>
+      </div>
+      <p class="scene-hint">Нахили або торкнись позначки країни</p>
+    </div>
+
+    <label class="pick-search">
+      <input id="search" type="search" autocomplete="off" placeholder="Знайти країну за назвою" aria-label="Пошук країни">
+    </label>
+    <div class="chips" id="chips"></div>
+    <div class="country-grid" id="countries"></div>
+  </section>
+
+  <!-- КРОК 2: пакет -->
+  <section class="view" id="viewPlan" aria-label="Крок 2: вибір пакета">
+    <div class="country-hero" id="countryHero">
+      <span class="flag" id="heroFlag">🌍</span>
+      <div><b id="heroName">Країна</b><small id="heroMeta">Покриття 4G/5G · 30 днів</small></div>
+      <button class="change" type="button" onclick="goStep(1)">Змінити</button>
+    </div>
+    <div class="plan-stage" id="planStage"></div>
+    <div class="step-actions">
+      <button class="step-back" type="button" onclick="goStep(1)">← Інший напрямок</button>
+    </div>
+    <button class="pay-btn" id="payBtn" type="button">Оплатити та підключити →</button>
+    <p class="pay-note">Оплата через Stripe. Підписка на 30 днів, скасувати можна будь-коли в профілі.</p>
+  </section>
+</main>
+
+<div class="pay-overlay" id="payOverlay" role="status" aria-live="assertive">
+  <div>
+    <div class="pay-core">
+      <span class="pay-ring" aria-hidden="true"></span>
+      <span class="pay-ring two" aria-hidden="true"></span>
+      <span class="pay-ring three" aria-hidden="true"></span>
+      <span class="pay-rocket" aria-hidden="true">🚀</span>
+    </div>
+    <h2 class="pay-title">Готуємо твій інтернет</h2>
+    <p class="pay-step" id="payStep">Зв’язуємось із захищеним Stripe…</p>
+    <div class="pay-bar" aria-hidden="true"><i id="payBar"></i></div>
+    <p class="pay-err" id="payErr" hidden></p>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="experience.js"></script>
+<script>
+const PLANS = [
+  { id: 'basic', name: 'Базовий', data: '10 ГБ', note: '30 днів · Європа · 4G/5G', price: 17.99, icon: '◎' },
+  { id: 'standard', name: 'Стандарт', data: '20 ГБ', note: '30 днів · 30+ країн · 4G/5G', price: 27.99, icon: '✦', badge: 'Найкращий вибір' },
+  { id: 'unlimited', name: 'Безліміт', data: '∞', note: '30 днів · Європа · без обмежень', price: 39.99, icon: '∞' },
+];
+
+const state = { places: [], country: null, plan: 'standard', step: 1, search: '' };
+const $ = (id) => document.getElementById(id);
+const POPULAR = ['IT', 'PL', 'DE', 'CZ', 'ES', 'FR', 'GB', 'TR'];
+
+function renderPins() {
+  $('pins').innerHTML = state.places.map((place, index) => `
+    <button class="pin" type="button" data-code="${place.code}" aria-label="${xpEsc(place.name)}" aria-pressed="false"
+      style="left:${place.x}%;top:${place.y}%;--d:${(index % 7) * 0.45}s"><i></i></button>`).join('');
+}
+
+function renderFilters() {
+  $('chips').innerHTML = POPULAR.map((code) => {
+    const place = state.places.find((item) => item.code === code);
+    if (!place) return '';
+    return `<button class="chip" type="button" data-jump="${code}">${place.flag} ${xpEsc(place.name)}</button>`;
+  }).join('');
+}
+
+function renderCountries() {
+  const query = (state.search || '').trim().toLowerCase();
+  const list = state.places.filter((place) => !query || place.name.toLowerCase().includes(query) || place.code.toLowerCase().includes(query));
+  $('countries').innerHTML = list.map((place) => `
+    <button class="country-card" type="button" data-code="${place.code}">
+      <span aria-hidden="true" style="font-size:20px">${place.flag}</span>
+      <span style="min-width:0"><b>${xpEsc(place.name)}</b><small>${place.code} · eSIM</small></span>
+    </button>`).join('') || '<p class="xp-muted">Нічого не знайдено. Спробуйте іншу назву.</p>';
+}
+
+function goStep(step) {
+  state.step = step;
+  ['viewCountry', 'viewPlan'].forEach((id, index) => $(id).classList.toggle('on', index + 1 === step || (step === 3 && index === 1)));
+  $('stepDot1').className = 'step-dot ' + (step > 1 ? 'done' : 'on');
+  $('stepDot2').className = 'step-dot ' + (step > 2 ? 'done' : step === 2 ? 'on' : '');
+  $('stepDot3').className = 'step-dot ' + (step === 2 ? '' : '');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function selectCountry(code) {
+  const place = state.places.find((item) => item.code === code);
+  if (!place) return;
+  state.country = place;
+  document.querySelectorAll('.pin').forEach((pin) => pin.setAttribute('aria-pressed', String(pin.dataset.code === code)));
+  $('heroFlag').textContent = place.flag;
+  $('heroName').textContent = place.name;
+  $('heroMeta').textContent = `${place.code} · покриття 4G/5G · термін 30 днів`;
+  renderPlans();
+  goStep(2);
+  if (navigator.vibrate) navigator.vibrate(10);
+}
+
+function renderPlans() {
+  $('planStage').innerHTML = PLANS.map((plan) => `
+    <button class="plan-card" type="button" data-plan="${plan.id}" aria-pressed="${plan.id === state.plan}">
+      <span class="plan-icon" aria-hidden="true">${plan.icon}</span>
+      <span class="plan-copy">${plan.badge ? `<span class="plan-badge">${plan.badge}</span>` : ''}<b>${plan.name} · ${plan.data}</b><small>${plan.note}</small></span>
+      <span class="plan-price"><strong>$${plan.price.toFixed(2)}</strong><span>за 30 днів</span></span>
+    </button>`).join('');
+  $('planStage').querySelectorAll('[data-plan]').forEach((card) => {
+    card.addEventListener('click', () => {
+      state.plan = card.dataset.plan;
+      $('planStage').querySelectorAll('[data-plan]').forEach((item) => item.setAttribute('aria-pressed', String(item.dataset.plan === state.plan)));
+      const plan = PLANS.find((item) => item.id === state.plan);
+      $('payBtn').textContent = `Оплатити $${plan.price.toFixed(2)} та підключити →`;
+      if (navigator.vibrate) navigator.vibrate(6);
+    });
+  });
+  const plan = PLANS.find((item) => item.id === state.plan);
+  $('payBtn').textContent = `Оплатити $${plan.price.toFixed(2)} та підключити →`;
+}
+
+// Паралакс 3D-карти
+const scene = $('scene'), plane = $('plane');
+function tilt(event) {
+  const rect = scene.getBoundingClientRect();
+  const dx = (event.clientX - rect.left) / rect.width - 0.5;
+  const dy = (event.clientY - rect.top) / rect.height - 0.5;
+  plane.style.setProperty('--rz', `${(dx * 12).toFixed(1)}deg`);
+  plane.style.setProperty('--rx', `${(54 + dy * 10).toFixed(1)}deg`);
+}
+scene.addEventListener('pointermove', tilt);
+scene.addEventListener('pointerleave', () => { plane.style.setProperty('--rz', '0deg'); plane.style.setProperty('--rx', '54deg'); });
+
+document.addEventListener('click', (event) => {
+  const target = event.target.closest('[data-code],[data-jump]');
+  if (!target) return;
+  selectCountry(target.dataset.code || target.dataset.jump);
+});
+$('search').addEventListener('input', (event) => { state.search = event.target.value; renderCountries(); });
+
+function back() {
+  if (state.step === 2) return goStep(1);
+  if (history.length > 1) history.back();
+  else location.href = 'dashboard.html';
+}
+
+// ── оплата ─────────────────────────────────────────────
+$('payBtn').addEventListener('click', pay);
+async function pay() {
+  if (!state.country) return;
+  const overlay = $('payOverlay'), step = $('payStep'), bar = $('payBar');
+  step.textContent = 'Зв’язуємось із захищеним Stripe…';
+  bar.style.width = '8%';
+  overlay.classList.add('on');
+  const steps = [
+    ['Резервуємо eSIM для ' + state.country.name + '…', 34],
+    ['Перевіряємо пакет і тариф…', 62],
+    ['Створюємо безпечну сторінку оплати…', 86],
+  ];
+  steps.forEach(([text, width], index) => setTimeout(() => { step.textContent = text; bar.style.width = `${width}%`; }, 520 * (index + 1)));
+
+  const token = localStorage.getItem('signal_session_token');
+  if (!token) { step.textContent = 'Потрібно увійти в акаунт…'; setTimeout(() => location.href = 'login.html', 900); return; }
+
+  setTimeout(async () => {
+    try {
+      const response = await fetch(`${API_URL}/api/create-subscription`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-session-token': token },
+        body: JSON.stringify({ plan: state.plan, country: state.country.code }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.url) throw new Error(data.error || 'Не вдалося створити оплату');
+      step.textContent = 'Переходимо до оплати…';
+      bar.style.width = '100%';
+      setTimeout(() => { location.href = data.url; }, 400);
+    } catch (error) {
+      overlay.classList.remove('on');
+      $('payErr').hidden = false;
+      $('payErr').textContent = error.message;
+    }
+  }, 1900);
+}
+
+const countryParam = new URLSearchParams(location.search).get('country');
+fetch('assets/world-places.json', { cache: 'force-cache' })
+  .then((response) => response.json())
+  .then((places) => {
+    const rank = (place) => { const index = POPULAR.indexOf(place.code); return index === -1 ? 100 + place.name.localeCompare('uk') : index; };
+    state.places = places.slice().sort((a, b) => rank(a) - rank(b));
+    renderPins(); renderFilters(); renderCountries(); renderPlans();
+    if (countryParam) {
+      const requested = state.places.find((place) => place.code.toUpperCase() === countryParam.toUpperCase());
+      if (requested) selectCountry(requested.code);
+    }
+  })
+  .catch(() => { $('countries').innerHTML = '<p class="xp-muted">Не вдалося завантажити карту світу.</p>'; });
+</script>
+</body>
+</html>

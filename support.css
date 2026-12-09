@@ -1202,3 +1202,8 @@ body.sup-body :focus-visible {
   body.sup-body { background: #fff !important; color: #000 !important; }
   .sup-top, .sup-composer, .sup-filters { display: none !important; }
 }
+
+/* Кнопка надсилання має гарантований відступ від краю екрана. */
+.sup-shell--compose{padding-bottom:calc(64px + env(safe-area-inset-bottom))!important}
+.sup-create .sup-submit{margin-bottom:calc(12px + env(safe-area-inset-bottom))}
+.sup-thread .sup-composer{margin-bottom:calc(8px + env(safe-area-inset-bottom))}

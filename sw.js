@@ -7,7 +7,7 @@
 //     з кешу, оновлення у фонi;
 //   • /api/* нiколи не кешується — данi акаунта завжди свiжi.
 
-const VERSION = 'signal-v121-cosmic7';
+const VERSION = 'signal-v122-cosmic71';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 const NAV_TIMEOUT = 3500;
