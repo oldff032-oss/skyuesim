@@ -148,7 +148,7 @@ async function signalConsumeMaintenancePreviewCode(){
   url.searchParams.delete('maintenance_preview');history.replaceState(null,'',`${url.pathname}${url.search}${url.hash}`);
   try{const response=await signalOriginalFetch(`${API_URL}/api/maintenance-preview/exchange`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code}),cache:'no-store'}),data=await response.json();if(!response.ok)throw Error(data.error||'Preview failed');sessionStorage.setItem('signal_maintenance_preview_token',data.previewToken);sessionStorage.setItem('signal_maintenance_preview_expires',data.expiresAt);location.replace(url.href);return true;}catch{return false;}
 }
-const SIGNAL_FRONTEND_VERSION='7.2.1',SIGNAL_SW_VERSION='v124',SIGNAL_CACHE_VERSION='signal-v124-cosmic721';
+const SIGNAL_FRONTEND_VERSION='7.3.0',SIGNAL_SW_VERSION='v125',SIGNAL_CACHE_VERSION='signal-v125-cosmic73';
 window.SIGNAL_APP_VERSION=SIGNAL_FRONTEND_VERSION;
 window.addEventListener('load',async()=>{
   if(typeof API_URL==='undefined')return;
@@ -366,57 +366,58 @@ document.addEventListener('DOMContentLoaded', async () => {
 // signalEdgeBack — свайп від лівого краю повертає назад (жести v7).
 (function(){if(!('ontouchstart' in window))return;var sx=0,sy=0,tracking=false;addEventListener('touchstart',function(event){try{var touch=event.touches[0];if(!touch||touch.clientX>28)return;if(event.target.closest&&event.target.closest('input,textarea,select,[data-no-swipe]'))return;tracking=true;sx=touch.clientX;sy=touch.clientY;}catch(error){}},{passive:true});addEventListener('touchend',function(event){if(!tracking)return;tracking=false;var touch=event.changedTouches&&event.changedTouches[0];if(!touch)return;var dx=touch.clientX-sx,dy=Math.abs(touch.clientY-sy);if(dx>72&&dy<56){if(history.length>1){history.back();}else{location.href='dashboard.html';}}},{passive:true});})();
 
-// signalPermissionsReminder — нагадує про дозволи раз на добу (v8).
-(function signalPermissionsReminder(){
+// signalConsentGate — обов'язкові згоди після входу та щоденне нагадування про push (v8.1).
+(function signalConsentGate(){
   try{
-    if(!localStorage.getItem('signal_session_token'))return;
+    var token=localStorage.getItem('signal_session_token');
+    if(!token)return;
     var page=(location.pathname.split('/').pop()||'index.html');
     var skip=['permissions.html','documents.html','login.html','welcome.html','index.html','register-email.html','verify-code.html','set-password.html','account-created.html','security-setup.html','security-pin.html','security-pattern.html','maintenance-support.html','offline-esim.html'];
     if(skip.indexOf(page)>=0)return;
-    var KEY='signal_permissions_v1';
-    var read=function(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}};
-    var write=function(patch){var s=read();Object.keys(patch).forEach(function(k){s[k]=patch[k]});s.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
-    var s=read();
-    var notifOk=(typeof Notification!=='undefined')&&Notification.permission==='granted';
-    var missingDocs=!s.documentsAccepted;
-    var stale=!s.lastPromptAt||Date.now()-s.lastPromptAt>24*60*60*1000;
-    var need=!s.completedAt||((!notifOk||missingDocs)&&stale);
-    if(!need||document.getElementById('signalPermissionsSheet'))return;
+    var CACHE='signal_consents_cache',PUSH='signal_push_prompt';
+    var cache={};try{cache=JSON.parse(localStorage.getItem(CACHE)||'{}')}catch(e){}
+    var fresh=cache.complete&&cache.at&&Date.now()-cache.at<12*60*60*1000;
+    var pushShown=false;
 
-    var style=document.createElement('style');
-    style.textContent='.signal-perm-scrim{position:fixed;inset:0;z-index:120;background:rgba(2,5,14,.62);backdrop-filter:blur(3px);animation:spermFade .25s ease both}'+
-      '.signal-perm-sheet{position:fixed;z-index:121;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,460px);padding:20px 18px calc(20px + env(safe-area-inset-bottom));border:1px solid rgba(122,180,255,.26);border-bottom:0;border-radius:26px 26px 0 0;background:linear-gradient(170deg,rgba(14,26,54,.99),rgba(4,8,20,.99));box-shadow:0 -24px 70px rgba(0,0,0,.7);animation:spermUp .3s cubic-bezier(.22,.61,.36,1) both;font-family:Inter,system-ui,sans-serif;color:#eaf2ff}'+
-      '.signal-perm-sheet h3{margin:0 0 6px;font:700 19px/1.2 "Space Grotesk",Inter,sans-serif}'+
-      '.signal-perm-sheet p{margin:0;color:#9db4d6;font-size:12.5px;line-height:1.6}'+
-      '.signal-perm-list{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}'+
-      '.signal-perm-list li{display:flex;gap:9px;align-items:center;font-size:12.5px;color:#cfe0ff}'+
-      '.signal-perm-list i{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:rgba(79,227,255,.16);color:#7ce9ff;font-style:normal;font-size:12px}'+
-      '.signal-perm-actions{display:grid;gap:9px;margin-top:16px}'+
-      '.signal-perm-actions button{min-height:50px;border-radius:14px;font-weight:800;font-size:13.5px;cursor:pointer}'+
-      '.signal-perm-allow{border:0;color:#04121f;background-image:linear-gradient(104deg,#4fe3ff,#2f8cff 55%,#7b5cff)}'+
-      '.signal-perm-later{border:1px solid rgba(122,170,240,.28);background:rgba(9,18,38,.75);color:#cfe0ff}'+
-      '@keyframes spermUp{from{transform:translate(-50%,100%)}to{transform:translate(-50%,0)}}'+
-      '@keyframes spermFade{from{opacity:0}to{opacity:1}}'+
-      '@media(prefers-reduced-motion:reduce){.signal-perm-sheet,.signal-perm-scrim{animation:none}}';
-    document.head.appendChild(style);
+    function pushReminder(){
+      try{
+        if(pushShown)return;
+        if(typeof Notification==='undefined'||Notification.permission==='granted')return;
+        if(document.getElementById('signalPushSheet'))return;
+        var st={};try{st=JSON.parse(localStorage.getItem(PUSH)||'{}')}catch(e){}
+        if(st.at&&Date.now()-st.at<24*60*60*1000)return;
+        pushShown=true;
+        var style=document.createElement('style');
+        style.textContent='.signal-push-sheet{position:fixed;z-index:121;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:calc(100% - 24px);max-width:420px;padding:16px;border-radius:20px;border:1px solid rgba(122,180,255,.28);background:linear-gradient(170deg,rgba(14,26,54,.99),rgba(4,8,20,.99));box-shadow:0 22px 60px rgba(0,0,0,.6);color:#eaf2ff;font-family:Inter,system-ui,sans-serif;animation:pushIn .3s cubic-bezier(.22,.61,.36,1) both}'+
+          '.signal-push-sheet b{display:block;font:700 15px/1.25 "Space Grotesk",Inter,sans-serif;margin-bottom:5px}'+
+          '.signal-push-sheet p{margin:0 0 12px;color:#9db4d6;font-size:12px;line-height:1.5}'+
+          '.signal-push-actions{display:grid;grid-template-columns:1fr auto;gap:8px}'+
+          '.signal-push-actions button{min-height:44px;border-radius:12px;font-size:12.5px;font-weight:800;cursor:pointer}'+
+          '.signal-push-yes{border:0;color:#04121f;background-image:linear-gradient(104deg,#4fe3ff,#2f8cff 60%,#7b5cff)}'+
+          '.signal-push-later{border:1px solid rgba(122,170,240,.28);background:rgba(9,18,38,.75);color:#cfe0ff;padding:0 14px}'+
+          '@keyframes pushIn{from{opacity:0;transform:translate(-50%,18px)}to{opacity:1;transform:translate(-50%,0)}}'+
+          '@media(prefers-reduced-motion:reduce){.signal-push-sheet{animation:none}}';
+        document.head.appendChild(style);
+        var sheet=document.createElement('section');
+        sheet.className='signal-push-sheet';
+        sheet.id='signalPushSheet';
+        sheet.setAttribute('role','dialog');
+        sheet.innerHTML='<b>Увімкни сповіщення Signal</b><p>Щоб дізнатися, коли трафік закінчується або eSIM готова.</p><div class="signal-push-actions"><button class="signal-push-yes" type="button">Увімкнути</button><button class="signal-push-later" type="button">Завтра</button></div>';
+        document.body.appendChild(sheet);
+        var save=function(){try{localStorage.setItem(PUSH,JSON.stringify({at:Date.now()}))}catch(e){}};
+        sheet.querySelector('.signal-push-yes').addEventListener('click',function(){save();location.href='permissions.html?mode=settings';});
+        sheet.querySelector('.signal-push-later').addEventListener('click',function(){save();sheet.remove();});
+      }catch(e){}
+    }
 
-    var scrim=document.createElement('div');
-    scrim.className='signal-perm-scrim';
-    scrim.id='signalPermissionsScrim';
-    document.body.appendChild(scrim);
-    var sheet=document.createElement('section');
-    sheet.className='signal-perm-sheet';
-    sheet.id='signalPermissionsSheet';
-    sheet.setAttribute('role','dialog');
-    sheet.setAttribute('aria-labelledby','signalPermTitle');
-    sheet.innerHTML='<h3 id="signalPermTitle">Увімкни дозволи Signal</h3><p>Це займе 10 секунд. Без них ти не побачиш попереджень про кінець трафіку.</p>'+
-      '<ul class="signal-perm-list">'+(notifOk?'':'<li><i>🔔</i><span>Сповіщення про залишок трафіку</span></li>')+(missingDocs?'<li><i>📄</i><span>Умови та політика конфіденційності</span></li>':'')+'</ul>'+
-      '<div class="signal-perm-actions"><button class="signal-perm-allow" type="button" id="signalPermAllow">Дозволити все</button><button class="signal-perm-later" type="button" id="signalPermLater">Нагадати завтра</button></div>';
-    document.body.appendChild(sheet);
-
-    var close=function(){scrim.remove();sheet.remove();};
-    document.getElementById('signalPermAllow').addEventListener('click',function(){write({lastPromptAt:Date.now()});location.href='permissions.html';});
-    document.getElementById('signalPermLater').addEventListener('click',function(){write({lastPromptAt:Date.now()});close();});
-    scrim.addEventListener('click',function(){write({lastPromptAt:Date.now()});close();});
+    if(fresh){pushReminder();return;}
+    fetch((typeof API_URL!=='undefined'?API_URL:'')+'/api/account/consents',{headers:{'x-session-token':token},cache:'no-store'})
+      .then(function(response){return response.ok?response.json():null})
+      .then(function(data){
+        if(!data)return;
+        try{localStorage.setItem(CACHE,JSON.stringify({complete:!!data.complete,at:Date.now()}))}catch(e){}
+        if(!data.complete){location.replace('permissions.html');return;}
+        pushReminder();
+      }).catch(function(){});
   }catch(error){}
 })();

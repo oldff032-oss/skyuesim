@@ -175,6 +175,18 @@
     'Готово, до застосунку': 'Hotovo, do aplikace',
     'Нагадати пізніше': 'Připomenout později',
     'Ми попросимо ще раз завтра, якщо дозволи не надано. Змінити рішення можна будь-коли в профілі.': 'Znovu se zeptáme zítra, pokud oprávnění nepovolíte. Rozhodnutí můžete kdykoli změnit v profilu.',
+
+    // Згоди та дозволи (v7.3).
+    'Згоди та дозволи': 'Souhlasy a oprávnění',
+    'Дозволи й документи': 'Oprávnění a dokumenty',
+    'Я приймаю Умови використання': 'Přijímám Podmínky použití',
+    'Я приймаю Політику конфіденційності': 'Přijímám Zásady ochrany osobních údajů',
+    'Email-оновлення': 'E-mailová oznámení',
+    'Дозволити сповіщення': 'Povolit oznámení',
+    'Сповіщення увімкнено': 'Oznámení zapnuta',
+    'Згоди та дозволи — Signal': 'Souhlasy a oprávnění — Signal',
+    'Зберегти зміни': 'Uložit změny',
+    'Продовжити': 'Pokračovat',
   };
 
   const dictionaries = { en: phrases, cs };

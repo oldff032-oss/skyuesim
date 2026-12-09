@@ -233,7 +233,7 @@ test('maintenance and security modes enforce a server-side Super Admin lockdown'
 test('service worker bypasses stale cache for maintenance and localization assets', () => {
   const worker=read('sw.js');
   const support=read('support.html');
-    assert.match(worker, /signal-v124-cosmic721/);
+    assert.match(worker, /signal-v125-cosmic73/);
   assert.match(worker, /const NETWORK_FIRST = new Set\(\[/);
   assert.match(worker, /'\/i18n\.js'/);
   assert.match(worker, /'\/style\.css'/);
@@ -539,4 +539,22 @@ test('personal admin email uses a registered recipient and branded support templ
   assert.match(server,/customers:users\.map/);assert.match(server,/emailTemplates\.personalSupport/);
   assert.match(page,/Зареєстрований клієнт/);assert.match(page,/Справжні персональні листи на email/);assert.match(page,/Email прийнято поштовим провайдером/);
   assert.match(templates,/function personalSupport/);assert.match(templates,/Команда підтримки Signal/);
+});
+
+test('consents are stored server-side and required documents are validated', () => {
+  const server = read('server.js');
+  assert.match(server, /app\.get\('\/api\/account\/consents', requireUserSession/);
+  assert.match(server, /app\.put\('\/api\/account\/consents', requireUserSession/);
+  assert.match(server, /CONSENT_VERSION = '/);
+  assert.match(server, /TERMS_REQUIRED/);
+  assert.match(server, /PRIVACY_REQUIRED/);
+  const page = read('permissions.html');
+  assert.match(page, /api\/account\/consents/);
+  assert.match(page, /settingsMode/);
+  assert.match(read('profile.html'), /permissions\.html\?mode=settings/);
+  assert.match(page, /id="terms" type="checkbox"/);
+  assert.match(page, /id="privacy" type="checkbox"/);
+  const pwa = read('pwa.js');
+  assert.match(pwa, /signalConsentGate/);
+  assert.match(read('login.html'), /api\/account\/consents/);
 });

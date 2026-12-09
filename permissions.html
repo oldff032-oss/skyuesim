@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>Дозволи — Signal</title>
+  <title>Згоди та дозволи — Signal</title>
   <meta name="theme-color" content="#020611">
   <link rel="manifest" href="/manifest.json">
   <script src="theme.js"></script>
@@ -14,125 +14,199 @@
   <link rel="stylesheet" href="theme.css">
   <style>
     html,body{max-width:100%;overflow-x:hidden}
-    .perm-shell{width:100%;max-width:520px;margin:0 auto;padding:24px 16px calc(40px + env(safe-area-inset-bottom));overflow-x:clip}
-    .perm-hero{text-align:center;margin-bottom:22px}
-    .perm-orb{width:92px;height:92px;margin:0 auto 16px;display:grid;place-items:center;border-radius:50%;font-size:38px;
+    .consent-shell{width:100%;max-width:520px;margin:0 auto;padding:24px 16px calc(40px + env(safe-area-inset-bottom));overflow-x:clip}
+    .consent-hero{text-align:center;margin-bottom:20px}
+    .consent-orb{width:88px;height:88px;margin:0 auto 14px;display:grid;place-items:center;border-radius:50%;font-size:36px;
       background:radial-gradient(circle at 34% 28%,rgba(120,220,255,.35),rgba(8,16,38,.9) 62%);
       box-shadow:0 0 0 1px rgba(120,200,255,.25),0 0 44px rgba(50,150,255,.32);animation:orbFloat 4s ease-in-out infinite}
     @keyframes orbFloat{50%{transform:translateY(-6px)}}
-    .perm-hero h1{margin:0 0 8px;font:700 28px/1.1 'Space Grotesk','Inter',sans-serif;letter-spacing:-.02em}
-    .perm-hero p{margin:0;color:#9db4d6;font-size:13px;line-height:1.6}
-    .perm-item{position:relative;width:100%;max-width:100%;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:13px;align-items:center;padding:15px;margin-top:11px;border-radius:20px;border:1px solid rgba(126,174,255,.2);background:linear-gradient(158deg,rgba(17,28,56,.78),rgba(5,9,22,.86))}
-    .perm-item.done{border-color:rgba(80,235,200,.45)}
-    .perm-icon{width:52px;height:52px;display:grid;place-items:center;border-radius:15px;font-size:23px;background:linear-gradient(150deg,rgba(40,140,220,.3),rgba(90,60,180,.3));border:1px solid rgba(140,200,255,.24)}
-    .perm-item.done .perm-icon{background:linear-gradient(150deg,rgba(20,120,100,.5),rgba(10,80,90,.5));border-color:rgba(80,235,200,.4)}
-    .perm-copy{min-width:0}
-    .perm-copy b{display:block;font-size:14.5px;overflow-wrap:anywhere}
-    .perm-copy small{display:block;margin-top:4px;color:#8ea6c8;font-size:11.5px;line-height:1.45}
-    .perm-btn{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:12px;font-size:12px;font-weight:800;cursor:pointer;color:#03121a;
-      background-image:linear-gradient(100deg,var(--accent-a),var(--accent-b));box-shadow:0 8px 22px rgba(30,110,255,.3)}
-    .perm-btn[disabled]{opacity:.55;cursor:default;background:#22314d;color:#9fb4d6;box-shadow:none}
-    .perm-state{color:#7fe6c8;font-size:12px;font-weight:700;white-space:nowrap}
-    .perm-note{margin-top:18px;color:#7f95b8;font-size:11px;line-height:1.6;text-align:center}
-    .perm-cta{width:100%;min-height:56px;margin-top:20px;border:0;border-radius:16px;color:#04121f;font-weight:800;font-size:15px;cursor:pointer;
+    .consent-hero h1{margin:0 0 8px;font:700 27px/1.12 'Space Grotesk','Inter',sans-serif;letter-spacing:-.02em}
+    .consent-hero p{margin:0;color:#9db4d6;font-size:13px;line-height:1.6}
+    .consent-card{width:100%;padding:16px;border-radius:20px;border:1px solid rgba(126,174,255,.2);background:linear-gradient(158deg,rgba(17,28,56,.78),rgba(5,9,22,.86));margin-top:10px}
+    .check-row{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:start;cursor:pointer}
+    .check-row input{position:absolute;opacity:0;width:0;height:0}
+    .check-box{width:26px;height:26px;margin-top:1px;display:grid;place-items:center;border-radius:8px;border:2px solid rgba(140,175,215,.55);color:transparent;font-size:15px;font-weight:900;transition:background .18s ease,border-color .18s ease,color .18s ease}
+    .check-row input:checked + .check-box{border-color:var(--accent-a);background:var(--accent-a);color:#03121a}
+    .check-row input:focus-visible + .check-box{outline:2px solid rgba(79,227,255,.9);outline-offset:2px}
+    .check-copy b{display:block;font-size:14.5px;line-height:1.35}
+    .check-copy small{display:block;margin-top:4px;color:#8ea6c8;font-size:11.5px;line-height:1.45}
+    .check-copy a{color:#7ce9ff;text-decoration:none;font-weight:700}
+    .consent-row{display:flex;align-items:center;gap:12px;justify-content:space-between;width:100%;margin-top:10px;padding:14px 16px;border-radius:18px;border:1px solid rgba(126,174,255,.18);background:rgba(9,18,38,.72)}
+    .consent-row .copy b{display:block;font-size:14px}
+    .consent-row .copy small{display:block;margin-top:3px;color:#8ea6c8;font-size:11px;line-height:1.4}
+    .switch{position:relative;flex:none;width:52px;height:30px;border-radius:99px;border:1px solid rgba(140,175,215,.4);background:rgba(255,255,255,.08);cursor:pointer;transition:background .2s ease,border-color .2s ease}
+    .switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#c9d8ef;transition:transform .22s cubic-bezier(.22,.61,.36,1),background .2s ease}
+    .switch[aria-checked="true"]{background:linear-gradient(100deg,var(--accent-a),var(--accent-b));border-color:transparent}
+    .switch[aria-checked="true"]::after{transform:translateX(22px);background:#fff}
+    .consent-btn{width:100%;min-height:54px;margin-top:10px;border:0;border-radius:15px;font-weight:800;font-size:13.5px;cursor:pointer;
+      background:rgba(10,22,44,.8);border:1px solid rgba(122,170,240,.28);color:#cfe0ff}
+    .consent-btn.granted{background:linear-gradient(140deg,rgba(8,60,52,.9),rgba(6,28,36,.94));border-color:rgba(80,235,200,.45);color:#bff7e9;cursor:default}
+    .consent-cta{width:100%;min-height:58px;margin-top:18px;border:0;border-radius:17px;color:#04121f;font-weight:800;font-size:15px;cursor:pointer;
       background-image:linear-gradient(104deg,var(--accent-a),var(--accent-b) 48%,var(--accent-c));box-shadow:0 16px 40px rgba(30,110,255,.35)}
-    .perm-skip{display:block;width:100%;margin-top:12px;background:none;border:0;color:#8ea6c8;font-size:12px;cursor:pointer;text-decoration:underline}
-    @media(prefers-reduced-motion:reduce){.perm-orb{animation:none}}
+    .consent-cta[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+    .consent-note{margin-top:14px;color:#7f95b8;font-size:11px;line-height:1.6;text-align:center}
+    .consent-status{min-height:22px;margin-top:12px;text-align:center;color:#7fe6c8;font-size:12.5px}
+    .consent-back[hidden]{display:none}
+    .consent-back{display:block;width:100%;margin-top:12px;background:none;border:0;color:#8ea6c8;font-size:12px;cursor:pointer;text-decoration:underline}
+    @media(prefers-reduced-motion:reduce){.consent-orb{animation:none}}
   </style>
 </head>
 <body class="cosmic cosmic-enter">
-<main class="perm-shell">
-  <div class="perm-hero">
-    <div class="perm-orb" aria-hidden="true">🔔</div>
-    <h1>Дозволи Signal</h1>
-    <p>Дозволь найважливіше — і застосунок попередить, коли пакет закінчується, а eSIM готова.</p>
+<main class="consent-shell">
+  <div class="consent-hero">
+    <div class="consent-orb" aria-hidden="true">🛡️</div>
+    <h1 id="pageTitle">Згоди та дозволи</h1>
+    <p id="pageLead">Підтвердіть умови один раз — і більше ми вас не турбуватимемо.</p>
   </div>
 
-  <section id="items">
-    <article class="perm-item" id="itemNotif">
-      <span class="perm-icon" aria-hidden="true">🔔</span>
-      <span class="perm-copy"><b>Сповіщення</b><small>Попередження про залишок трафіку та готовність eSIM — навіть коли застосунок закритий.</small></span>
-      <button class="perm-btn" id="allowNotif" type="button">Дозволити</button>
-    </article>
+  <section>
+    <label class="consent-card check-row" for="terms">
+      <input id="terms" type="checkbox">
+      <span class="check-box" aria-hidden="true">✓</span>
+      <span class="check-copy">
+        <b>Я приймаю Умови використання</b>
+        <small>Правила сервісу, оплати й повернень. <a href="documents.html?from=permissions">Читати документ →</a></small>
+      </span>
+    </label>
 
-    <article class="perm-item" id="itemDocs">
-      <span class="perm-icon" aria-hidden="true">📄</span>
-      <span class="perm-copy"><b>Документи</b><small>Умови використання та політика конфіденційності. Ознайомся й прийми, щоб користуватися оплатою.</small></span>
-      <button class="perm-btn" id="allowDocs" type="button">Прийняти</button>
-    </article>
+    <label class="consent-card check-row" for="privacy">
+      <input id="privacy" type="checkbox">
+      <span class="check-box" aria-hidden="true">✓</span>
+      <span class="check-copy">
+        <b>Я приймаю Політику конфіденційності</b>
+        <small>Які дані ми обробляємо та як їх захищаємо. <a href="documents.html?from=permissions">Читати документ →</a></small>
+      </span>
+    </label>
+
+    <div class="consent-row">
+      <span class="copy"><b>Email-оновлення</b><small>Листи про пакет, оплату й зміни в документах.</small></span>
+      <button class="switch" id="emailSwitch" type="button" role="switch" aria-checked="true" aria-label="Email-оновлення"></button>
+    </div>
+
+    <button class="consent-btn" id="pushBtn" type="button">🔔 Дозволити сповіщення</button>
   </section>
 
-  <button class="perm-cta" id="doneBtn" type="button">Готово, до застосунку →</button>
-  <button class="perm-skip" id="skipBtn" type="button">Нагадати пізніше</button>
-  <p class="perm-note">Ми попросимо ще раз завтра, якщо дозволи не надано. Змінити рішення можна будь-коли в профілі.</p>
+  <button class="consent-cta" id="saveBtn" type="button" disabled>Продовжити</button>
+  <button class="consent-back" id="backBtn" type="button" hidden>← Назад у профіль</button>
+  <p class="consent-status" id="status" aria-live="polite"></p>
+  <p class="consent-note">Керувати згодами можна будь-коли: Профіль → «Дозволи й документи».</p>
 </main>
 
 <script src="config.js"></script>
 <script>
-const KEY = 'signal_permissions_v1';
-const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
-const write = (patch) => { const next = { ...read(), ...patch, updatedAt: Date.now() }; localStorage.setItem(KEY, JSON.stringify(next)); return next; };
+const API = (typeof API_URL !== 'undefined' ? API_URL : '');
+const token = localStorage.getItem('signal_session_token');
+const settingsMode = new URLSearchParams(location.search).get('mode') === 'settings';
+const $ = (id) => document.getElementById(id);
 
-let state = read();
+const state = { terms: false, privacy: false, emailUpdates: true, pushOptIn: false, saved: null };
+
+if (!token) location.replace('login.html');
 
 function notificationsGranted() {
   return typeof Notification !== 'undefined' && Notification.permission === 'granted';
 }
 
 function paint() {
-  const notifOk = notificationsGranted();
-  const docsOk = Boolean(state.documentsAccepted);
-  document.getElementById('itemNotif').classList.toggle('done', notifOk);
-  document.getElementById('itemDocs').classList.toggle('done', docsOk);
-  document.getElementById('allowNotif').outerHTML = notifOk
-    ? '<span class="perm-state">Увімкнено ✓</span>'
-    : '<button class="perm-btn" id="allowNotif" type="button">Дозволити</button>';
-  document.getElementById('allowDocs').outerHTML = docsOk
-    ? '<span class="perm-state">Прийнято ✓</span>'
-    : '<button class="perm-btn" id="allowDocs" type="button">Прийняти</button>';
-  bind();
+  $('terms').checked = state.terms;
+  $('privacy').checked = state.privacy;
+  $('emailSwitch').setAttribute('aria-checked', String(state.emailUpdates));
+  const granted = notificationsGranted();
+  const pushBtn = $('pushBtn');
+  pushBtn.textContent = granted ? '✓ Сповіщення увімкнено' : '🔔 Дозволити сповіщення';
+  pushBtn.classList.toggle('granted', granted);
+  $('saveBtn').disabled = !(state.terms && state.privacy);
+  $('saveBtn').textContent = settingsMode ? 'Зберегти зміни' : 'Продовжити';
 }
 
-function bind() {
-  const notifBtn = document.getElementById('allowNotif');
-  if (notifBtn) notifBtn.addEventListener('click', allowNotifications);
-  const docsBtn = document.getElementById('allowDocs');
-  if (docsBtn) docsBtn.addEventListener('click', () => { location.href = 'documents.html?from=permissions'; });
-}
-
-async function allowNotifications() {
-  if (!('Notification' in window)) {
-    write({ notifications: 'unsupported' });
-    alert('Цей пристрій не підтримує сповіщення. На iPhone додайте застосунок на початковий екран.');
-    return;
-  }
-  const btn = document.getElementById('allowNotif');
-  if (btn) { btn.disabled = true; btn.textContent = 'Питаємо…'; }
+async function load() {
   try {
-    const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
-    write({ notifications: permission });
-    if (permission === 'granted') {
-      if (navigator.vibrate) navigator.vibrate([8, 30, 8]);
-      try { await window.signalEnrollPhonePush?.({ requestPermission: true }); } catch { /* push не критичний */ }
+    const response = await fetch(`${API}/api/account/consents`, { headers: { 'x-session-token': token }, cache: 'no-store' });
+    if (response.status === 401) { location.replace('login.html'); return; }
+    const data = await response.json();
+    state.saved = data;
+    state.terms = Boolean(data.terms);
+    state.privacy = Boolean(data.privacy);
+    state.emailUpdates = data.emailUpdates !== false;
+    state.pushOptIn = data.pushOptIn === true;
+    if (data.complete && !settingsMode) {
+      localStorage.setItem('signal_consents_cache', JSON.stringify({ complete: true, at: Date.now() }));
+      location.replace('dashboard.html');
+      return;
     }
   } catch (error) {
-    write({ notifications: 'error' });
+    // Без мережі лишаємо порожні чекбокси — людина підтвердить, коли з'явиться зв'язок.
   }
-  state = read();
+  if (settingsMode) {
+    $('pageTitle').textContent = 'Дозволи й документи';
+    $('pageLead').textContent = 'Тут можна змінити згоди, увімкнути сповіщення або перечитати документи.';
+    $('backBtn').hidden = false;
+  }
   paint();
 }
 
-document.getElementById('doneBtn').addEventListener('click', () => {
-  write({ completedAt: Date.now(), lastPromptAt: Date.now() });
-  location.href = 'dashboard.html';
+$('terms').addEventListener('change', (event) => { state.terms = event.target.checked; paint(); });
+$('privacy').addEventListener('change', (event) => { state.privacy = event.target.checked; paint(); });
+
+$('emailSwitch').addEventListener('click', () => {
+  state.emailUpdates = !state.emailUpdates;
+  paint();
+  if (navigator.vibrate) navigator.vibrate(6);
 });
 
-document.getElementById('skipBtn').addEventListener('click', () => {
-  write({ lastPromptAt: Date.now() });
-  location.href = 'dashboard.html';
+$('pushBtn').addEventListener('click', async () => {
+  if (notificationsGranted()) return;
+  if (!('Notification' in window)) {
+    $('status').textContent = 'Цей пристрій не підтримує сповіщення. На iPhone додайте застосунок на початковий екран.';
+    return;
+  }
+  const btn = $('pushBtn');
+  btn.disabled = true;
+  btn.textContent = 'Питаємо дозвіл…';
+  try {
+    const permission = await Notification.requestPermission();
+    if (permission === 'granted') {
+      state.pushOptIn = true;
+      try { await window.signalEnrollPhonePush?.({ requestPermission: true }); } catch { /* не критично */ }
+      $('status').textContent = 'Сповіщення увімкнено';
+      if (navigator.vibrate) navigator.vibrate([8, 30, 8]);
+    } else {
+      $('status').textContent = 'Дозвіл не надано — можна змінити в налаштуваннях телефона.';
+    }
+  } catch {
+    $('status').textContent = 'Не вдалося запросити дозвіл.';
+  }
+  btn.disabled = false;
+  paint();
 });
 
-paint();
+$('saveBtn').addEventListener('click', async () => {
+  if (!(state.terms && state.privacy)) return;
+  const btn = $('saveBtn');
+  btn.disabled = true;
+  btn.textContent = 'Зберігаємо…';
+  $('status').textContent = '';
+  try {
+    const response = await fetch(`${API}/api/account/consents`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'x-session-token': token },
+      body: JSON.stringify({ terms: true, privacy: true, emailUpdates: state.emailUpdates, pushOptIn: notificationsGranted() }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Не вдалося зберегти згоди');
+    localStorage.setItem('signal_consents_cache', JSON.stringify({ complete: Boolean(data.complete), at: Date.now() }));
+    $('status').textContent = settingsMode ? 'Зміни збережено' : 'Готово! Переходимо в застосунок…';
+    setTimeout(() => { location.href = settingsMode ? 'profile.html' : 'dashboard.html'; }, 650);
+  } catch (error) {
+    $('status').textContent = error.message;
+    btn.disabled = false;
+    paint();
+  }
+});
+
+$('backBtn').addEventListener('click', () => { location.href = 'profile.html'; });
+
+load();
 </script>
 </body>
 </html>

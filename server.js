@@ -938,6 +938,69 @@ app.put('/api/account/preferences', requireUserSession, (req, res) => {
   res.json({ ok: true, theme: user.theme || 'cosmos', language: user.language || 'uk' });
 });
 
+// ── Згоди користувача (умови, політика, email-оновлення) ──────────────
+// Версія збільшується, коли змінюється текст документів: тоді застосунок
+// один раз попросить підтвердити нову редакцію.
+const CONSENT_VERSION = '2026-12-09';
+const CONSENT_DOCUMENTS = ['terms', 'privacy'];
+
+function consentState(user) {
+  const stored = user?.consents || {};
+  const complete = CONSENT_DOCUMENTS.every((key) => stored[key]?.version === CONSENT_VERSION);
+  return {
+    version: CONSENT_VERSION,
+    complete,
+    terms: stored.terms?.version === CONSENT_VERSION ? stored.terms : null,
+    privacy: stored.privacy?.version === CONSENT_VERSION ? stored.privacy : null,
+    emailUpdates: stored.emailUpdates !== false,
+    pushOptIn: stored.pushOptIn === true,
+    completedAt: complete ? stored.completedAt || null : null,
+  };
+}
+
+app.get('/api/account/consents', requireUserSession, (req, res) => {
+  res.json(consentState(getUser(req.userEmail)));
+});
+
+app.put('/api/account/consents', requireUserSession, async (req, res) => {
+  const body = req.body || {};
+  const user = getUser(req.userEmail) || {};
+  const stored = user.consents || {};
+
+  if (body.terms !== undefined && body.terms !== true) return res.status(400).json({ error: 'Умови використання обовʼязкові', code: 'TERMS_REQUIRED' });
+  if (body.privacy !== undefined && body.privacy !== true) return res.status(400).json({ error: 'Політика конфіденційності обовʼязкова', code: 'PRIVACY_REQUIRED' });
+
+  const now = new Date().toISOString();
+  const next = {
+    ...stored,
+    terms: body.terms === true ? { version: CONSENT_VERSION, at: now } : stored.terms,
+    privacy: body.privacy === true ? { version: CONSENT_VERSION, at: now } : stored.privacy,
+    emailUpdates: body.emailUpdates === undefined ? stored.emailUpdates !== false : body.emailUpdates === true,
+    pushOptIn: body.pushOptIn === undefined ? stored.pushOptIn === true : body.pushOptIn === true,
+  };
+  const complete = CONSENT_DOCUMENTS.every((key) => next[key]?.version === CONSENT_VERSION);
+  if (complete) next.completedAt = stored.completedAt || now;
+  saveUser(req.userEmail, { consents: next });
+
+  // Лист-підтвердження надсилаємо лише один раз і лише якщо email-оновлення увімкнені.
+  const firstCompletion = complete && !stored.completedAt;
+  if (firstCompletion && next.emailUpdates && isEmailConfigured()) {
+    const name = emailTemplates.escapeHtml(user.displayName || 'друже');
+    sendEmail({
+      to: req.userEmail,
+      subject: 'Signal: згоди збережено',
+      html: emailTemplates.layout({
+        eyebrow: 'ЗГОДИ ТА ДОКУМЕНТИ',
+        title: 'Дякуємо, ' + (user.displayName || 'друже') + '!',
+        intro: 'Ми зберегли ваші згоди з Умовами використання та Політикою конфіденційності (редакція ' + CONSENT_VERSION + ').',
+        content: '<p style="font-size:15px;line-height:1.7;color:#526078;margin:0 0 18px">Email-оновлення увімкнено: повідомимо, якщо зміниться пакет, спосіб оплати або документи.</p><p style="font-size:12px;line-height:1.6;color:#78859a">Керувати згодами можна в профілі → «Дозволи й документи».</p>',
+      }),
+    }).catch(() => {});
+  }
+
+  res.json(consentState({ ...user, consents: next }));
+});
+
 app.post('/api/account/diagnostics', requireUserSession, (req, res) => {
   const { type, severity, page, message, context } = req.body || {};
   if (!type || String(type).length > 80) return res.status(400).json({ error:'Некоректний тип події' });
