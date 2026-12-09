@@ -13,13 +13,14 @@
 <link rel="stylesheet" href="cosmic.css">
 <link rel="stylesheet" href="theme.css">
 <style>
-  .pref-shell{max-width:560px;margin:0 auto;padding:0 16px calc(60px + env(safe-area-inset-bottom))}
+  html,body{max-width:100%;overflow-x:hidden}
+  .pref-shell{width:100%;max-width:560px;margin:0 auto;padding:0 16px calc(60px + env(safe-area-inset-bottom));overflow-x:clip}
   .pref-head{display:flex;align-items:center;gap:14px;margin:18px 0 22px}
   .pref-back{width:44px;height:44px;flex:none;border-radius:14px;border:1px solid rgba(126,174,255,.22);background:rgba(255,255,255,.05);color:#eaf2ff;font-size:24px;line-height:1;cursor:pointer}
   .pref-head h1{margin:0;font-size:24px;letter-spacing:-.02em}
   .pref-head p{margin:4px 0 0;color:#8ea6c8;font-size:12.5px}
   .theme-grid{display:grid;gap:12px}
-  .theme-tile{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:14px;padding:12px;border-radius:20px;border:1px solid rgba(126,174,255,.18);background:rgba(8,14,30,.72);color:#eef4ff;text-align:left;cursor:pointer;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+  .theme-tile{width:100%;display:grid;grid-template-columns:86px minmax(0,1fr) auto;align-items:center;gap:14px;padding:12px;border-radius:20px;border:1px solid rgba(126,174,255,.18);background:rgba(8,14,30,.72);color:#eef4ff;text-align:left;cursor:pointer;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
   .theme-tile:hover{transform:translateY(-2px)}
   .theme-tile.selected{border-color:var(--accent-a);box-shadow:0 0 26px var(--accent-glow)}
   .theme-swatch{display:block;height:66px;border-radius:14px;position:relative;overflow:hidden}

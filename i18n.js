@@ -159,6 +159,22 @@
     'Ознайомитись': 'Přečíst',
     'Прийняти': 'Přijmout',
     'Прийнято': 'Přijato',
+
+    // Навігація та документи (v7.2.1).
+    'Пакети': 'Balíčky',
+    'Головна': 'Domů',
+    'Витрати': 'Spotřeba',
+    'Умови та політика': 'Podmínky a zásady',
+    'Умови та політика — Signal': 'Podmínky a zásady — Signal',
+    'Умови використання': 'Podmínky použití',
+    'Політика конфіденційності': 'Zásady ochrany osobních údajů',
+    'Прийняти умови та політику': 'Přijmout podmínky a zásady',
+    'Документи вже прийнято': 'Dokumenty již přijaty',
+    'Дозволи — Signal': 'Oprávnění — Signal',
+    'Дозволи Signal': 'Oprávnění Signal',
+    'Готово, до застосунку': 'Hotovo, do aplikace',
+    'Нагадати пізніше': 'Připomenout později',
+    'Ми попросимо ще раз завтра, якщо дозволи не надано. Змінити рішення можна будь-коли в профілі.': 'Znovu se zeptáme zítra, pokud oprávnění nepovolíte. Rozhodnutí můžete kdykoli změnit v profilu.',
   };
 
   const dictionaries = { en: phrases, cs };

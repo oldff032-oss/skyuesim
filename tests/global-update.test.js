@@ -55,10 +55,10 @@ test('global update assets use one coherent cache and app version', () => {
   const worker = read('sw.js');
   const pwa = read('pwa.js');
   for (const page of ['/travel-assistant.html','/esim-topup.html','/family-share.html','/notifications.html','/activity.html','/savings.html','/family-center.html']) assert.match(worker, new RegExp(page.replace('.', '\\.')));
-  assert.match(worker, /signal-v123-cosmic8/);
+  assert.match(worker, /signal-v124-cosmic721/);
   assert.match(worker, /const NETWORK_FIRST = new Set\(\[[\s\S]*admin-common\.js/);
-  assert.match(pwa, /SIGNAL_FRONTEND_VERSION='7\.2\.0'/);
-  assert.match(pwa, /SIGNAL_SW_VERSION='v123'/);
+  assert.match(pwa, /SIGNAL_FRONTEND_VERSION='7\.2\.1'/);
+  assert.match(pwa, /SIGNAL_SW_VERSION='v124'/);
   assert.match(pwa, /caches\.keys\(\)/);
   assert.match(pwa, /registration=>registration\.unregister\(\)/);
   assert.match(read('security-setup.html'), /Захист акаунта/);

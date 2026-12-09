@@ -12,15 +12,16 @@
   <link rel="stylesheet" href="cosmic.css">
   <link rel="stylesheet" href="theme.css">
   <style>
-    .doc-shell{max-width:640px;margin:0 auto;padding:20px 16px calc(120px + env(safe-area-inset-bottom))}
+    html,body{max-width:100%;overflow-x:hidden}
+    .doc-shell{width:100%;max-width:640px;margin:0 auto;padding:20px 16px calc(120px + env(safe-area-inset-bottom));overflow-x:clip}
     .doc-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
     .doc-back{width:44px;height:44px;border-radius:14px;border:1px solid rgba(126,174,255,.22);background:rgba(255,255,255,.05);color:#eaf2ff;font-size:24px;cursor:pointer}
     .doc-head h1{margin:0;font:700 22px/1.15 'Space Grotesk','Inter',sans-serif}
-    .doc-card{padding:18px;margin-top:12px;border:1px solid rgba(126,174,255,.18);border-radius:20px;background:linear-gradient(158deg,rgba(17,28,56,.72),rgba(5,9,22,.84))}
+    .doc-card{width:100%;max-width:100%;padding:18px;margin-top:12px;border:1px solid rgba(126,174,255,.18);border-radius:20px;background:linear-gradient(158deg,rgba(17,28,56,.72),rgba(5,9,22,.84));overflow-wrap:anywhere;word-break:break-word}
     .doc-card h2{margin:0 0 10px;font-size:16px}
-    .doc-card p,.doc-card li{color:#a9bdd9;font-size:12.5px;line-height:1.65}
+    .doc-card p,.doc-card li{color:#a9bdd9;font-size:12.5px;line-height:1.65;overflow-wrap:anywhere}
     .doc-card ul{margin:8px 0 0 18px;padding:0}
-    .doc-accept{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(100% - 32px,608px);
+    .doc-accept{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:calc(100% - 32px);max-width:608px;
       min-height:56px;border:0;border-radius:16px;color:#04121f;font-weight:800;font-size:15px;cursor:pointer;
       background-image:linear-gradient(104deg,var(--accent-a),var(--accent-b) 48%,var(--accent-c));box-shadow:0 16px 40px rgba(30,110,255,.4)}
     .doc-accept[disabled]{opacity:.8;cursor:default}

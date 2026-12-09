@@ -103,12 +103,12 @@ test('premium atlas is shipped in the offline shell and version is coherent', ()
   const worker = read('sw.js');
   const pwa = read('pwa.js');
   const operations = read('operationsStore.js');
-  assert.match(worker, /const VERSION = 'signal-v123-cosmic8'/);
+  assert.match(worker, /const VERSION = 'signal-v124-cosmic721'/);
   assert.match(worker, /\/assets\/logo\.webp/);
-  assert.match(pwa, /SIGNAL_FRONTEND_VERSION='7\.2\.0'/);
-  assert.match(pwa, /SIGNAL_CACHE_VERSION='signal-v123-cosmic8'/);
-  assert.match(operations, /frontend:'7\.2\.0'/);
-  assert.match(operations, /serviceWorker:'v123'/);
+  assert.match(pwa, /SIGNAL_FRONTEND_VERSION='7\.2\.1'/);
+  assert.match(pwa, /SIGNAL_CACHE_VERSION='signal-v124-cosmic721'/);
+  assert.match(operations, /frontend:'7\.2\.1'/);
+  assert.match(operations, /serviceWorker:'v124'/);
   // Бюджет ваги: космічний фон має лишатися оптимізованим (а не 2 МБ PNG).
   const earth = fs.statSync(path.join(root, 'assets', 'earth.webp')).size;
   assert.ok(earth > 20_000 && earth < 400_000, 'assets/earth.webp має бути стисненим');
