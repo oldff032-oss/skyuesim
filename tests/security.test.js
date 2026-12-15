@@ -233,7 +233,7 @@ test('maintenance and security modes enforce a server-side Super Admin lockdown'
 test('service worker bypasses stale cache for maintenance and localization assets', () => {
   const worker=read('sw.js');
   const support=read('support.html');
-    assert.match(worker, /signal-v127-cosmic81/);
+    assert.match(worker, /signal-v128-cosmic81/);
   assert.match(worker, /const NETWORK_FIRST = new Set\(\[/);
   assert.match(worker, /'\/i18n\.js'/);
   assert.match(worker, /'\/style\.css'/);
