@@ -210,10 +210,31 @@
         if (!response.ok) throw new Error(data.error || 'Не вдалося надіслати');
 
         const field = document.getElementById('replyText');
+        const conversation = document.getElementById('ticketConversation');
+        // Одразу показуємо своє повідомлення — без «стрибка» після оновлення.
+        try {
+          if (conversation) {
+            const bubble = document.createElement('article');
+            bubble.className = 'sup-bubble sup-bubble--user';
+            bubble.style.opacity = '0';
+            bubble.style.transform = 'translateY(8px)';
+            bubble.style.transition = 'opacity .3s ease, transform .3s cubic-bezier(.22,.61,.36,1)';
+            const author = document.createElement('span');
+            author.className = 'sup-bubble__author';
+            author.textContent = 'Ви';
+            const body = document.createElement('div');
+            body.innerHTML = esc(text).replace(/\n/g, '<br>');
+            bubble.append(author, body);
+            conversation.appendChild(bubble);
+            requestAnimationFrame(() => { bubble.style.opacity = '1'; bubble.style.transform = 'none'; });
+            scrollThreadToEnd();
+          }
+        } catch (error) { /* оптимістичний рендер не критичний */ }
         field.value = '';
         autoGrow();
         document.getElementById('replyAttachment').value = '';
         document.getElementById('replyFileSummary').textContent = 'До 5 файлів · 2 МБ кожен';
+        await new Promise((resolve) => setTimeout(resolve, 420));
         await load();
         scrollThreadToEnd();
       } catch (error) {

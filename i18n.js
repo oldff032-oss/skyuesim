@@ -187,6 +187,14 @@
     'Згоди та дозволи — Signal': 'Souhlasy a oprávnění — Signal',
     'Зберегти зміни': 'Uložit změny',
     'Продовжити': 'Pokračovat',
+
+    // Музика (v8).
+    'Signal Radio': 'Signal Radio',
+    'Музика для дороги': 'Hudba na cesty',
+    'Слова пісні': 'Text písně',
+    'Для подорожі': 'Na cesty',
+    'Увімкнути': 'Zapnout',
+    'Завантажуємо…': 'Načítáme…',
   };
 
   const dictionaries = { en: phrases, cs };

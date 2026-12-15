@@ -1001,6 +1001,189 @@ app.put('/api/account/consents', requireUserSession, async (req, res) => {
   res.json(consentState({ ...user, consents: next }));
 });
 
+// ── Музика: Spotify-метадані та синхронні тексти пісень ──────────────
+// Клієнт не ходить напряму на Spotify/lrclib — усе через сервер із кешем.
+const MUSIC_CACHE = new Map();
+function musicCacheGet(key) { const hit = MUSIC_CACHE.get(key); if (hit && hit.expires > Date.now()) return hit.value; MUSIC_CACHE.delete(key); return null; }
+function musicCacheSet(key, value, ttlMs) { if (MUSIC_CACHE.size > 300) MUSIC_CACHE.clear(); MUSIC_CACHE.set(key, { value, expires: Date.now() + ttlMs }); }
+async function musicFetchJson(url, timeoutMs = 7000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, { signal: controller.signal, headers: { accept: 'application/json', 'user-agent': 'SignalApp/8 (+https://skyesim.netlify.app)' } });
+    if (!response.ok) return null;
+    return await response.json();
+  } catch { return null; } finally { clearTimeout(timer); }
+}
+function normalizeSpotifyRef(input) {
+  const value = String(input || '').trim();
+  const uriMatch = value.match(/^spotify:(track|album|playlist|artist|episode):([A-Za-z0-9]{22})$/i);
+  if (uriMatch) return { type: uriMatch[1].toLowerCase(), id: uriMatch[2] };
+  const urlMatch = value.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|artist|episode)\/([A-Za-z0-9]{22})/i);
+  if (urlMatch) return { type: urlMatch[1].toLowerCase(), id: urlMatch[2] };
+  if (/^[A-Za-z0-9]{22}$/.test(value)) return { type: 'track', id: value };
+  return null;
+}
+let SPOTIFY_TOKEN = { value: null, expires: 0 };
+async function spotifyAccessToken() {
+  const id = process.env.SPOTIFY_CLIENT_ID, secret = process.env.SPOTIFY_CLIENT_SECRET;
+  if (!id || !secret) return null;
+  if (SPOTIFY_TOKEN.value && SPOTIFY_TOKEN.expires > Date.now() + 30000) return SPOTIFY_TOKEN.value;
+  try {
+    const response = await fetch('https://accounts.spotify.com/api/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Authorization: 'Basic ' + Buffer.from(id + ':' + secret).toString('base64') },
+      body: 'grant_type=client_credentials',
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    if (!data.access_token) return null;
+    SPOTIFY_TOKEN = { value: data.access_token, expires: Date.now() + (Number(data.expires_in) || 3600) * 1000 };
+    return SPOTIFY_TOKEN.value;
+  } catch { return null; }
+}
+async function spotifyTrackInfo(ref) {
+  if (ref.type !== 'track') return null;
+  const token = await spotifyAccessToken();
+  if (!token) return null;
+  try {
+    const response = await fetch('https://api.spotify.com/v1/tracks/' + ref.id, { headers: { Authorization: 'Bearer ' + token } });
+    if (!response.ok) return null;
+    const data = await response.json();
+    return {
+      title: String(data.name || '').slice(0, 200),
+      artist: (data.artists || []).map((artist) => artist.name).join(', ').slice(0, 200),
+      thumbnail: data.album?.images?.[0]?.url || '',
+      duration: Math.round((data.duration_ms || 0) / 1000),
+    };
+  } catch { return null; }
+}
+
+const MUSIC_FEATURED_DEFAULT = [
+  'https://open.spotify.com/track/0VjIjW4GlUZAMYd2vXMi3b',
+  'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M',
+  'https://open.spotify.com/playlist/37i9dQZF1DX4sWSpwq3LiO',
+  'https://open.spotify.com/playlist/37i9dQZF1DWWQRwui0ExPn',
+];
+
+app.get('/api/music/featured', requireUserSession, (req, res) => {
+  const configured = String(process.env.SPOTIFY_FEATURED || '').split(',').map((item) => item.trim()).filter(Boolean);
+  const sources = configured.length ? configured : MUSIC_FEATURED_DEFAULT;
+  const items = sources.map(normalizeSpotifyRef).filter(Boolean).map((ref) => ({
+    type: ref.type,
+    id: ref.id,
+    ref: ref.type + '/' + ref.id,
+    embed: 'https://open.spotify.com/embed/' + ref.type + '/' + ref.id + '?utm_source=generator&theme=0',
+    url: 'https://open.spotify.com/' + ref.type + '/' + ref.id,
+  }));
+  res.json({ items });
+});
+
+app.get('/api/music/resolve', requireUserSession, rateLimit('music_resolve', 60 * 1000, 30, (req) => req.userEmail), async (req, res) => {
+  const ref = normalizeSpotifyRef(req.query.url);
+  if (!ref) return res.status(400).json({ error: 'Це не схоже на посилання Spotify' });
+  const cacheKey = 'resolve:' + ref.type + '/' + ref.id;
+  const cached = musicCacheGet(cacheKey);
+  if (cached) return res.json(cached);
+  const canonical = 'https://open.spotify.com/' + ref.type + '/' + ref.id;
+  const info = await spotifyTrackInfo(ref);
+  const data = info ? null : await musicFetchJson('https://open.spotify.com/oembed?url=' + encodeURIComponent(canonical));
+  if (!info && !data) return res.status(404).json({ error: 'Spotify не знайшов цей трек або плейліст' });
+  const result = {
+    type: ref.type,
+    id: ref.id,
+    ref: ref.type + '/' + ref.id,
+    title: String((info && info.title) || data.title || '').slice(0, 200),
+    artist: String((info && info.artist) || '').slice(0, 200),
+    duration: (info && info.duration) || 0,
+    thumbnail: String((info && info.thumbnail) || (data && data.thumbnail_url) || '').slice(0, 500),
+    embed: 'https://open.spotify.com/embed/' + ref.type + '/' + ref.id + '?utm_source=generator&theme=0',
+    url: canonical,
+  };
+  musicCacheSet(cacheKey, result, 24 * 60 * 60 * 1000);
+  res.json(result);
+});
+
+app.get('/api/music/search', requireUserSession, rateLimit('music_search', 60 * 1000, 20, (req) => req.userEmail), async (req, res) => {
+  const query = String(req.query.q || '').trim().slice(0, 80);
+  const configured = Boolean(process.env.SPOTIFY_CLIENT_ID && process.env.SPOTIFY_CLIENT_SECRET);
+  if (!configured) return res.json({ configured: false, query, items: [] });
+  if (query.length < 2) return res.json({ configured: true, query, items: [] });
+
+  const cacheKey = 'search:' + query.toLowerCase();
+  const cached = musicCacheGet(cacheKey);
+  if (cached) return res.json(cached);
+
+  const token = await spotifyAccessToken();
+  if (!token) return res.json({ configured: false, query, items: [] });
+  try {
+    const params = new URLSearchParams({ q: query, type: 'track,playlist,artist', limit: '6' });
+    const response = await fetch('https://api.spotify.com/v1/search?' + params, { headers: { Authorization: 'Bearer ' + token } });
+    if (!response.ok) throw new Error('Spotify HTTP ' + response.status);
+    const data = await response.json();
+    const tracks = (data.tracks?.items || []).map((track) => ({
+      type: 'track', id: track.id, ref: 'track/' + track.id,
+      title: String(track.name || '').slice(0, 160),
+      artist: (track.artists || []).map((artist) => artist.name).join(', ').slice(0, 160),
+      thumbnail: track.album?.images?.[0]?.url || '',
+      duration: Math.round((track.duration_ms || 0) / 1000),
+    }));
+    const playlists = (data.playlists?.items || []).filter(Boolean).map((playlist) => ({
+      type: 'playlist', id: playlist.id, ref: 'playlist/' + playlist.id,
+      title: String(playlist.name || '').slice(0, 160),
+      artist: playlist.owner?.display_name ? 'Плейліст · ' + playlist.owner.display_name : 'Плейліст',
+      thumbnail: playlist.images?.[0]?.url || '',
+      duration: 0,
+    }));
+    const artists = (data.artists?.items || []).filter(Boolean).map((artist) => ({
+      type: 'artist', id: artist.id, ref: 'artist/' + artist.id,
+      title: String(artist.name || '').slice(0, 160),
+      artist: 'Виконавець',
+      thumbnail: artist.images?.[0]?.url || '',
+      duration: 0,
+    }));
+    const items = [...tracks, ...playlists, ...artists].slice(0, 12);
+    const result = { configured: true, query, items };
+    musicCacheSet(cacheKey, result, 5 * 60 * 1000);
+    res.json(result);
+  } catch (error) {
+    res.status(502).json({ configured: true, query, items: [], error: 'Spotify тимчасово недоступний' });
+  }
+});
+
+app.get('/api/music/lyrics', requireUserSession, rateLimit('music_lyrics', 60 * 1000, 20, (req) => req.userEmail), async (req, res) => {
+  const artist = String(req.query.artist || '').trim().slice(0, 120);
+  const title = String(req.query.title || '').trim().slice(0, 140);
+  const duration = Math.round(Number(req.query.duration) || 0);
+  if (!title) return res.status(400).json({ error: 'Вкажіть назву треку' });
+  const cacheKey = 'lyrics:' + artist.toLowerCase() + '|' + title.toLowerCase() + '|' + duration;
+  const cached = musicCacheGet(cacheKey);
+  if (cached) return res.json(cached);
+
+  let data = null;
+  if (artist) {
+    const params = new URLSearchParams({ artist_name: artist, track_name: title });
+    if (duration > 0) params.set('duration', String(duration));
+    data = await musicFetchJson('https://lrclib.net/api/get?' + params);
+  }
+  if (!data || (!data.syncedLyrics && !data.plainLyrics)) {
+    const params = new URLSearchParams({ track_name: title });
+    if (artist) params.set('artist_name', artist);
+    const list = await musicFetchJson('https://lrclib.net/api/search?' + params);
+    if (Array.isArray(list) && list.length) data = list.find((item) => item.syncedLyrics) || list[0];
+  }
+  if (!data || (!data.syncedLyrics && !data.plainLyrics)) return res.json({ found: false, syncedLyrics: null, plainLyrics: null });
+  const result = {
+    found: true,
+    syncedLyrics: data.syncedLyrics || null,
+    plainLyrics: data.plainLyrics || null,
+    trackName: String(data.trackName || title).slice(0, 200),
+    artistName: String(data.artistName || artist).slice(0, 200),
+  };
+  musicCacheSet(cacheKey, result, 12 * 60 * 60 * 1000);
+  res.json(result);
+});
+
 app.post('/api/account/diagnostics', requireUserSession, (req, res) => {
   const { type, severity, page, message, context } = req.body || {};
   if (!type || String(type).length > 80) return res.status(400).json({ error:'Некоректний тип події' });

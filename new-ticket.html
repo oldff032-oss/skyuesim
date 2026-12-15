@@ -292,7 +292,7 @@
         if (!response.ok) throw new Error(data.error || 'Не вдалося надіслати звернення');
 
         setBusy(true, 'Готово! Відкриваємо звернення…', 100);
-        location.href = `ticket.html?id=${encodeURIComponent(data.id)}`;
+        setTimeout(() => { location.href = `ticket.html?id=${encodeURIComponent(data.id)}`; }, 520);
       } catch (error) {
         showError(error.message || 'Не вдалося надіслати звернення. Спробуйте ще раз.');
         setBusy(false, 'Надіслати звернення', 0);
