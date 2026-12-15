@@ -194,6 +194,10 @@
     .mu-center-hint{max-width:420px;margin:10px auto 0;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,193,88,.3);background:rgba(46,33,16,.5);color:#ffd480;font-size:11.5px;line-height:1.5;text-align:center}
     .mu-center-hint a,.mu-center-hint button{color:#7ce9ff;background:none;border:0;padding:0;font-size:11.5px;font-weight:700;cursor:pointer;text-decoration:underline}
 
+    .mu-center-embed{width:100%;max-width:420px;margin:12px auto 0;border-radius:18px;overflow:hidden;border:1px solid rgba(126,174,255,.18);background:#000}
+    .mu-center-embed[hidden]{display:none}
+    .mu-center-embed iframe{display:block;width:100%;border:0}
+    .mu-center-embed>div{background:#000}
     /* ── Вікно підключення Spotify ── */
     .mu-modal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(2,5,14,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
     .mu-modal[hidden]{display:none}
@@ -291,6 +295,7 @@
     <span class="mu-center-src" id="muCenterSrc">—</span>
   </div>
   <img class="mu-center-art" id="muCenterArt" alt="" referrerpolicy="no-referrer">
+  <div class="mu-center-embed" id="muCenterEmbed" hidden></div>
   <div class="mu-center-info"><b id="muCenterTitle">—</b><small id="muCenterArtist">—</small></div>
   <div class="mu-center-progress">
     <input type="range" id="muSeek" min="0" max="100" value="0" step="100" aria-label="Позиція треку">
@@ -301,7 +306,7 @@
     <button id="muPlay" class="mu-center-play" type="button" aria-label="Пауза">⏸</button>
     <button id="muNext" type="button" aria-label="Наступна пісня">⏭</button>
   </div>
-  <div class="mu-center-volume">
+  <div class="mu-center-volume" id="muCenterVolume">
     <button id="muMute" type="button" aria-label="Вимкнути звук">🔊</button>
     <input type="range" id="muVolume" min="0" max="100" value="80" aria-label="Гучність">
   </div>
@@ -339,13 +344,14 @@ const state = {
   basePos: 0, basePerf: 0, queue: [], queueIndex: -1, current: null,
   player: null, deviceId: null, sdkLoading: null, sdkError: null,
   spotifyTrackId: null, country: 'US', volume: 0.8, muted: false, lastVolume: 0.8,
-  seeking: false, centerOpen: false, lyricsKey: ''
+  seeking: false, centerOpen: false, lyricsKey: '', embedController: null, pendingCenterEmbed: null, playerPromise: null
 };
 
 // ── Spotify OAuth (PKCE) ────────────────────────────────────────────
 const SPOTIFY_AUTH_KEY = 'signal_spotify_auth';
 const SPOTIFY_SCOPES = 'user-read-private user-read-email streaming user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative';
 let spotifyAuth = readSpotifyAuth();
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 function readSpotifyAuth() {
   try { return JSON.parse(localStorage.getItem(SPOTIFY_AUTH_KEY) || 'null'); } catch { return null; }
@@ -501,25 +507,52 @@ function loadSpotifySdk() {
 
 async function ensureSpotifyPlayer() {
   if (state.player && state.deviceId) return state.player;
-  await loadSpotifySdk();
-  await new Promise((resolve, reject) => {
+  if (state.playerPromise) return state.playerPromise;
+  state.playerPromise = (async () => {
+    await loadSpotifySdk();
+    if (!window.Spotify) throw new Error('Spotify SDK недоступний у цьому браузері');
     const player = new Spotify.Player({
       name: 'Signal Web Player',
       getOAuthToken: async (callback) => { const token = await spotifyAccess(); callback(token); },
       volume: state.volume,
     });
     state.player = player;
-    let settled = false;
-    const done = (fn, value) => { if (!settled) { settled = true; fn(value); } };
-    player.addListener('ready', ({ device_id }) => { state.deviceId = device_id; done(resolve, player); });
-    player.addListener('not_ready', () => { state.deviceId = null; });
-    player.addListener('player_state_changed', handleSpotifyState);
-    player.addListener('initialization_error', ({ message }) => { state.sdkError = 'Помилка плеєра: ' + message; done(reject, new Error(state.sdkError)); });
-    player.addListener('authentication_error', () => { state.sdkError = 'Потрібно знову увійти в Spotify'; done(reject, new Error(state.sdkError)); });
-    player.addListener('account_error', () => { state.sdkError = 'Для повного відтворення потрібен Spotify Premium'; done(reject, new Error(state.sdkError)); });
-    player.connect();
-  });
-  return state.player;
+    state.deviceId = null;
+    await new Promise((resolve, reject) => {
+      let settled = false;
+      let timer = null;
+      const done = (fn, value) => { if (!settled) { settled = true; if (timer) clearTimeout(timer); fn(value); } };
+      timer = setTimeout(() => done(reject, new Error('Плеєр Spotify не відповів. Вмикаємо офіційний плеєр.')), 6000);
+      player.addListener('ready', ({ device_id }) => { state.deviceId = device_id; done(resolve, player); });
+      player.addListener('not_ready', () => { state.deviceId = null; });
+      player.addListener('player_state_changed', handleSpotifyState);
+      player.addListener('initialization_error', ({ message }) => {
+        state.sdkError = 'Помилка плеєра: ' + message;
+        try { player.disconnect(); } catch {}
+        done(reject, new Error(state.sdkError));
+      });
+      player.addListener('authentication_error', () => {
+        state.sdkError = 'Потрібно знову увійти в Spotify';
+        try { player.disconnect(); } catch {}
+        done(reject, new Error(state.sdkError));
+      });
+      player.addListener('account_error', () => {
+        state.sdkError = 'Для повного відтворення потрібен Spotify Premium';
+        try { player.disconnect(); } catch {}
+        done(reject, new Error(state.sdkError));
+      });
+      player.connect();
+    });
+    return player;
+  })();
+  try {
+    return await state.playerPromise;
+  } catch (error) {
+    state.playerPromise = null;
+    state.player = null;
+    state.deviceId = null;
+    throw error;
+  }
 }
 
 function handleSpotifyState(snapshot) {
@@ -587,7 +620,9 @@ function paintCenter() {
   const item = state.current || {};
   $('muCenterTitle').textContent = item.title || 'Без назви';
   $('muCenterArtist').textContent = item.artist || '';
-  $('muCenterSrc').textContent = state.mode === 'spotify' ? 'SPOTIFY' : state.mode === 'preview' ? '· 30 С' : '—';
+  $('muCenterSrc').textContent = state.mode === 'spotify' ? 'SPOTIFY' : state.mode === 'preview' ? '· 30 С' : state.mode === 'embed' ? 'SPOTIFY' : '—';
+  $('muCenterVolume').hidden = state.mode === 'embed';
+  $('muSeek').disabled = state.mode === 'embed' && !state.embedController;
   if (item.thumbnail) { $('muCenterArt').src = item.thumbnail; $('muCenterBg').style.backgroundImage = `url("${item.thumbnail}")`; }
   $('muPlay').textContent = state.playing ? '⏸' : '▶';
   $('muPlay').setAttribute('aria-label', state.playing ? 'Пауза' : 'Грати');
@@ -706,6 +741,7 @@ window.onSpotifyIframeApiReady = (IFrameAPI) => {
   state.iframeApi = IFrameAPI;
   state.apiReady = true;
   if (state.pendingRef) { const ref = state.pendingRef; state.pendingRef = null; mountPlayer(ref); }
+  if (state.pendingCenterEmbed) { const ref = state.pendingCenterEmbed; state.pendingCenterEmbed = null; mountCenterEmbed(ref); }
 };
 (function loadSpotifyApi() {
   const script = document.createElement('script');
@@ -747,35 +783,82 @@ function mountPlayer(ref) {
 // ── Відтворення ─────────────────────────────────────────────────────
 function trackIdOf(item) { return item && item.ref && item.ref.startsWith('track/') ? item.ref.split('/')[1] : null; }
 
+function mountCenterEmbed(ref) {
+  const box = $('muCenterEmbed');
+  box.hidden = false;
+  box.innerHTML = '';
+  const fallback = () => {
+    box.innerHTML = `<iframe src="${refToEmbed(ref)}" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify плеєр"></iframe>`;
+  };
+  if (!state.apiReady || !state.iframeApi) { state.pendingCenterEmbed = ref; fallback(); return; }
+  const host = document.createElement('div');
+  box.appendChild(host);
+  try { if (state.embedController && state.embedController.destroy) state.embedController.destroy(); } catch {}
+  state.iframeApi.createController(host, { uri: refToUri(ref), width: '100%', height: 152 }, (controller) => {
+    state.embedController = controller;
+    controller.addListener('playback_update', (event) => {
+      const data = event && event.data ? event.data : {};
+      state.gotEvent = true;
+      if (typeof data.isPaused === 'boolean') setPlaying(!data.isPaused);
+      if (typeof data.position === 'number') {
+        state.position = data.position;
+        state.basePos = data.position;
+        state.basePerf = performance.now();
+      }
+    });
+  });
+}
+
+function playInEmbed(item, reason) {
+  state.mode = 'embed';
+  state.current = item;
+  state.meta = item;
+  state.playing = false;
+  state.position = 0; state.basePos = 0; state.basePerf = 0;
+  state.spotifyTrackId = trackIdOf(item);
+  try { state.player?.pause?.(); } catch {}
+  try { audio.pause(); } catch {}
+  state.queue = state.queue.length ? state.queue : [item];
+  updateNowPlaying(item, 'SPOTIFY');
+  if (trackIdOf(item)) loadLyrics(item);
+  openCenter();
+  $('muPlayer').style.display = 'none';
+  mountCenterEmbed(item.ref);
+  showCenterHint((reason ? xpEsc(reason) + '<br>' : '') + 'Офіційний плеєр Spotify: натисни ▶ у ньому. Для повного звуку потрібен вхід у Spotify (Premium).');
+}
+
 async function playSpotifyTrack(item) {
   const id = trackIdOf(item);
+  state.mode = 'spotify';
+  state.current = item;
+  state.meta = item;
+  state.gotEvent = true;
+  state.spotifyTrackId = id;
+  state.playing = false;
+  state.queue = state.queue.length ? state.queue : [item];
+  updateNowPlaying(item, 'SPOTIFY');
+  loadLyrics(item);
+  openCenter();
+  $('muCenterEmbed').hidden = true;
+  $('muPlayer').style.display = 'none';
+  if (isIOS) {
+    playInEmbed(item, 'На iPhone та iPad повне відтворення — через офіційний плеєр Spotify.');
+    return;
+  }
+  showCenterHint('Підключаємо Spotify-плеєр…');
   try {
     await ensureSpotifyPlayer();
-    state.mode = 'spotify';
-    state.current = item;
-    state.meta = item;
-    state.gotEvent = true;
-    state.spotifyTrackId = id;
-    state.queue = state.queue.length ? state.queue : [item];
-    updateNowPlaying(item, 'SPOTIFY');
-    loadLyrics(item);
-    openCenter();
     const response = await spotifyApi(`/me/player/play?device_id=${encodeURIComponent(state.deviceId)}`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(id ? { uris: ['spotify:track:' + id] } : { context_uri: 'spotify:' + item.ref }),
     });
-    if (response.status === 403) showCenterHint('Spotify не дозволив відтворення — перевір, що акаунт Premium активний.');
-    else if (!response.ok && response.status !== 204) showCenterHint('Не вдалося запустити трек у Spotify (HTTP ' + response.status + ').');
+    if (response.ok || response.status === 204) { clearCenterHint(); return; }
+    let message = 'Не вдалося запустити трек у Spotify (HTTP ' + response.status + ').';
+    if (response.status === 403) message = 'Spotify не дозволив відтворення — потрібен Premium або активний пристрій.';
+    if (response.status === 404) message = 'Не знайдено активного пристрою Spotify.';
+    throw new Error(message);
   } catch (error) {
-    showCenterHint(error.message || 'Не вдалося запустити Spotify-плеєр.');
-    // Якщо Web Playback SDK недоступний — показуємо офіційний embed на сторінці.
-    if (!state.deviceId && id) {
-      state.mode = 'spotify';
-      state.current = item; state.meta = item;
-      updateNowPlaying(item, 'SPOTIFY');
-      loadLyrics(item);
-      mountPlayer('track/' + id);
-    }
+    playInEmbed(item, error.message || 'Не вдалося запустити Spotify-плеєр.');
   }
 }
 
@@ -793,8 +876,7 @@ async function playSpotifyPlaylist(item) {
     });
     if (!response.ok && response.status !== 204) showCenterHint('Не вдалося запустити плейліст (HTTP ' + response.status + ').');
   } catch (error) {
-    showCenterHint(error.message || 'Не вдалося запустити плейліст.');
-    mountPlayer(item.ref);
+    playInEmbed(item, error.message || 'Не вдалося запустити плейліст.');
   }
 }
 
@@ -818,7 +900,7 @@ function playQueueIndex(index) {
   clearCenterHint();
   if (item.type === 'preview') playPreview(item);
   else if (item.type === 'track') {
-    if (spotifyAuth) playSpotifyTrack(item);
+    if (spotifyAuth) { if (state.mode === 'embed') playInEmbed(item); else playSpotifyTrack(item); }
     else {
       // Без входу в Spotify: відкриваємо офіційний embed і підказуємо, як отримати повний звук.
       state.mode = 'spotify'; state.current = item; state.meta = item; state.spotifyTrackId = item.id;
@@ -846,6 +928,9 @@ function stopSpotifyPlayer() { try { state.player?.pause?.(); } catch {} }
 function playPreview(item) {
   try { state.player?.pause?.(); } catch {}
   try { state.controller?.pause?.(); } catch {}
+  try { state.embedController?.destroy?.(); } catch {}
+  state.embedController = null;
+  $('muCenterEmbed').hidden = true;
   state.mode = 'preview';
   state.current = item; state.meta = item;
   state.ref = null; state.position = 0; state.activeLine = -1; state.lines = [];
@@ -858,7 +943,7 @@ function playPreview(item) {
   audio.src = item.previewUrl;
   audio.volume = state.muted ? 0 : state.volume;
   audio.load();
-  audio.play().catch(() => setPlaying(false));
+  audio.play().catch(() => { setPlaying(false); showCenterHint('Натисни ▶ у центрі, щоб почати відтворення.'); });
   loadLyrics(item);
   openCenter();
   if (navigator.vibrate) navigator.vibrate(6);
@@ -883,7 +968,7 @@ audio.addEventListener('timeupdate', () => {
 // ── Центр: керування ────────────────────────────────────────────────
 function currentPositionMs(now) {
   if (state.mode === 'preview') return (audio.currentTime || 0) * 1000;
-  if (state.mode === 'spotify' && state.playing && state.basePerf) return state.basePos + (now - state.basePerf);
+  if ((state.mode === 'spotify' || state.mode === 'embed') && state.playing && state.basePerf) return state.basePos + (now - state.basePerf);
   return state.position || 0;
 }
 function currentDurationMs() {
@@ -894,21 +979,29 @@ function currentDurationMs() {
 function togglePlay() {
   if (state.mode === 'preview') { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); return; }
   if (state.mode === 'spotify') {
-    if (state.player) { state.player.togglePlay().catch(() => {}); return; }
-    alert('Спочатку увійди в Spotify і запусти трек.');
+    if (state.player) state.player.togglePlay().catch(() => {});
+    return;
+  }
+  if (state.mode === 'embed') {
+    const controller = state.embedController;
+    if (controller) {
+      try {
+        if (state.playing && typeof controller.pause === 'function') controller.pause();
+        else if (!state.playing && typeof controller.play === 'function') controller.play();
+        else if (typeof controller.togglePlay === 'function') controller.togglePlay();
+      } catch {}
+    } else {
+      showCenterHint('Натисни ▶ у плеєрі Spotify нижче.');
+    }
   }
 }
 function nextTrack() {
-  if (state.mode === 'preview' || state.mode === 'spotify') {
-    if (state.queue.length && state.queueIndex >= 0 && state.queueIndex < state.queue.length - 1) { playQueueIndex(state.queueIndex + 1); return; }
-    if (state.mode === 'spotify' && state.player) { state.player.nextTrack().catch(() => {}); return; }
-  }
+  if (state.queue.length && state.queueIndex >= 0 && state.queueIndex < state.queue.length - 1) { playQueueIndex(state.queueIndex + 1); return; }
+  if (state.mode === 'spotify' && state.player) state.player.nextTrack().catch(() => {});
 }
 function prevTrack() {
-  if (state.mode === 'preview' || state.mode === 'spotify') {
-    if (state.queue.length && state.queueIndex > 0) { playQueueIndex(state.queueIndex - 1); return; }
-    if (state.mode === 'spotify' && state.player) { state.player.previousTrack().catch(() => {}); }
-  }
+  if (state.queue.length && state.queueIndex > 0) { playQueueIndex(state.queueIndex - 1); return; }
+  if (state.mode === 'spotify' && state.player) state.player.previousTrack().catch(() => {});
 }
 $('muPlay').addEventListener('click', togglePlay);
 $('muNext').addEventListener('click', nextTrack);
@@ -922,6 +1015,10 @@ $('muSeek').addEventListener('change', () => {
   else if (state.mode === 'spotify') {
     state.basePos = ms; state.basePerf = performance.now();
     spotifyApi(`/me/player/seek?position_ms=${Math.round(ms)}`, { method: 'PUT' }).catch(() => {});
+  }
+  else if (state.mode === 'embed') {
+    const controller = state.embedController;
+    if (controller && typeof controller.seek === 'function') { try { controller.seek(ms / 1000); } catch {} }
   }
 });
 

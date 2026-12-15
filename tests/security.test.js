@@ -233,7 +233,7 @@ test('maintenance and security modes enforce a server-side Super Admin lockdown'
 test('service worker bypasses stale cache for maintenance and localization assets', () => {
   const worker=read('sw.js');
   const support=read('support.html');
-    assert.match(worker, /signal-v135-cosmic821/);
+    assert.match(worker, /signal-v136-cosmic822/);
   assert.match(worker, /const NETWORK_FIRST = new Set\(\[/);
   assert.match(worker, /'\/i18n\.js'/);
   assert.match(worker, /'\/style\.css'/);
@@ -601,6 +601,8 @@ test('Spotify user login, Web Playback SDK and music center are wired', () => {
   assert.match(page, /id="muCenter"/);
   assert.match(page, /function playQueueIndex\(/);
   assert.match(page, /function togglePlay\(/);
+  assert.match(page, /function playInEmbed\(/);
+  assert.match(page, /mountCenterEmbed\(/);
   assert.match(page, /id="muRedirectUri"/);
   assert.match(page, /function beginSpotifyAuth\(/);
   const callback = read('spotify-callback.html');
