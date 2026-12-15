@@ -1129,6 +1129,31 @@ async function itunesTracks(query, limit = 12) {
   return items;
 }
 
+async function deezerTracks(query, limit = 12) {
+  const cacheKey = 'deezer:' + query.toLowerCase();
+  const cached = musicCacheGet(cacheKey);
+  if (cached) return cached;
+  const params = new URLSearchParams({ q: query, limit: String(limit) });
+  const data = await musicFetchJson('https://api.deezer.com/search?' + params, 7000);
+  const items = (Array.isArray(data?.data) ? data.data : [])
+    .filter((track) => track && track.preview && track.title)
+    .map((track) => ({
+      type: 'preview',
+      id: 'deezer-' + track.id,
+      title: String(track.title || '').slice(0, 160),
+      artist: String(track.artist?.name || '').slice(0, 160),
+      album: String(track.album?.title || '').slice(0, 160),
+      thumbnail: String(track.album?.cover_medium || track.album?.cover || '').slice(0, 400),
+      duration: Math.round(Number(track.duration) || 0),
+      previewUrl: String(track.preview || ''),
+      provider: 'Deezer',
+      appleUrl: '',
+    }))
+    .slice(0, limit);
+  if (items.length) musicCacheSet(cacheKey, items, 10 * 60 * 1000);
+  return items;
+}
+
 const MUSIC_FEATURED_DEFAULT = [
   'https://open.spotify.com/track/0VjIjW4GlUZAMYd2vXMi3b',
   'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M',
@@ -1227,11 +1252,14 @@ app.get('/api/music/search', requireUserSession, rateLimit('music_search', 60 * 
     }
   }
 
-  let source = items.length ? 'spotify' : 'itunes';
+  let source = items.length ? 'spotify' : 'none';
   if (!items.length) {
-    const fallback = await itunesTracks(query, 12);
-    if (fallback.length) items = fallback;
-    else source = 'none';
+    const deezer = await deezerTracks(query, 12);
+    if (deezer.length) { items = deezer; source = 'deezer'; }
+    else {
+      const fallback = await itunesTracks(query, 12);
+      if (fallback.length) { items = fallback; source = 'itunes'; }
+    }
   }
 
   const payload = { configured, query, items, source, spotifyError };

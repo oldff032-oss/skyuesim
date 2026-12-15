@@ -233,7 +233,7 @@ test('maintenance and security modes enforce a server-side Super Admin lockdown'
 test('service worker bypasses stale cache for maintenance and localization assets', () => {
   const worker=read('sw.js');
   const support=read('support.html');
-    assert.match(worker, /signal-v132-cosmic814/);
+    assert.match(worker, /signal-v133-cosmic815/);
   assert.match(worker, /const NETWORK_FIRST = new Set\(\[/);
   assert.match(worker, /'\/i18n\.js'/);
   assert.match(worker, /'\/style\.css'/);
@@ -579,7 +579,9 @@ test('music search falls back to iTunes previews when Spotify is restricted', ()
   assert.match(server, /async function itunesTracks/);
   assert.match(server, /itunes\.apple\.com\/search/);
   assert.match(server, /type: 'preview'/);
-  assert.match(server, /'spotify' : 'itunes'/);
+  assert.match(server, /source = 'deezer'/);
+  assert.match(server, /source = 'itunes'/);
+  assert.match(server, /async function deezerTracks/);
   assert.match(server, /source, spotifyError/);
   const page = read('music.html');
   assert.match(page, /function playPreview\(/);

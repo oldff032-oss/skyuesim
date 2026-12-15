@@ -5,7 +5,7 @@ param(
   [string]$Remote = 'origin',
   [string]$Branch = 'main',
   [string]$RepositoryUrl = 'https://github.com/oldff032-oss/skyuesim.git',
-  [string]$CommitMessage = 'Signal v8.1.4 — Spotify search recovers immediately after Premium activation'
+  [string]$CommitMessage = 'Signal v8.1.5 — Deezer previews, fixed time and lyric sync, no zoom on search'
 )
 
 # Один скрипт для всього деплою:
