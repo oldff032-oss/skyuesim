@@ -1235,7 +1235,9 @@ app.get('/api/music/search', requireUserSession, rateLimit('music_search', 60 * 
   }
 
   const payload = { configured, query, items, source, spotifyError };
-  if (items.length) musicCacheSet(cacheKey, payload, 5 * 60 * 1000);
+  // Кешуємо лише повноцінні результати Spotify: резервний пошук не тримаємо,
+  // щоб після активації Premium наступний запит одразу пішов у Spotify.
+  if (source === 'spotify' && items.length) musicCacheSet(cacheKey, payload, 5 * 60 * 1000);
   res.json(payload);
 });
 
