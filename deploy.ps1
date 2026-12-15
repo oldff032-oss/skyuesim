@@ -5,7 +5,7 @@ param(
   [string]$Remote = 'origin',
   [string]$Branch = 'main',
   [string]$RepositoryUrl = 'https://github.com/oldff032-oss/skyuesim.git',
-  [string]$CommitMessage = 'Signal v8.1.2 — retrigger backend deploy for Spotify search'
+  [string]$CommitMessage = 'Signal v8.1.3 — free fallback search and 30s previews with synced lyrics'
 )
 
 # Один скрипт для всього деплою:

@@ -92,6 +92,15 @@
     .mu-player iframe{display:block;width:100%;border:0}
     .mu-player-note{width:100%;margin-top:8px;text-align:center;color:#7f95b8;font-size:10.5px;line-height:1.5}
 
+    /* ── Прев'ю-плеєр (iTunes 30 c) ── */
+    .mu-preview{width:100%;display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:20px;border:1px solid rgba(126,174,255,.2);background:rgba(4,8,18,.72);box-shadow:0 18px 44px rgba(0,0,0,.35)}
+    .mu-preview[hidden]{display:none}
+    .mu-preview-play{width:46px;height:46px;flex:none;border:0;border-radius:50%;color:#04121f;font-size:17px;cursor:pointer;background-image:linear-gradient(104deg,var(--accent-a),var(--accent-b));box-shadow:0 8px 22px rgba(30,110,255,.35)}
+    .mu-preview-main{flex:1;min-width:0}
+    .mu-preview-bar{height:4px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+    .mu-preview-bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--accent-a),var(--accent-c));transition:width .15s linear}
+    .mu-preview-time{display:flex;justify-content:space-between;margin-top:6px;color:#8ea6c8;font-size:10.5px;font-variant-numeric:tabular-nums}
+    .mu-preview-link{flex:none;padding:8px 11px;border-radius:11px;border:1px solid rgba(30,215,96,.4);color:#8ff0b8;font-size:11px;font-weight:700;text-decoration:none}
     /* ── Слова ── */
     .mu-section-head{display:flex;align-items:flex-end;justify-content:space-between;margin:24px 2px 6px}
     .mu-section-head h2{margin:0;font:700 17px 'Space Grotesk','Inter',sans-serif}
@@ -211,6 +220,15 @@
       </div>
     </div>
     <div class="mu-player" id="muPlayer"><div style="padding:60px 20px;text-align:center;color:#7f95b8;font-size:12px">Вмикаємо плеєр…</div></div>
+    <div class="mu-preview" id="muPreview" hidden>
+      <button class="mu-preview-play" id="muPreviewPlay" type="button" aria-label="Грати">▶</button>
+      <div class="mu-preview-main">
+        <div class="mu-preview-bar" aria-hidden="true"><i id="muPreviewBar"></i></div>
+        <div class="mu-preview-time"><span id="muPreviewCur">0:00</span><span id="muPreviewDur">0:30</span></div>
+      </div>
+      <a class="mu-preview-link" id="muPreviewLink" target="_blank" rel="noopener">Spotify ↗</a>
+    </div>
+    <audio id="muAudio" preload="none"></audio>
     <p class="mu-player-note" id="muPlayerHint" hidden></p>
     <p class="mu-player-note">Повний трек грає після входу в Spotify у плеєрі. Без входу Spotify дає 30-секундні прев'ю.</p>
   </section>
@@ -232,7 +250,7 @@ document.querySelectorAll('.bottomnav a').forEach((link) => { if (/dashboard/.te
 
 const API = typeof API_URL !== 'undefined' ? API_URL : '';
 const $ = (id) => document.getElementById(id);
-const state = { ref: null, position: 0, controller: null, iframeApi: null, apiReady: false, lines: [], activeLine: -1, pendingRef: null, meta: null, playing: false, cover: '', gotEvent: false, autoplayPending: false, viewStack: [] };
+const state = { ref: null, position: 0, controller: null, iframeApi: null, apiReady: false, lines: [], activeLine: -1, pendingRef: null, meta: null, playing: false, cover: '', gotEvent: false, autoplayPending: false, viewStack: [], mode: 'spotify' };
 
 // ── Spotify iFrame API ──────────────────────────────────────────────
 window.onSpotifyIframeApiReady = (IFrameAPI) => {
@@ -387,6 +405,10 @@ async function playRef(url, options = {}) {
     const now = $('muNow');
     if (!options.quiet) now.classList.add('switching');
     const meta = await resolve(url);
+    stopPreview();
+    state.mode = 'spotify';
+    $('muPlayer').style.display = '';
+    $('muPreview').hidden = true;
     state.meta = meta;
     state.ref = meta.ref;
     state.position = 0;
@@ -417,6 +439,61 @@ async function playRef(url, options = {}) {
     $('muNow').classList.remove('switching');
   }
 }
+
+// ── Прев'ю-режим (iTunes, 30 секунд) ────────────────────────────────
+const audio = document.getElementById('muAudio');
+
+function stopPreview() {
+  try { audio.pause(); audio.removeAttribute('src'); audio.load(); } catch {}
+  setPlaying(false);
+}
+
+function playPreview(item) {
+  try { state.controller?.pause?.(); } catch {}
+  state.mode = 'preview';
+  state.meta = { ...item };
+  state.ref = null;
+  state.position = 0;
+  state.activeLine = -1;
+  state.lines = [];
+  state.gotEvent = false;
+  $('muTitle').textContent = item.title || 'Без назви';
+  $('muArtist').textContent = (item.artist || '') + (item.album ? ' · ' + item.album : '');
+  $('muType').textContent = 'PREVIEW · 30 С';
+  if (item.thumbnail) setCover(item.thumbnail);
+  $('muPlayer').style.display = 'none';
+  $('muPreview').hidden = false;
+  $('muPlayerHint').hidden = true;
+  $('muPreviewLink').href = 'https://open.spotify.com/search/' + encodeURIComponent((item.artist ? item.artist + ' ' : '') + item.title);
+  $('muPreviewBar').style.width = '0%';
+  $('muPreviewCur').textContent = '0:00';
+  $('muPreviewDur').textContent = '0:30';
+  audio.src = item.previewUrl;
+  audio.load();
+  audio.play().catch(() => setPlaying(false));
+  loadLyrics({ title: item.title, artist: item.artist, duration: item.duration });
+  document.querySelectorAll('.mu-track').forEach((node) => node.classList.remove('active'));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (navigator.vibrate) navigator.vibrate(6);
+}
+
+$('muPreviewPlay').addEventListener('click', () => {
+  if (state.mode !== 'preview') return;
+  if (audio.paused) audio.play().catch(() => {}); else audio.pause();
+});
+audio.addEventListener('play', () => setPlaying(true));
+audio.addEventListener('pause', () => { if (state.mode === 'preview') setPlaying(false); });
+audio.addEventListener('ended', () => setPlaying(false));
+audio.addEventListener('loadedmetadata', () => { if (Number.isFinite(audio.duration)) $('muPreviewDur').textContent = fmtTime(audio.duration); });
+audio.addEventListener('timeupdate', () => {
+  if (state.mode !== 'preview') return;
+  const dur = audio.duration && Number.isFinite(audio.duration) ? audio.duration : 30;
+  state.position = audio.currentTime * 1000;
+  highlightLyric(state.position);
+  $('muPreviewBar').style.width = Math.min(100, (audio.currentTime / dur) * 100) + '%';
+  $('muPreviewCur').textContent = fmtTime(audio.currentTime);
+  $('muPreviewDur').textContent = fmtTime(dur);
+});
 
 // ── Перегляд виконавця / альбому / плейліста ───────────────────────
 const fmtTime = (seconds) => { const s = Math.max(0, Number(seconds) || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -561,7 +638,7 @@ function renderResults(items, query) {
   box.innerHTML = items.map((item, index) => `
     <button class="mu-result" type="button" data-index="${index}" data-url="https://open.spotify.com/${xpEsc(item.ref)}">
       ${item.thumbnail ? `<img src="${xpEsc(item.thumbnail)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="mu-thumb" aria-hidden="true">🎵</span>'}
-      <span class="mu-result-copy"><b>${xpEsc(item.title)}</b><small>${xpEsc(item.artist || '')}${item.type === 'track' ? ' · трек' : item.type === 'playlist' ? ' · плейліст' : item.type === 'artist' ? ' · виконавець' : ''}</small></span>
+      <span class="mu-result-copy"><b>${xpEsc(item.title)}</b><small>${xpEsc(item.artist || '')}${item.type === 'track' ? ' · трек' : item.type === 'playlist' ? ' · плейліст' : item.type === 'artist' ? ' · виконавець' : item.type === 'preview' ? ' · превʼю 30 с' : ''}</small></span>
       <span class="mu-result-play" aria-hidden="true">▶</span>
     </button>`).join('');
   box.querySelectorAll('.mu-result').forEach((node) => node.addEventListener('click', () => {
@@ -572,6 +649,7 @@ function renderResults(items, query) {
     if (item.type === 'playlist') { openPlaylist(item.id); return; }
     box.hidden = true;
     $('muInput').value = '';
+    if (item.type === 'preview') { playPreview(item); return; }
     playRef(node.dataset.url);
   }));
 }
@@ -583,15 +661,14 @@ async function searchMusic(query) {
   try {
     const response = await fetch(`${API}/api/music/search?q=${encodeURIComponent(query)}`, { headers: { 'x-session-token': xpToken } });
     const data = await response.json().catch(() => ({}));
-    if (data.configured === false) {
-      box.innerHTML = '<div class="mu-hint">Пошук у Spotify ще не підключений на сервері.<br>Вставте посилання на трек або <a href="https://open.spotify.com/search/' + encodeURIComponent(query) + '" target="_blank" rel="noopener">знайдіть у Spotify</a>.</div>';
-      return;
-    }
-    if (data.error) {
-      box.innerHTML = '<div class="mu-hint">Spotify відповів: ' + xpEsc(data.error) + '.<br>Спробуйте ще раз або <a href="https://open.spotify.com/search/' + encodeURIComponent(query) + '" target="_blank" rel="noopener">знайдіть у Spotify</a>.</div>';
-      return;
-    }
     renderResults(data.items || [], query);
+    if (data.source === 'itunes') {
+      const note = document.createElement('div');
+      note.className = 'mu-hint';
+      note.style.textAlign = 'left';
+      note.innerHTML = 'Spotify обмежив пошук' + (data.spotifyError ? ': ' + xpEsc(data.spotifyError) : '') + '.<br>Показуємо 30-секундні превʼю — натисни, щоб слухати зі словами, або відкрий у Spotify.';
+      box.prepend(note);
+    }
   } catch {
     box.innerHTML = '<div class="mu-hint">Не вдалося виконати пошук. Перевірте інтернет.</div>';
   }
