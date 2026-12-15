@@ -233,7 +233,7 @@ test('maintenance and security modes enforce a server-side Super Admin lockdown'
 test('service worker bypasses stale cache for maintenance and localization assets', () => {
   const worker=read('sw.js');
   const support=read('support.html');
-    assert.match(worker, /signal-v126-cosmic8/);
+    assert.match(worker, /signal-v127-cosmic81/);
   assert.match(worker, /const NETWORK_FIRST = new Set\(\[/);
   assert.match(worker, /'\/i18n\.js'/);
   assert.match(worker, /'\/style\.css'/);
@@ -557,4 +557,14 @@ test('consents are stored server-side and required documents are validated', () 
   const pwa = read('pwa.js');
   assert.match(pwa, /signalConsentGate/);
   assert.match(read('login.html'), /api\/account\/consents/);
+});
+
+test('music search proxies Spotify and never exposes credentials to the client', () => {
+  const server = read('server.js');
+  assert.match(server, /app\.get\('\/api\/music\/search', requireUserSession/);
+  assert.match(server, /SPOTIFY_CLIENT_SECRET/);
+  assert.match(server, /api\.spotify\.com\/v1\/search/);
+  const page = read('music.html');
+  assert.match(page, /\/api\/music\/search\?q=/);
+  assert.doesNotMatch(page, /SPOTIFY_CLIENT_SECRET/);
 });
