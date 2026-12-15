@@ -1025,8 +1025,12 @@ function normalizeSpotifyRef(input) {
   return null;
 }
 let SPOTIFY_TOKEN = { value: null, expires: 0 };
+function spotifyCreds() {
+  const clean = (value) => String(value || '').trim().replace(/^['"]|['"]$/g, '');
+  return { id: clean(process.env.SPOTIFY_CLIENT_ID), secret: clean(process.env.SPOTIFY_CLIENT_SECRET) };
+}
 async function spotifyAccessToken() {
-  const id = process.env.SPOTIFY_CLIENT_ID, secret = process.env.SPOTIFY_CLIENT_SECRET;
+  const { id, secret } = spotifyCreds();
   if (!id || !secret) return null;
   if (SPOTIFY_TOKEN.value && SPOTIFY_TOKEN.expires > Date.now() + 30000) return SPOTIFY_TOKEN.value;
   try {
@@ -1057,6 +1061,38 @@ async function spotifyTrackInfo(ref) {
       duration: Math.round((data.duration_ms || 0) / 1000),
     };
   } catch { return null; }
+}
+
+async function spotifyApiGet(path, timeoutMs = 8000) {
+  const token = await spotifyAccessToken();
+  if (!token) return { status: 0, data: null, error: 'no_token' };
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    let response = await fetch('https://api.spotify.com/v1' + path, { signal: controller.signal, headers: { Authorization: 'Bearer ' + token } });
+    if (response.status === 429) {
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+      response = await fetch('https://api.spotify.com/v1' + path, { signal: controller.signal, headers: { Authorization: 'Bearer ' + token } });
+    }
+    const raw = await response.text();
+    let data = null;
+    try { data = JSON.parse(raw); } catch {}
+    if (!response.ok) return { status: response.status, data: null, error: (data && data.error && data.error.message) || ('HTTP ' + response.status) };
+    return { status: response.status, data, error: null };
+  } catch (error) {
+    return { status: 0, data: null, error: error.message };
+  } finally { clearTimeout(timer); }
+}
+
+function mapSpotifyTrack(track, fallbackImage = '') {
+  if (!track || !track.id) return null;
+  return {
+    type: 'track', id: track.id, ref: 'track/' + track.id,
+    title: String(track.name || '').slice(0, 160),
+    artist: (track.artists || []).map((artist) => artist.name).join(', ').slice(0, 160),
+    thumbnail: track.album?.images?.[0]?.url || fallbackImage || '',
+    duration: Math.round((track.duration_ms || 0) / 1000),
+  };
 }
 
 const MUSIC_FEATURED_DEFAULT = [
@@ -1106,7 +1142,8 @@ app.get('/api/music/resolve', requireUserSession, rateLimit('music_resolve', 60 
 
 app.get('/api/music/search', requireUserSession, rateLimit('music_search', 60 * 1000, 20, (req) => req.userEmail), async (req, res) => {
   const query = String(req.query.q || '').trim().slice(0, 80);
-  const configured = Boolean(process.env.SPOTIFY_CLIENT_ID && process.env.SPOTIFY_CLIENT_SECRET);
+  const creds = spotifyCreds();
+  const configured = Boolean(creds.id && creds.secret);
   if (!configured) return res.json({ configured: false, query, items: [] });
   if (query.length < 2) return res.json({ configured: true, query, items: [] });
 
@@ -1114,19 +1151,34 @@ app.get('/api/music/search', requireUserSession, rateLimit('music_search', 60 * 
   const cached = musicCacheGet(cacheKey);
   if (cached) return res.json(cached);
 
-  const token = await spotifyAccessToken();
-  if (!token) return res.json({ configured: false, query, items: [] });
+  const params = new URLSearchParams({ q: query, type: 'track,artist,playlist', limit: '6' });
+  let result = await spotifyApiGet('/search?' + params);
+
+  // Якщо Spotify відхилив складний запит — пробуємо лише треки.
+  if (!result.data) {
+    console.warn('[music] search failed', result.status, result.error, 'query=', query);
+    const retryParams = new URLSearchParams({ q: query, type: 'track', limit: '12' });
+    const retry = await spotifyApiGet('/search?' + retryParams);
+    if (retry.data) {
+      result = retry;
+    } else {
+      const raw = String(retry.error || result.error || 'Spotify недоступний');
+      const human = /no_token|invalid_client|invalid client|invalid grant/i.test(raw)
+        ? 'Spotify не прийняв ключі — перевірте Client ID і Client Secret у Render'
+        : (result.status === 401 || retry.status === 401 ? 'Spotify відхилив токен — перевірте ключі' : raw);
+      return res.json({ configured: true, query, items: [], error: human.slice(0, 170) });
+    }
+  }
+
   try {
-    const params = new URLSearchParams({ q: query, type: 'track,playlist,artist', limit: '6' });
-    const response = await fetch('https://api.spotify.com/v1/search?' + params, { headers: { Authorization: 'Bearer ' + token } });
-    if (!response.ok) throw new Error('Spotify HTTP ' + response.status);
-    const data = await response.json();
-    const tracks = (data.tracks?.items || []).map((track) => ({
-      type: 'track', id: track.id, ref: 'track/' + track.id,
-      title: String(track.name || '').slice(0, 160),
-      artist: (track.artists || []).map((artist) => artist.name).join(', ').slice(0, 160),
-      thumbnail: track.album?.images?.[0]?.url || '',
-      duration: Math.round((track.duration_ms || 0) / 1000),
+    const data = result.data;
+    const tracks = (data.tracks?.items || []).map((track) => mapSpotifyTrack(track)).filter(Boolean);
+    const artists = (data.artists?.items || []).filter(Boolean).map((artist) => ({
+      type: 'artist', id: artist.id, ref: 'artist/' + artist.id,
+      title: String(artist.name || '').slice(0, 160),
+      artist: 'Виконавець',
+      thumbnail: artist.images?.[0]?.url || '',
+      duration: 0,
     }));
     const playlists = (data.playlists?.items || []).filter(Boolean).map((playlist) => ({
       type: 'playlist', id: playlist.id, ref: 'playlist/' + playlist.id,
@@ -1135,20 +1187,109 @@ app.get('/api/music/search', requireUserSession, rateLimit('music_search', 60 * 
       thumbnail: playlist.images?.[0]?.url || '',
       duration: 0,
     }));
-    const artists = (data.artists?.items || []).filter(Boolean).map((artist) => ({
-      type: 'artist', id: artist.id, ref: 'artist/' + artist.id,
-      title: String(artist.name || '').slice(0, 160),
-      artist: 'Виконавець',
-      thumbnail: artist.images?.[0]?.url || '',
-      duration: 0,
-    }));
-    const items = [...tracks, ...playlists, ...artists].slice(0, 12);
-    const result = { configured: true, query, items };
-    musicCacheSet(cacheKey, result, 5 * 60 * 1000);
-    res.json(result);
+    const items = [...tracks, ...artists, ...playlists].slice(0, 14);
+    const payload = { configured: true, query, items };
+    musicCacheSet(cacheKey, payload, 5 * 60 * 1000);
+    res.json(payload);
   } catch (error) {
-    res.status(502).json({ configured: true, query, items: [], error: 'Spotify тимчасово недоступний' });
+    console.warn('[music] search mapping failed', error.message);
+    res.json({ configured: true, query, items: [], error: 'Не вдалося обробити відповідь Spotify' });
   }
+});
+
+app.get('/api/music/artist', requireUserSession, rateLimit('music_artist', 60 * 1000, 20, (req) => req.userEmail), async (req, res) => {
+  const id = String(req.query.id || '');
+  if (!/^[A-Za-z0-9]{22}$/.test(id)) return res.status(400).json({ error: 'Некоректний ідентифікатор виконавця' });
+  if (!spotifyCreds().id || !spotifyCreds().secret) return res.status(503).json({ error: 'Spotify не налаштований на сервері' });
+  const cacheKey = 'artist:' + id;
+  const cached = musicCacheGet(cacheKey);
+  if (cached) return res.json(cached);
+
+  const [artist, top, albums] = await Promise.all([
+    spotifyApiGet('/artists/' + id),
+    spotifyApiGet('/artists/' + id + '/top-tracks?market=US'),
+    spotifyApiGet('/artists/' + id + '/albums?include_groups=album,single&limit=8&market=US'),
+  ]);
+  if (!artist.data) {
+    console.warn('[music] artist failed', artist.status, artist.error);
+    const rawError = String(artist.error || 'недоступний');
+    const message = /no_token|invalid_client|invalid grant/i.test(rawError) ? 'Spotify не прийняв ключі — перевірте Client ID і Client Secret' : rawError.slice(0, 120);
+    return res.status(502).json({ error: message });
+  }
+  const payload = {
+    id,
+    name: String(artist.data.name || '').slice(0, 160),
+    image: artist.data.images?.[0]?.url || '',
+    followers: artist.data.followers?.total || 0,
+    genres: (artist.data.genres || []).slice(0, 4),
+    tracks: (top.data?.tracks || []).map((track) => mapSpotifyTrack(track)).filter(Boolean).slice(0, 10),
+    albums: (albums.data?.items || []).filter(Boolean).map((album) => ({
+      type: 'album', id: album.id, ref: 'album/' + album.id,
+      title: String(album.name || '').slice(0, 160),
+      artist: (album.artists || []).map((item) => item.name).join(', ').slice(0, 160),
+      thumbnail: album.images?.[0]?.url || '',
+      subtitle: [(album.release_date || '').slice(0, 4), album.album_type === 'single' ? 'Сингл' : 'Альбом'].filter(Boolean).join(' · '),
+    })),
+  };
+  musicCacheSet(cacheKey, payload, 30 * 60 * 1000);
+  res.json(payload);
+});
+
+app.get('/api/music/album', requireUserSession, rateLimit('music_album', 60 * 1000, 20, (req) => req.userEmail), async (req, res) => {
+  const id = String(req.query.id || '');
+  if (!/^[A-Za-z0-9]{22}$/.test(id)) return res.status(400).json({ error: 'Некоректний ідентифікатор альбому' });
+  if (!spotifyCreds().id || !spotifyCreds().secret) return res.status(503).json({ error: 'Spotify не налаштований на сервері' });
+  const cacheKey = 'album:' + id;
+  const cached = musicCacheGet(cacheKey);
+  if (cached) return res.json(cached);
+  const album = await spotifyApiGet('/albums/' + id + '?market=US');
+  if (!album.data) {
+    console.warn('[music] album failed', album.status, album.error);
+    const rawError = String(album.error || 'недоступний');
+    const message = /no_token|invalid_client|invalid grant/i.test(rawError) ? 'Spotify не прийняв ключі — перевірте Client ID і Client Secret' : rawError.slice(0, 120);
+    return res.status(502).json({ error: message });
+  }
+  const cover = album.data.images?.[0]?.url || '';
+  const payload = {
+    id,
+    title: String(album.data.name || '').slice(0, 160),
+    artist: (album.data.artists || []).map((item) => item.name).join(', ').slice(0, 160),
+    image: cover,
+    year: (album.data.release_date || '').slice(0, 4),
+    totalTracks: album.data.total_tracks || 0,
+    tracks: (album.data.tracks?.items || []).map((track) => mapSpotifyTrack({ ...track, album: { images: album.data.images } }, cover)).filter(Boolean),
+  };
+  musicCacheSet(cacheKey, payload, 30 * 60 * 1000);
+  res.json(payload);
+});
+
+app.get('/api/music/playlist', requireUserSession, rateLimit('music_playlist', 60 * 1000, 20, (req) => req.userEmail), async (req, res) => {
+  const id = String(req.query.id || '');
+  if (!/^[A-Za-z0-9]{22}$/.test(id)) return res.status(400).json({ error: 'Некоректний ідентифікатор плейліста' });
+  if (!spotifyCreds().id || !spotifyCreds().secret) return res.status(503).json({ error: 'Spotify не налаштований на сервері' });
+  const cacheKey = 'playlist:' + id;
+  const cached = musicCacheGet(cacheKey);
+  if (cached) return res.json(cached);
+  const playlist = await spotifyApiGet('/playlists/' + id + '?market=US');
+  if (!playlist.data) {
+    console.warn('[music] playlist failed', playlist.status, playlist.error);
+    const rawError = String(playlist.error || 'недоступний');
+    const message = /no_token|invalid_client|invalid grant/i.test(rawError) ? 'Spotify не прийняв ключі — перевірте Client ID і Client Secret' : rawError.slice(0, 120);
+    return res.status(502).json({ error: message });
+  }
+  const data = playlist.data;
+  const fallbackCover = data.images?.[0]?.url || '';
+  const payload = {
+    id,
+    title: String(data.name || '').slice(0, 160),
+    description: String(data.description || '').replace(/<[^>]+>/g, '').slice(0, 200),
+    owner: data.owner?.display_name || 'Spotify',
+    image: fallbackCover,
+    total: data.tracks?.total || 0,
+    tracks: (data.tracks?.items || []).filter(Boolean).map((item) => mapSpotifyTrack(item.track, fallbackCover)).filter(Boolean).slice(0, 40),
+  };
+  musicCacheSet(cacheKey, payload, 10 * 60 * 1000);
+  res.json(payload);
 });
 
 app.get('/api/music/lyrics', requireUserSession, rateLimit('music_lyrics', 60 * 1000, 20, (req) => req.userEmail), async (req, res) => {

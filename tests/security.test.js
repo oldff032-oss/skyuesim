@@ -233,7 +233,7 @@ test('maintenance and security modes enforce a server-side Super Admin lockdown'
 test('service worker bypasses stale cache for maintenance and localization assets', () => {
   const worker=read('sw.js');
   const support=read('support.html');
-    assert.match(worker, /signal-v128-cosmic81/);
+    assert.match(worker, /signal-v129-cosmic811/);
   assert.match(worker, /const NETWORK_FIRST = new Set\(\[/);
   assert.match(worker, /'\/i18n\.js'/);
   assert.match(worker, /'\/style\.css'/);
@@ -563,7 +563,12 @@ test('music search proxies Spotify and never exposes credentials to the client',
   const server = read('server.js');
   assert.match(server, /app\.get\('\/api\/music\/search', requireUserSession/);
   assert.match(server, /SPOTIFY_CLIENT_SECRET/);
-  assert.match(server, /api\.spotify\.com\/v1\/search/);
+  assert.match(server, /api\.spotify\.com\/v1/);
+  assert.match(server, /spotifyApiGet\('\/search/);
+  assert.match(server, /app\.get\('\/api\/music\/artist', requireUserSession/);
+  assert.match(server, /app\.get\('\/api\/music\/album', requireUserSession/);
+  assert.match(server, /app\.get\('\/api\/music\/playlist', requireUserSession/);
+  assert.match(read('music.html'), /openArtist\(/);
   const page = read('music.html');
   assert.match(page, /\/api\/music\/search\?q=/);
   assert.doesNotMatch(page, /SPOTIFY_CLIENT_SECRET/);

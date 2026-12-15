@@ -126,6 +126,40 @@
     @keyframes muIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
     .mu-anim{animation:muIn .5s cubic-bezier(.22,.61,.36,1) both}
     .mu-anim.d1{animation-delay:.05s}.mu-anim.d2{animation-delay:.1s}.mu-anim.d3{animation-delay:.16s}
+    /* ── Панель виконавця / альбому / плейліста ── */
+    .mu-view{margin-top:12px;border:1px solid rgba(126,174,255,.2);border-radius:22px;background:linear-gradient(160deg,rgba(12,22,46,.86),rgba(4,8,18,.9));padding:14px;animation:muRise .32s cubic-bezier(.22,.61,.36,1) both}
+    .mu-view[hidden]{display:none}
+    .mu-view-top{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+    .mu-view-back{width:38px;height:38px;flex:none;border-radius:11px;border:1px solid rgba(126,174,255,.24);background:rgba(8,14,30,.7);color:#eaf2ff;font-size:19px;cursor:pointer}
+    .mu-view-kind{color:#7f95b8;font-size:10px;letter-spacing:.18em;text-transform:uppercase}
+    .mu-view-head{display:flex;align-items:center;gap:13px}
+    .mu-view-head .mu-view-art{width:76px;height:76px;flex:none;border-radius:18px;object-fit:cover;background:linear-gradient(150deg,rgba(60,120,220,.5),rgba(120,70,220,.5));border:1px solid rgba(160,200,255,.22)}
+    .mu-view-head .mu-view-art.round{border-radius:50%}
+    .mu-view-head h3{margin:0;font:700 19px/1.15 'Space Grotesk','Inter',sans-serif;letter-spacing:-.02em}
+    .mu-view-head p{margin:4px 0 0;color:#9db4d6;font-size:11.5px}
+    .mu-view-genres{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+    .mu-view-genres span{padding:3px 9px;border-radius:99px;background:rgba(79,227,255,.12);color:#9fe9ff;font-size:10px}
+    .mu-view-sub{display:flex;align-items:flex-end;justify-content:space-between;margin:16px 2px 6px}
+    .mu-view-sub h4{margin:0;font:700 15px 'Space Grotesk','Inter',sans-serif}
+    .mu-view-sub span{color:#7f95b8;font-size:10px}
+    .mu-list{display:grid;gap:2px}
+    .mu-row{display:flex;align-items:center;gap:11px;width:100%;padding:9px 8px;border:0;border-radius:12px;background:none;color:#eaf2ff;text-align:left;cursor:pointer;transition:background .18s ease,transform .18s ease}
+    .mu-row:hover{background:rgba(79,227,255,.08)}
+    .mu-row:active{transform:scale(.995)}
+    .mu-row .mu-row-num{width:22px;flex:none;text-align:center;color:#7f95b8;font-size:11.5px}
+    .mu-row img,.mu-row .mu-thumb{width:42px;height:42px;flex:none;border-radius:9px;object-fit:cover;background:#0a1730;display:grid;place-items:center;font-size:16px}
+    .mu-row-copy{flex:1;min-width:0}
+    .mu-row-copy b{display:block;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .mu-row-copy small{display:block;margin-top:2px;color:#8ea6c8;font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .mu-row-time{flex:none;color:#7f95b8;font-size:10.5px;font-variant-numeric:tabular-nums}
+    .mu-row.active b{color:#7ce9ff}
+    .mu-albums{display:flex;gap:9px;overflow-x:auto;padding:3px 1px 6px;scrollbar-width:none}
+    .mu-albums::-webkit-scrollbar{display:none}
+    .mu-album{flex:none;width:112px;padding:0;border:0;background:none;color:#eaf2ff;text-align:left;cursor:pointer}
+    .mu-album img{display:block;width:112px;height:112px;border-radius:14px;object-fit:cover;background:#0a1730;transition:transform .22s cubic-bezier(.22,.61,.36,1)}
+    .mu-album:hover img{transform:translateY(-3px)}
+    .mu-album b{display:block;margin-top:6px;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .mu-album small{display:block;color:#8499bd;font-size:10px;margin-top:2px}
     @media(prefers-reduced-motion:reduce){
       .mu-dot,.mu-eq i,.mu-art-wrap::after{animation:none!important}
       .mu-anim,.mu-track,.mu-results{animation:none!important}
@@ -157,6 +191,7 @@
     </div>
   </div>
   <div id="muResults" class="mu-results" role="list" hidden></div>
+  <section id="muView" class="mu-view" aria-live="polite" hidden></section>
 
   <section class="mu-stage mu-anim d2" aria-label="Зараз грає">
     <div class="mu-art-wrap" id="muArtWrap">
@@ -176,6 +211,7 @@
       </div>
     </div>
     <div class="mu-player" id="muPlayer"><div style="padding:60px 20px;text-align:center;color:#7f95b8;font-size:12px">Вмикаємо плеєр…</div></div>
+    <p class="mu-player-note" id="muPlayerHint" hidden></p>
     <p class="mu-player-note">Повний трек грає після входу в Spotify у плеєрі. Без входу Spotify дає 30-секундні прев'ю.</p>
   </section>
 
@@ -196,7 +232,7 @@ document.querySelectorAll('.bottomnav a').forEach((link) => { if (/dashboard/.te
 
 const API = typeof API_URL !== 'undefined' ? API_URL : '';
 const $ = (id) => document.getElementById(id);
-const state = { ref: null, position: 0, controller: null, iframeApi: null, apiReady: false, lines: [], activeLine: -1, pendingRef: null, meta: null, playing: false, cover: '' };
+const state = { ref: null, position: 0, controller: null, iframeApi: null, apiReady: false, lines: [], activeLine: -1, pendingRef: null, meta: null, playing: false, cover: '', gotEvent: false, autoplayPending: false, viewStack: [] };
 
 // ── Spotify iFrame API ──────────────────────────────────────────────
 window.onSpotifyIframeApiReady = (IFrameAPI) => {
@@ -230,6 +266,9 @@ function mountPlayer(ref) {
     state.controller = controller;
     controller.addListener('playback_update', (event) => {
       const data = event && event.data ? event.data : {};
+      state.gotEvent = true;
+      const hint = $('muPlayerHint');
+      if (hint) hint.hidden = true;
       if (typeof data.isPaused === 'boolean') setPlaying(!data.isPaused);
       if (typeof data.position === 'number') {
         state.position = data.position;
@@ -237,6 +276,10 @@ function mountPlayer(ref) {
         highlightLyric(state.position);
       }
     });
+    if (state.autoplayPending) {
+      state.autoplayPending = false;
+      setTimeout(() => { try { controller.play?.(); } catch { /* браузер може заблокувати автозапуск */ } }, 420);
+    }
   });
 }
 
@@ -348,6 +391,10 @@ async function playRef(url, options = {}) {
     state.ref = meta.ref;
     state.position = 0;
     state.activeLine = -1;
+    state.gotEvent = false;
+    state.autoplayPending = !options.quiet;
+    const hint = $('muPlayerHint');
+    if (hint) { hint.hidden = meta.type !== 'track'; hint.textContent = 'Натисни ▶ у плеєрі — слова підсвічуватимуться автоматично.'; }
     try { localStorage.setItem('signal_music_ref', JSON.stringify({ url: meta.url, title: meta.title })); } catch {}
     $('muTitle').textContent = meta.title || 'Без назви';
     $('muArtist').textContent = meta.artist || (meta.type === 'track' ? 'Spotify' : 'Плейліст Spotify');
@@ -369,6 +416,104 @@ async function playRef(url, options = {}) {
     $('muArtist').textContent = error.message;
     $('muNow').classList.remove('switching');
   }
+}
+
+// ── Перегляд виконавця / альбому / плейліста ───────────────────────
+const fmtTime = (seconds) => { const s = Math.max(0, Number(seconds) || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const fmtFollowers = (value) => { const n = Number(value) || 0; if (n >= 1000000) return (n / 1000000).toFixed(1).replace('.', ',') + ' млн слухачів'; if (n >= 1000) return Math.round(n / 1000) + ' тис. слухачів'; return n + ' слухачів'; };
+
+function viewShell(kind, title, headerHtml, bodyHtml, backFn) {
+  const view = $('muView');
+  $('muResults').hidden = true;
+  view.hidden = false;
+  view.innerHTML = `
+    <div class="mu-view-top"><button class="mu-view-back" type="button" aria-label="Назад">‹</button><span class="mu-view-kind">${xpEsc(kind)}</span></div>
+    ${headerHtml}
+    <div class="mu-view-body">${bodyHtml}</div>`;
+  view.querySelector('.mu-view-back').addEventListener('click', backFn);
+  view.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function closeView() { $('muView').hidden = true; $('muView').innerHTML = ''; }
+
+function trackRows(tracks, numbered) {
+  if (!tracks || !tracks.length) return '<div class="mu-hint">Треків не знайдено.</div>';
+  return '<div class="mu-list">' + tracks.map((track, index) => `
+    <button class="mu-row" type="button" data-play="${xpEsc(track.ref)}">
+      ${numbered ? `<span class="mu-row-num">${index + 1}</span>` : (track.thumbnail ? `<img src="${xpEsc(track.thumbnail)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="mu-thumb" aria-hidden="true">🎵</span>')}
+      <span class="mu-row-copy"><b>${xpEsc(track.title)}</b><small>${xpEsc(track.artist || '')}</small></span>
+      <span class="mu-row-time">${track.duration ? fmtTime(track.duration) : ''}</span>
+    </button>`).join('') + '</div>';
+}
+
+function bindTrackRows(root) {
+  root.querySelectorAll('[data-play]').forEach((node) => node.addEventListener('click', () => {
+    closeView();
+    $('muResults').hidden = true;
+    $('muInput').value = '';
+    playRef('https://open.spotify.com/' + node.dataset.play);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
+}
+
+async function openSpotifyView(kind, id, fallbackBack) {
+  const view = $('muView');
+  $('muResults').hidden = true;
+  view.hidden = false;
+  view.innerHTML = '<div class="mu-hint">Завантажуємо ' + xpEsc(kind) + '…</div>';
+  view.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  try {
+    const response = await fetch(`${API}/api/music/${kind}?id=${encodeURIComponent(id)}`, { headers: { 'x-session-token': xpToken } });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Не вдалося завантажити');
+    if (kind === 'artist') {
+      const header = `<div class="mu-view-head"><img class="mu-view-art round" src="${xpEsc(data.image)}" alt="" referrerpolicy="no-referrer"><div><h3>${xpEsc(data.name)}</h3><p>${fmtFollowers(data.followers)}</p></div></div>`
+        + (data.genres && data.genres.length ? `<div class="mu-view-genres">${data.genres.map((g) => `<span>${xpEsc(g)}</span>`).join('')}</div>` : '');
+      let body = '<div class="mu-view-sub"><h4>Популярні треки</h4><span>грає одразу</span></div>' + trackRows(data.tracks, true);
+      if (data.albums && data.albums.length) {
+        body += '<div class="mu-view-sub"><h4>Альбоми та сингли</h4><span>' + data.albums.length + '</span></div><div class="mu-albums">' + data.albums.map((album) => `
+          <button class="mu-album" type="button" data-album="${xpEsc(album.id)}">
+            <img src="${xpEsc(album.thumbnail)}" alt="" loading="lazy" referrerpolicy="no-referrer">
+            <b>${xpEsc(album.title)}</b><small>${xpEsc(album.subtitle || '')}</small>
+          </button>`).join('') + '</div>';
+      }
+      viewShell('Виконавець', data.name, header, body, closeView);
+      bindTrackRows(view);
+      view.querySelectorAll('[data-album]').forEach((node) => node.addEventListener('click', () => openAlbum(node.dataset.album, true)));
+      state.lastArtist = { id, name: data.name };
+      return;
+    }
+    if (kind === 'album') {
+      const header = `<div class="mu-view-head"><img class="mu-view-art" src="${xpEsc(data.image)}" alt="" referrerpolicy="no-referrer"><div><h3>${xpEsc(data.title)}</h3><p>${xpEsc(data.artist || '')}${data.year ? ' · ' + data.year : ''} · ${data.totalTracks || 0} треків</p></div></div>`;
+      const body = '<div class="mu-view-sub"><h4>Треки</h4><span>натисни, щоб слухати</span></div>' + trackRows(data.tracks, false);
+      viewShell('Альбом', data.title, header, body, () => { fallbackBack ? openArtist(state.lastArtist?.id) : closeView(); });
+      bindTrackRows(view);
+      return;
+    }
+    if (kind === 'playlist') {
+      const header = `<div class="mu-view-head"><img class="mu-view-art" src="${xpEsc(data.image)}" alt="" referrerpolicy="no-referrer"><div><h3>${xpEsc(data.title)}</h3><p>${xpEsc(data.owner || 'Spotify')}${data.total ? ' · ' + data.total + ' треків' : ''}</p></div></div>`
+        + (data.description ? `<p style="margin:10px 0 0;color:#9db4d6;font-size:11.5px;line-height:1.5">${xpEsc(data.description)}</p>` : '');
+      let body = '<div class="mu-view-sub"><h4>Треки</h4><span>натисни, щоб слухати</span></div>' + trackRows(data.tracks, false);
+      body += `<button class="mu-chip" type="button" id="muPlayPlaylist" style="margin-top:10px">▶ Увімкнути весь плейліст</button>`;
+      viewShell('Плейліст', data.title, header, body, closeView);
+      bindTrackRows(view);
+      const playAll = $('muPlayPlaylist');
+      if (playAll) playAll.addEventListener('click', () => { closeView(); playRef('https://open.spotify.com/playlist/' + id); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      return;
+    }
+  } catch (error) {
+    view.innerHTML = '<div class="mu-hint">Не вдалося завантажити: ' + xpEsc(error.message) + '<br><button class="mu-chip" type="button" id="muViewRetry">Спробувати ще раз</button></div>';
+    const retry = $('muViewRetry');
+    if (retry) retry.addEventListener('click', () => openSpotifyView(kind, id, fallbackBack));
+  }
+}
+
+function openArtist(id) { openSpotifyView('artist', id, false); }
+function openAlbum(id, fromArtist) { openSpotifyView('album', id, fromArtist); }
+function openPlaylist(id) { openSpotifyView('playlist', id, false); }
+function openArtistBack() {
+  if (state.lastArtist && state.lastArtist.id) openSpotifyView('artist', state.lastArtist.id, false);
+  else closeView();
 }
 
 // ── Добірка ─────────────────────────────────────────────────────────
@@ -413,13 +558,18 @@ function renderResults(items, query) {
     box.innerHTML = '<div class="mu-hint">Нічого не знайшли за запитом «' + xpEsc(query) + '».</div>';
     return;
   }
-  box.innerHTML = items.map((item) => `
-    <button class="mu-result" type="button" data-url="https://open.spotify.com/${xpEsc(item.ref)}">
+  box.innerHTML = items.map((item, index) => `
+    <button class="mu-result" type="button" data-index="${index}" data-url="https://open.spotify.com/${xpEsc(item.ref)}">
       ${item.thumbnail ? `<img src="${xpEsc(item.thumbnail)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="mu-thumb" aria-hidden="true">🎵</span>'}
       <span class="mu-result-copy"><b>${xpEsc(item.title)}</b><small>${xpEsc(item.artist || '')}${item.type === 'track' ? ' · трек' : item.type === 'playlist' ? ' · плейліст' : item.type === 'artist' ? ' · виконавець' : ''}</small></span>
       <span class="mu-result-play" aria-hidden="true">▶</span>
     </button>`).join('');
   box.querySelectorAll('.mu-result').forEach((node) => node.addEventListener('click', () => {
+    const item = items[Number(node.dataset.index)];
+    if (!item) return;
+    if (item.type === 'artist') { openArtist(item.id); return; }
+    if (item.type === 'album') { openAlbum(item.id); return; }
+    if (item.type === 'playlist') { openPlaylist(item.id); return; }
     box.hidden = true;
     $('muInput').value = '';
     playRef(node.dataset.url);
@@ -437,8 +587,8 @@ async function searchMusic(query) {
       box.innerHTML = '<div class="mu-hint">Пошук у Spotify ще не підключений на сервері.<br>Вставте посилання на трек або <a href="https://open.spotify.com/search/' + encodeURIComponent(query) + '" target="_blank" rel="noopener">знайдіть у Spotify</a>.</div>';
       return;
     }
-    if (response.status === 502) {
-      box.innerHTML = '<div class="mu-hint">Spotify тимчасово недоступний. Спробуйте за хвилину.</div>';
+    if (data.error) {
+      box.innerHTML = '<div class="mu-hint">Spotify відповів: ' + xpEsc(data.error) + '.<br>Спробуйте ще раз або <a href="https://open.spotify.com/search/' + encodeURIComponent(query) + '" target="_blank" rel="noopener">знайдіть у Spotify</a>.</div>';
       return;
     }
     renderResults(data.items || [], query);

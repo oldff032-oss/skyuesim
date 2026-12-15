@@ -5,7 +5,7 @@ param(
   [string]$Remote = 'origin',
   [string]$Branch = 'main',
   [string]$RepositoryUrl = 'https://github.com/oldff032-oss/skyuesim.git',
-  [string]$CommitMessage = 'Signal v8.1.0 — immersive Spotify radio with live lyrics'
+  [string]$CommitMessage = 'Signal v8.1.1 — robust Spotify search, artist pages, autoplay lyrics'
 )
 
 # Один скрипт для всього деплою:
