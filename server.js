@@ -1243,6 +1243,25 @@ app.post('/api/music/spotify/refresh', requireUserSession, async (req, res) => {
   res.json({ accessToken: result.data.access_token, refreshToken: result.data.refresh_token || refreshToken, expiresIn: result.data.expires_in || 3600, scope: result.data.scope || '' });
 });
 
+app.get('/api/music/preview', requireUserSession, rateLimit('music_preview', 60 * 1000, 40, (req) => req.userEmail), async (req, res) => {
+  const title = String(req.query.title || '').trim().slice(0, 120);
+  const artist = String(req.query.artist || '').trim().slice(0, 120);
+  if (!title) return res.json({ previewUrl: '' });
+  const cacheKey = 'preview:' + (title + '|' + artist).toLowerCase();
+  const cached = musicCacheGet(cacheKey);
+  if (cached) return res.json(cached);
+  try {
+    const tracks = await deezerTracks((title + ' ' + artist).trim(), 8);
+    const lower = title.toLowerCase();
+    const pick = tracks.find((track) => String(track.title || '').toLowerCase().includes(lower.slice(0, Math.min(18, lower.length)))) || tracks[0];
+    const result = pick ? { previewUrl: pick.previewUrl, title: pick.title, artist: pick.artist, duration: pick.duration } : { previewUrl: '' };
+    if (result.previewUrl) musicCacheSet(cacheKey, result, 10 * 60 * 1000);
+    res.json(result);
+  } catch {
+    res.json({ previewUrl: '' });
+  }
+});
+
 app.get('/api/music/search', requireUserSession, rateLimit('music_search', 60 * 1000, 20, (req) => req.userEmail), async (req, res) => {
   const query = String(req.query.q || '').trim().slice(0, 80);
   const creds = spotifyCreds();

@@ -17,6 +17,8 @@
   <style>
     html,body{max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%}
     body.mu-center-open{overflow:hidden}
+    body.mu-center-open nav.bottomnav, body.mu-center-open .bottomnav, body.mu-center-open .signal-bottomnav, body.mu-center-open .o-bottomnav{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+    body.mu-center-open .signal-push-sheet{display:none!important}
     body.mu-body{background:#020611}
     .mu-atmo{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
     .mu-atmo-art{position:absolute;inset:-18%;background-position:center;background-size:cover;background-repeat:no-repeat;
@@ -161,7 +163,7 @@
     .mu-album small{display:block;color:#8499bd;font-size:10px;margin-top:2px}
 
     /* ── Музичний центр ── */
-    .mu-center{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));
+    .mu-center{position:fixed;inset:0;z-index:8500;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));
       background:rgba(3,6,15,.86);backdrop-filter:blur(28px) saturate(1.3);-webkit-backdrop-filter:blur(28px) saturate(1.3);color:#eaf4ff;overflow-y:auto;animation:muCenterIn .38s cubic-bezier(.22,.61,.36,1) both}
     .mu-center[hidden]{display:none}
     @keyframes muCenterIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
@@ -199,7 +201,7 @@
     .mu-center-embed iframe{display:block;width:100%;border:0}
     .mu-center-embed>div{background:#000}
     /* ── Вікно підключення Spotify ── */
-    .mu-modal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(2,5,14,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+    .mu-modal{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:20px;background:rgba(2,5,14,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
     .mu-modal[hidden]{display:none}
     .mu-modal-card{width:100%;max-width:420px;border-radius:22px;border:1px solid rgba(126,174,255,.24);background:linear-gradient(160deg,rgba(14,24,48,.97),rgba(6,10,20,.99));padding:20px;color:#eaf2ff;box-shadow:0 30px 70px rgba(0,0,0,.6);animation:muRise .3s cubic-bezier(.22,.61,.36,1) both}
     .mu-modal-card h3{margin:0 0 8px;font:700 18px 'Space Grotesk','Inter',sans-serif}
@@ -294,6 +296,7 @@
     <span class="mu-center-kicker">Зараз грає</span>
     <span class="mu-center-src" id="muCenterSrc">—</span>
   </div>
+  <div class="mu-center-hint" id="muCenterHint" hidden></div>
   <img class="mu-center-art" id="muCenterArt" alt="" referrerpolicy="no-referrer">
   <div class="mu-center-embed" id="muCenterEmbed" hidden></div>
   <div class="mu-center-info"><b id="muCenterTitle">—</b><small id="muCenterArtist">—</small></div>
@@ -311,7 +314,6 @@
     <input type="range" id="muVolume" min="0" max="100" value="80" aria-label="Гучність">
   </div>
   <div class="mu-center-lyrics" id="muCenterLyrics"></div>
-  <div class="mu-center-hint" id="muCenterHint" hidden></div>
 </div>
 
 <audio id="muAudio" preload="none"></audio>
@@ -344,7 +346,7 @@ const state = {
   basePos: 0, basePerf: 0, queue: [], queueIndex: -1, current: null,
   player: null, deviceId: null, sdkLoading: null, sdkError: null,
   spotifyTrackId: null, country: 'US', volume: 0.8, muted: false, lastVolume: 0.8,
-  seeking: false, centerOpen: false, lyricsKey: '', embedController: null, pendingCenterEmbed: null, playerPromise: null
+  seeking: false, centerOpen: false, lyricsKey: '', embedController: null, pendingCenterEmbed: null, playerPromise: null, previewFallback: null, previewKey: '', playingTimer: null
 };
 
 // ── Spotify OAuth (PKCE) ────────────────────────────────────────────
@@ -809,7 +811,34 @@ function mountCenterEmbed(ref) {
   });
 }
 
+async function prefetchPreview(item) {
+  if (!item || item.type === 'preview') return;
+  const key = (item.title || '') + '|' + (item.artist || '');
+  if (state.previewFallback && state.previewFallback.key === key) return;
+  state.previewKey = key;
+  try {
+    const response = await fetch(`${API}/api/music/preview?title=${encodeURIComponent(item.title || '')}&artist=${encodeURIComponent(item.artist || '')}`, { headers: { 'x-session-token': xpToken } });
+    const data = await response.json().catch(() => ({}));
+    if (state.previewKey === key && data.previewUrl) state.previewFallback = { key, previewUrl: data.previewUrl, duration: data.duration || 30 };
+  } catch {}
+}
+
+async function playPreviewFallback() {
+  const item = state.current;
+  if (!item) return;
+  const key = (item.title || '') + '|' + (item.artist || '');
+  if (!state.previewFallback || state.previewFallback.key !== key) await prefetchPreview(item);
+  const fallback = state.previewFallback;
+  if (!fallback || !fallback.previewUrl) {
+    showCenterHint('Превʼю для цього треку не знайдено. Відкрий його в Spotify.');
+    return;
+  }
+  playPreview({ type: 'preview', title: item.title, artist: item.artist, thumbnail: item.thumbnail, duration: fallback.duration || item.duration || 30, previewUrl: fallback.previewUrl });
+  showCenterHint('Грає 30-секундне превʼю. Повні пісні — у Spotify.');
+}
+
 function playInEmbed(item, reason) {
+  clearTimeout(state.playingTimer);
   state.mode = 'embed';
   state.current = item;
   state.meta = item;
@@ -824,11 +853,14 @@ function playInEmbed(item, reason) {
   openCenter();
   $('muPlayer').style.display = 'none';
   mountCenterEmbed(item.ref);
-  showCenterHint((reason ? xpEsc(reason) + '<br>' : '') + 'Офіційний плеєр Spotify: натисни ▶ у ньому. Для повного звуку потрібен вхід у Spotify (Premium).');
+  prefetchPreview(item);
+  state.gotEvent = false;
+  showCenterHint((reason ? xpEsc(reason) + '<br>' : '') + 'Якщо плеєр не запускається — <button type="button" id="muCenterFallback">▶ увімкнути превʼю 30 с</button>. Повний звук: увійди в Spotify (Premium).');
 }
 
 async function playSpotifyTrack(item) {
   const id = trackIdOf(item);
+  clearTimeout(state.playingTimer);
   state.mode = 'spotify';
   state.current = item;
   state.meta = item;
@@ -884,6 +916,10 @@ function showCenterHint(html) {
   const hint = $('muCenterHint');
   hint.innerHTML = html;
   hint.hidden = false;
+  const fallbackBtn = $('muCenterFallback');
+  if (fallbackBtn) fallbackBtn.addEventListener('click', playPreviewFallback);
+  const connectBtn = $('muCenterConnect');
+  if (connectBtn) connectBtn.addEventListener('click', connectSpotify);
 }
 function clearCenterHint() { $('muCenterHint').hidden = true; $('muCenterHint').innerHTML = ''; }
 
@@ -926,6 +962,7 @@ function stopPreview() {
 function stopSpotifyPlayer() { try { state.player?.pause?.(); } catch {} }
 
 function playPreview(item) {
+  clearTimeout(state.playingTimer);
   try { state.player?.pause?.(); } catch {}
   try { state.controller?.pause?.(); } catch {}
   try { state.embedController?.destroy?.(); } catch {}
@@ -934,7 +971,7 @@ function playPreview(item) {
   state.mode = 'preview';
   state.current = item; state.meta = item;
   state.ref = null; state.position = 0; state.activeLine = -1; state.lines = [];
-  state.gotEvent = false; state.basePos = 0; state.basePerf = 0; state.spotifyTrackId = null;
+  state.gotEvent = false; state.basePos = 0; state.basePerf = 0; state.spotifyTrackId = null; state.lyricsKey = '';
   updateNowPlaying(item, 'PREVIEW · 30 С');
   $('muPlayer').style.display = 'none';
   $('muPreview').hidden = false;
@@ -990,8 +1027,16 @@ function togglePlay() {
         else if (!state.playing && typeof controller.play === 'function') controller.play();
         else if (typeof controller.togglePlay === 'function') controller.togglePlay();
       } catch {}
+      clearTimeout(state.playingTimer);
+      state.playingTimer = setTimeout(() => {
+        if (state.mode === 'embed' && !state.gotEvent && !state.playing) {
+          if (state.previewFallback && state.previewFallback.previewUrl) playPreviewFallback();
+          else showCenterHint('Плеєр не запустився — <button type="button" id="muCenterFallback">увімкнути превʼю 30 с</button>');
+        }
+      }, 2600);
+      showCenterHint('Натисни ▶ — або <button type="button" id="muCenterFallback">увімкнути превʼю 30 с</button>, якщо плеєр не реагує.');
     } else {
-      showCenterHint('Натисни ▶ у плеєрі Spotify нижче.');
+      playPreviewFallback();
     }
   }
 }

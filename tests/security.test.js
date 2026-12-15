@@ -233,7 +233,7 @@ test('maintenance and security modes enforce a server-side Super Admin lockdown'
 test('service worker bypasses stale cache for maintenance and localization assets', () => {
   const worker=read('sw.js');
   const support=read('support.html');
-    assert.match(worker, /signal-v136-cosmic822/);
+    assert.match(worker, /signal-v137-cosmic823/);
   assert.match(worker, /const NETWORK_FIRST = new Set\(\[/);
   assert.match(worker, /'\/i18n\.js'/);
   assert.match(worker, /'\/style\.css'/);
@@ -609,4 +609,14 @@ test('Spotify user login, Web Playback SDK and music center are wired', () => {
   assert.match(callback, /signal_spotify_auth/);
   const headers = read('_headers');
   assert.match(headers, /sdk\.scdn\.co/);
+});
+
+test('music center hides bottom nav and has guaranteed preview fallback', () => {
+  const server = read('server.js');
+  assert.match(server, /app\.get\('\/api\/music\/preview', requireUserSession/);
+  const page = read('music.html');
+  assert.match(page, /body\.mu-center-open nav\.bottomnav/);
+  assert.match(page, /z-index:8500/);
+  assert.match(page, /function playPreviewFallback\(/);
+  assert.match(page, /function prefetchPreview\(/);
 });
