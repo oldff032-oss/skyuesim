@@ -1199,6 +1199,50 @@ app.get('/api/music/resolve', requireUserSession, rateLimit('music_resolve', 60 
   res.json(result);
 });
 
+// ── Spotify OAuth (Authorization Code + PKCE) ─────────────────────────
+// Client Credentials більше не дає метадані в Development Mode, тому
+// пошук і відтворення йдуть через вхід користувача в Spotify.
+const SPOTIFY_SCOPES = 'user-read-private user-read-email streaming user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative';
+
+app.get('/api/music/config', requireUserSession, (req, res) => {
+  const creds = spotifyCreds();
+  res.json({ configured: Boolean(creds.id && creds.secret), clientId: creds.id || '', scopes: SPOTIFY_SCOPES });
+});
+
+async function spotifyTokenRequest(params) {
+  const creds = spotifyCreds();
+  if (!creds.id || !creds.secret) return { ok: false, status: 503, error: 'Spotify не налаштований на сервері' };
+  try {
+    const response = await fetch('https://accounts.spotify.com/api/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Authorization: 'Basic ' + Buffer.from(creds.id + ':' + creds.secret).toString('base64') },
+      body: params,
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) return { ok: false, status: response.status, error: data.error_description || data.error || ('Spotify HTTP ' + response.status) };
+    return { ok: true, data };
+  } catch (error) {
+    return { ok: false, status: 502, error: error.message };
+  }
+}
+
+app.post('/api/music/spotify/exchange', requireUserSession, async (req, res) => {
+  const body = req.body || {};
+  const code = String(body.code || ''), verifier = String(body.codeVerifier || ''), redirectUri = String(body.redirectUri || '');
+  if (!code || !verifier || !redirectUri) return res.status(400).json({ error: 'Некоректні дані авторизації' });
+  const result = await spotifyTokenRequest(new URLSearchParams({ grant_type: 'authorization_code', code, redirect_uri: redirectUri, client_id: spotifyCreds().id, code_verifier: verifier }));
+  if (!result.ok) return res.status(result.status || 400).json({ error: String(result.error).slice(0, 180) });
+  res.json({ accessToken: result.data.access_token, refreshToken: result.data.refresh_token || '', expiresIn: result.data.expires_in || 3600, scope: result.data.scope || '' });
+});
+
+app.post('/api/music/spotify/refresh', requireUserSession, async (req, res) => {
+  const refreshToken = String(req.body?.refreshToken || '');
+  if (!refreshToken) return res.status(400).json({ error: 'Немає refresh token' });
+  const result = await spotifyTokenRequest(new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refreshToken, client_id: spotifyCreds().id }));
+  if (!result.ok) return res.status(result.status || 400).json({ error: String(result.error).slice(0, 180) });
+  res.json({ accessToken: result.data.access_token, refreshToken: result.data.refresh_token || refreshToken, expiresIn: result.data.expires_in || 3600, scope: result.data.scope || '' });
+});
+
 app.get('/api/music/search', requireUserSession, rateLimit('music_search', 60 * 1000, 20, (req) => req.userEmail), async (req, res) => {
   const query = String(req.query.q || '').trim().slice(0, 80);
   const creds = spotifyCreds();

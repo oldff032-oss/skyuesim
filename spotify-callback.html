@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Вхід через Spotify — Signal</title>
+  <meta name="theme-color" content="#020611">
+  <script src="theme.js"></script>
+  <script src="pwa.js"></script>
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="cosmic.css">
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    html,body{height:100%;max-width:100%;overflow-x:hidden}
+    .cb-shell{height:100%;display:grid;place-items:center;padding:24px;text-align:center}
+    .cb-orb{width:86px;height:86px;margin:0 auto 18px;display:grid;place-items:center;border-radius:50%;font-size:36px;background:radial-gradient(circle at 34% 28%,rgba(30,215,96,.4),rgba(8,16,38,.9) 62%);box-shadow:0 0 0 1px rgba(30,215,96,.3),0 0 44px rgba(30,215,96,.3)}
+    h1{margin:0 0 10px;font:700 24px/1.15 'Space Grotesk','Inter',sans-serif}
+    p{margin:0 0 18px;color:#9db4d6;font-size:13px;line-height:1.6}
+    a{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border-radius:14px;color:#04121f;font-weight:800;font-size:13px;text-decoration:none;background-image:linear-gradient(104deg,var(--accent-a),var(--accent-b) 55%,var(--accent-c))}
+  </style>
+</head>
+<body class="cosmic cosmic-enter">
+<main class="cb-shell">
+  <div>
+    <div class="cb-orb" aria-hidden="true">🎧</div>
+    <h1>Підключаємо Spotify</h1>
+    <p id="status" aria-live="polite">Зачекайте секунду…</p>
+    <a href="music.html">← Повернутись до музики</a>
+  </div>
+</main>
+<script src="config.js"></script>
+<script>
+(async function () {
+  const status = document.getElementById('status');
+  const params = new URLSearchParams(location.search);
+  const code = params.get('code');
+  const stateValue = params.get('state');
+  const error = params.get('error');
+  const pkceRaw = sessionStorage.getItem('signal_spotify_pkce');
+
+  if (error) { status.textContent = 'Spotify повернув помилку: ' + error; return; }
+  if (!code || !pkceRaw) { status.textContent = 'Немає даних авторизації. Спробуйте ще раз із Signal Radio.'; return; }
+
+  let pkce;
+  try { pkce = JSON.parse(pkceRaw); } catch { status.textContent = 'Помилка сеансу авторизації.'; return; }
+  if (!pkce || stateValue !== pkce.state) { status.textContent = 'Перевірка стану не пройшла. Спробуйте ще раз.'; return; }
+
+  const token = localStorage.getItem('signal_session_token');
+  try {
+    const response = await fetch(`${API_URL}/api/music/spotify/exchange`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-session-token': token },
+      body: JSON.stringify({ code, codeVerifier: pkce.verifier, redirectUri: pkce.redirectUri }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Помилка обміну коду');
+    localStorage.setItem('signal_spotify_auth', JSON.stringify({
+      accessToken: data.accessToken,
+      refreshToken: data.refreshToken,
+      expiresAt: Date.now() + (data.expiresIn || 3600) * 1000,
+      scope: data.scope || '',
+    }));
+    sessionStorage.removeItem('signal_spotify_pkce');
+    status.textContent = 'Готово! Повертаємось до музики…';
+    setTimeout(() => location.replace('music.html?spotify=connected'), 450);
+  } catch (err) {
+    status.textContent = 'Не вдалося підключити Spotify: ' + err.message;
+  }
+})();
+</script>
+</body>
+</html>

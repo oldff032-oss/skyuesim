@@ -233,7 +233,7 @@ test('maintenance and security modes enforce a server-side Super Admin lockdown'
 test('service worker bypasses stale cache for maintenance and localization assets', () => {
   const worker=read('sw.js');
   const support=read('support.html');
-    assert.match(worker, /signal-v133-cosmic815/);
+    assert.match(worker, /signal-v134-cosmic820/);
   assert.match(worker, /const NETWORK_FIRST = new Set\(\[/);
   assert.match(worker, /'\/i18n\.js'/);
   assert.match(worker, /'\/style\.css'/);
@@ -588,4 +588,21 @@ test('music search falls back to iTunes previews when Spotify is restricted', ()
   assert.match(page, /muAudio/);
   const headers = read('_headers');
   assert.match(headers, /media-src 'self' https:/);
+});
+
+test('Spotify user login, Web Playback SDK and music center are wired', () => {
+  const server = read('server.js');
+  assert.match(server, /app\.get\('\/api\/music\/config', requireUserSession/);
+  assert.match(server, /app\.post\('\/api\/music\/spotify\/exchange', requireUserSession/);
+  assert.match(server, /app\.post\('\/api\/music\/spotify\/refresh', requireUserSession/);
+  const page = read('music.html');
+  assert.match(page, /accounts\.spotify\.com\/authorize/);
+  assert.match(page, /sdk\.scdn\.co\/spotify-player\.js/);
+  assert.match(page, /id="muCenter"/);
+  assert.match(page, /function playQueueIndex\(/);
+  assert.match(page, /function togglePlay\(/);
+  const callback = read('spotify-callback.html');
+  assert.match(callback, /signal_spotify_auth/);
+  const headers = read('_headers');
+  assert.match(headers, /sdk\.scdn\.co/);
 });

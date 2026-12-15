@@ -73,6 +73,23 @@ fetch('https://signal-backend-7bov.onrender.com/api/music/search?q=coldplay', {
 
 ---
 
+## Вхід через Spotify (повні пісні й музичний центр)
+
+1. У застосунку Spotify (developer.spotify.com/dashboard) відкрий **Settings**
+   свого застосунку.
+2. У полі **Redirect URIs** додай:
+   - `https://skyesim.netlify.app/spotify-callback.html`
+   - (для локальної розробки — `http://localhost:5173/spotify-callback.html`)
+3. Збережи зміни.
+4. У **User Management** додай Spotify-акаунти користувачів, які
+   підключатимуться (у Development Mode їх може бути до 5; власник
+   застосунку має мати Premium).
+5. У застосунку Signal Radio натисни **«Увійти в Spotify»**, підтверди доступ.
+
+Після входу пошук іде напряму в Spotify, а повні пісні грають через
+Web Playback SDK (кнопки паузи, перемикання, гучності — у музичному центрі).
+Без входу пошук працює через резервну базу Deezer із 30-секундними прев'ю.
+
 ## Якщо пошук показує HTTP 403
 
 Це відповідь Spotify, а не помилка застосунку. Можливі причини:
