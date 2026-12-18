@@ -619,7 +619,7 @@ app.use('/api',(req,res,next)=>{
   const lock=activeSystemLock();
   if(!lock)return next();
   const path=`/api${req.path}`;
-  const alwaysAvailable=new Set(['/api/service-status','/api/announcements','/api/maintenance-support','/api/maintenance-preview/exchange','/api/app-version','/api/auth/welcome-offer','/api/webhook','/api/inbound-email']);
+  const alwaysAvailable=new Set(['/api/service-status','/api/announcements','/api/account/announcements','/api/maintenance-support','/api/maintenance-preview/exchange','/api/app-version','/api/auth/welcome-offer','/api/webhook','/api/inbound-email']);
   if(alwaysAvailable.has(path)||path.startsWith('/api/admin/login'))return next();
   const adminSession=adminAuth.getSession(req.headers['x-admin-token']);
   if(adminSession?.role==='super_admin')return next();
@@ -2764,20 +2764,23 @@ app.patch('/api/admin/team/:email/permissions',adminAuth.requireAdmin,adminAuth.
 app.get('/api/admin/operations', adminAuth.requireAdmin, async (req, res) => {await operationsStore.refresh();res.json(operationsStore.store());});
 app.post('/api/admin/announcements', adminAuth.requireAdmin, adminAuth.requireRole('super_admin','admin'), async (req,res) => {
   await operationsStore.refresh();
-  const { title, message, audience='all', expiresAt=null, sendPush=false, type='notice' } = req.body || {};
+  const { title, message, audience='all', startsAt=null, expiresAt=null, sendPush=false, type='notice' } = req.body || {};
   if(!title || !message) return res.status(400).json({error:'Вкажіть заголовок і текст'});
   const isMaintenance = type === 'maintenance' || /^\s*\[maintenance\]/i.test(String(title));
   if(isMaintenance&&!expiresAt)return res.status(400).json({error:'Для технічних робіт обов’язково вкажіть час завершення'});
   const normalizedAudience = isMaintenance ? 'all' : String(audience || 'all').trim().toLowerCase();
   if (normalizedAudience !== 'all' && !authStore.readAll().users?.[normalizedAudience] && !getUser(normalizedAudience)) return res.status(404).json({error:'Користувача з таким email не знайдено'});
-  if (expiresAt && Number.isNaN(new Date(expiresAt).getTime())) return res.status(400).json({error:'Некоректна дата завершення'});
+  if (startsAt && Number.isNaN(new Date(startsAt).getTime())) return res.status(400).json({error:'Некоректна дата початку'});
+if (expiresAt && Number.isNaN(new Date(expiresAt).getTime())) return res.status(400).json({error:'Некоректна дата завершення'});
   if (expiresAt && new Date(expiresAt).getTime() <= Date.now()) return res.status(400).json({error:'Час завершення має бути в майбутньому'});
+const startMs = startsAt ? new Date(startsAt).getTime() : Date.now();
+if (expiresAt && startMs >= new Date(expiresAt).getTime()) return res.status(400).json({error:'Час завершення має бути пізніше часу початку'});
   const cleanMessage=String(message).trim();
   if(cleanMessage.length>5000)return res.status(400).json({error:'Текст повідомлення не може перевищувати 5000 символів'});
-  const announcement={ id:Date.now().toString(36), title:String(title).replace(/^\s*\[maintenance\]\s*/i,'').slice(0,100), message:cleanMessage, audience:normalizedAudience, type:isMaintenance?'maintenance':'notice', startsAt:new Date().toISOString(), expiresAt:expiresAt||null, createdBy:req.admin.email };
+  const announcement={ id:Date.now().toString(36), title:String(title).replace(/^\s*\[maintenance\]\s*/i,'').slice(0,100), message:cleanMessage, audience:normalizedAudience, type:isMaintenance?'maintenance':'notice', startsAt:new Date(startMs).toISOString(), expiresAt:expiresAt||null, createdBy:req.admin.email };
   operationsStore.store().announcements.unshift(announcement); await operationsStore.saveNow();
   let pushRecipients = 0, pushDelivered = 0;
-  if(sendPush && isPushConfigured()) {
+  if(sendPush && isPushConfigured() && startMs <= Date.now()) {
     const recipients = normalizedAudience === 'all' ? Object.keys(authStore.readAll().users || {}) : [normalizedAudience];
     pushRecipients = recipients.length;
     for (const email of recipients) {
@@ -2787,7 +2790,7 @@ app.post('/api/admin/announcements', adminAuth.requireAdmin, adminAuth.requireRo
       } catch (error) { console.error(`[announcement push] ${email}:`, error.message); }
     }
   }
-  auditStore.log({adminEmail:req.admin.email,action:'announcement_created',target:normalizedAudience,details:{id:announcement.id,type:announcement.type,sendPush,pushRecipients,pushDelivered}}); res.json({...announcement,pushRecipients,pushDelivered,pushConfigured:isPushConfigured()});
+  auditStore.log({adminEmail:req.admin.email,action:'announcement_created',target:normalizedAudience,details:{id:announcement.id,type:announcement.type,sendPush,pushRecipients,pushDelivered}}); res.json({...announcement,pushRecipients,pushDelivered,pushConfigured:isPushConfigured(),scheduled:startMs>Date.now()});
 });
 app.get('/api/admin/security-incident',adminAuth.requireAdmin,adminAuth.requireRole('super_admin'),(req,res)=>{
   const state=operationsStore.store(),active=(state.announcements||[]).find(item=>item.type==='security'&&(!item.expiresAt||new Date(item.expiresAt)>new Date()));

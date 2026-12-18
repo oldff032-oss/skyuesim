@@ -215,7 +215,7 @@ test('maintenance and security modes enforce a server-side Super Admin lockdown'
   assert.match(server,/adminAuth\.getSession\(req\.headers\['x-admin-token'\]\)/);
   assert.match(server,/adminSession\?\.role==='super_admin'/);
   assert.match(server,/status\(423\).*code:'SYSTEM_LOCKDOWN'/s);
-  assert.match(server,/alwaysAvailable=new Set\(\['\/api\/service-status','\/api\/announcements','\/api\/maintenance-support','\/api\/maintenance-preview\/exchange','\/api\/app-version','\/api\/auth\/welcome-offer','\/api\/webhook','\/api\/inbound-email'\]\)/);
+  assert.match(server,/alwaysAvailable=new Set\(\['\/api\/service-status','\/api\/announcements','\/api\/account\/announcements','\/api\/maintenance-support','\/api\/maintenance-preview\/exchange','\/api\/app-version','\/api\/auth\/welcome-offer','\/api\/webhook','\/api\/inbound-email'\]\)/);
   assert.match(server,/superAdminOnly:Boolean\(lock\)/);
   assert.match(auth,/module\.exports = \{[^}]*getSession/);
   assert.match(server,/app\.post\('\/api\/admin\/maintenance-preview',adminAuth\.requireAdmin,adminAuth\.requireRole\('super_admin'\)/);
@@ -233,7 +233,7 @@ test('maintenance and security modes enforce a server-side Super Admin lockdown'
 test('service worker bypasses stale cache for maintenance and localization assets', () => {
   const worker=read('sw.js');
   const support=read('support.html');
-    assert.match(worker, /signal-v137-cosmic823/);
+    assert.match(worker, /signal-v138-cosmic830/);
   assert.match(worker, /const NETWORK_FIRST = new Set\(\[/);
   assert.match(worker, /'\/i18n\.js'/);
   assert.match(worker, /'\/style\.css'/);
@@ -619,4 +619,16 @@ test('music center hides bottom nav and has guaranteed preview fallback', () => 
   assert.match(page, /z-index:8500/);
   assert.match(page, /function playPreviewFallback\(/);
   assert.match(page, /function prefetchPreview\(/);
+});
+
+test('maintenance screen shows start and end times and can scroll', () => {
+  const server = read('server.js');
+  assert.match(server, /startsAt=null, expiresAt=null, sendPush=false/);
+  const page = read('pwa.js');
+  assert.match(page, /function maintenanceTimesMarkup\(maintenance\)/);
+  assert.match(page, /maintenanceTimesMarkup\(maintenance\)/);
+  const css = read('style.css');
+  assert.match(css, /\.maintenance-times\{display:grid/);
+  const admin = read('admin-operations.html');
+  assert.match(admin, /id="startsAt"/);
 });
