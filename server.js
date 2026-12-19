@@ -2392,6 +2392,13 @@ app.post('/api/admin/maintenance-preview',adminAuth.requireAdmin,adminAuth.requi
   res.json({url:`/dashboard.html?maintenance_preview=${encodeURIComponent(code)}`,expiresAt:new Date(expiresAt).toISOString()});
 });
 
+app.post('/api/admin/sessions/revoke-others', adminAuth.requireAdmin, (req,res) => {
+  try {
+    const count = adminAuth.revokeOtherSessions(req.admin.email, req.headers['x-admin-token']);
+    auditStore.log({ adminEmail: req.admin.email, action: 'admin_sessions_revoked', details: { count } });
+    res.json({ revoked: count });
+  } catch (error) { res.status(500).json({ error: error.message }); }
+});
 app.get('/api/admin/security/2fa',adminAuth.requireAdmin,(req,res)=>res.json(adminAuth.twoFactorStatus(req.admin.email)));
 app.post('/api/admin/security/2fa/request',adminAuth.requireAdmin,async(req,res)=>{
   try{const enabled=Boolean(req.body?.enabled),result=adminAuth.startTwoFactorChange(req.admin.email,enabled);const delivery=await sendEmail({to:req.admin.email,subject:`${enabled?'Увімкнення':'Вимкнення'} двофакторного захисту — Сигнал`,html:emailTemplates.twoFactorCode({code:result.code,purpose:enabled?'enable':'disable'})});if(delivery?.mocked)throw new Error('RESEND_API_KEY не налаштовано');auditStore.log({adminEmail:req.admin.email,action:'admin_2fa_change_requested',details:{enabled}});res.json({challengeId:result.challengeId,expiresIn:result.expiresIn});}

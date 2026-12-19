@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Signal — анімація входу (превʼю)</title>
+  <meta name="theme-color" content="#020611">
+  <meta name="robots" content="noindex">
+  <link rel="preload" href="assets/logo.webp" as="image">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <style>
+    html,body{height:100%;margin:0;background:#020611;color:#eaf4ff;overflow:hidden;-webkit-font-smoothing:antialiased;font-family:Inter,system-ui,-apple-system,sans-serif}
+    *{box-sizing:border-box}
+    .intro-stage{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden;isolation:isolate}
+    .bg{position:absolute;inset:-12%;background:
+      radial-gradient(ellipse 70% 48% at 50% 38%,rgba(26,82,196,.38),transparent 72%),
+      radial-gradient(ellipse 62% 52% at 12% 88%,rgba(88,46,196,.3),transparent 72%),
+      radial-gradient(ellipse 56% 46% at 88% 8%,rgba(18,146,206,.2),transparent 70%),
+      #020611;
+      animation:bgIn 3.8s cubic-bezier(.4,0,.3,1) infinite}
+    @keyframes bgIn{0%{opacity:.5}14%{opacity:1}80%{opacity:1}100%{opacity:.5}}
+    .stars{position:absolute;inset:-10%;pointer-events:none;opacity:.75;animation:starsIn 3.8s ease-in-out infinite}
+    @keyframes starsIn{0%,100%{opacity:.25}16%,80%{opacity:.75}}
+    .stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#bfe7ff;box-shadow:0 0 6px rgba(140,220,255,.9);animation:twinkle 4.2s ease-in-out infinite}
+    @keyframes twinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.9;transform:scale(1.15)}}
+    .aurora{position:absolute;width:64vmax;height:64vmax;border-radius:50%;filter:blur(70px);opacity:.34;pointer-events:none;animation:auroraA 13s ease-in-out infinite}
+    .aurora.one{left:-32vmax;top:-26vmax;background:radial-gradient(circle,rgba(36,126,255,.9),transparent 64%)}
+    .aurora.two{right:-30vmax;bottom:-30vmax;background:radial-gradient(circle,rgba(124,70,255,.85),transparent 64%);animation-name:auroraB;animation-duration:16s}
+    @keyframes auroraA{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(5vmax,4vmax,0) scale(1.14)}}
+    @keyframes auroraB{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-5vmax,-4vmax,0) scale(1.16)}}
+
+    .core{position:relative;z-index:2;width:min(86vw,400px);display:flex;flex-direction:column;align-items:center;text-align:center;padding-bottom:2vh}
+    .mark{position:relative;width:min(58vw,228px);aspect-ratio:1;display:grid;place-items:center;margin-top:2vh}
+    .halo{position:absolute;inset:-20%;border-radius:50%;background:radial-gradient(circle,rgba(74,164,255,.55) 0%,rgba(116,76,255,.3) 42%,transparent 68%);filter:blur(26px);animation:haloPulse 3.8s cubic-bezier(.4,0,.3,1) infinite}
+    @keyframes haloPulse{0%{opacity:0;transform:scale(.5)}14%{opacity:.95;transform:scale(1)}38%{opacity:.6;transform:scale(1.1)}58%{opacity:.88;transform:scale(.98)}80%{opacity:.55;transform:scale(1.08)}92%,100%{opacity:0;transform:scale(1.16)}}
+    .orbit{position:absolute;inset:-2%;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 52%,rgba(79,227,255,.85) 70%,rgba(132,92,255,.9) 82%,transparent 100%);
+      -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 1.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 1.5px));
+      animation:orbitSpin 9s linear infinite;opacity:.9}
+    .orbit::after{content:"";position:absolute;top:0;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#96f1ff;box-shadow:0 0 16px #64e6ff,0 0 34px rgba(100,230,255,.7)}
+    @keyframes orbitSpin{to{transform:rotate(360deg)}}
+    .ring{position:absolute;inset:5%;border-radius:50%;border:1.5px solid rgba(96,220,255,.6);box-shadow:0 0 26px rgba(64,170,255,.35),inset 0 0 24px rgba(64,170,255,.16);animation:ringPulse 2.6s cubic-bezier(.2,.6,.3,1) infinite}
+    .ring.r2{border-color:rgba(128,96,255,.55);animation-delay:.5s}
+    .ring.r3{border-color:rgba(198,124,255,.42);animation-delay:1s}
+    @keyframes ringPulse{0%{opacity:0;transform:scale(.5)}12%{opacity:.75}60%{opacity:0;transform:scale(2.1)}100%{opacity:0;transform:scale(2.1)}}
+    .logo-shell{position:relative;display:block;width:68%;aspect-ratio:1;animation:logoIn 3.8s cubic-bezier(.22,.9,.3,1) infinite}
+    .logo-shell img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+    .sheen{position:absolute;inset:-6%;border-radius:30%;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.62) 48%,rgba(160,230,255,.35) 55%,transparent 68%);
+      mix-blend-mode:screen;opacity:0;transform:translateX(-150%);pointer-events:none;
+      -webkit-mask-image:radial-gradient(circle,#000 40%,transparent 74%);mask-image:radial-gradient(circle,#000 40%,transparent 74%);
+      animation:sheenSweep 3.8s cubic-bezier(.3,.1,.2,1) infinite}
+    @keyframes logoIn{
+      0%{opacity:0;transform:scale(.68) rotate(-5deg);filter:blur(18px) brightness(.4)}
+      10%{opacity:.9;transform:scale(.97) rotate(0);filter:blur(2px) brightness(1.2)}
+      17%{opacity:1;transform:scale(1.04);filter:blur(0) brightness(1.38)}
+      25%{transform:scale(1);filter:blur(0) brightness(1.07)}
+      60%{transform:scale(1.018);filter:blur(0) brightness(1.2)}
+      84%{opacity:1;transform:scale(1);filter:blur(0) brightness(1.07)}
+      93%{opacity:0;transform:scale(1.07);filter:blur(7px) brightness(.75)}
+      100%{opacity:0;transform:scale(1.09);filter:blur(9px) brightness(.7)}
+    }
+    @keyframes sheenSweep{0%,15%{opacity:0;transform:translateX(-150%)}19%{opacity:.9}34%{opacity:.7}42%{opacity:0;transform:translateX(150%)}100%{opacity:0;transform:translateX(150%)}}
+
+    .brand{margin-top:14px}
+    .wordmark{display:flex;align-items:baseline;justify-content:center;gap:.015em;margin:0;font:700 clamp(40px,13vw,62px)/1 'Space Grotesk',Inter,sans-serif;letter-spacing:-.03em;
+      background:linear-gradient(180deg,#ffffff 8%,#dcefff 42%,#9fc9ff 78%,#8f9dff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+      filter:drop-shadow(0 0 22px rgba(84,170,255,.35))}
+    .wordmark span{display:inline-block;opacity:0;transform:translateY(18px) scale(.9);filter:blur(9px);animation:letterIn 3.8s cubic-bezier(.16,1,.3,1) infinite;animation-delay:calc(var(--i) * 55ms)}
+    @keyframes letterIn{
+      0%,2%{opacity:0;transform:translateY(20px) scale(.9);filter:blur(10px)}
+      9%{opacity:.7}
+      15%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+      82%{opacity:1;transform:translateY(0);filter:blur(0)}
+      93%,100%{opacity:0;transform:translateY(-8px);filter:blur(5px)}
+    }
+    .tagline{margin:14px 0 0;font:600 clamp(10px,2.9vw,12px)/1.5 'Space Grotesk',Inter,sans-serif;letter-spacing:.36em;text-transform:uppercase;color:#bcd8fb;
+      opacity:0;transform:translateY(12px);animation:tagIn 3.8s cubic-bezier(.16,1,.3,1) infinite}
+    @keyframes tagIn{0%,14%{opacity:0;transform:translateY(14px)}22%{opacity:1;transform:translateY(0)}82%{opacity:1}94%,100%{opacity:0;transform:translateY(-6px)}}
+    .boot{position:relative;width:min(46vw,180px);height:2px;margin-top:34px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;opacity:0;animation:bootIn 3.8s ease-in-out infinite}
+    .boot i{position:absolute;inset:0;border-radius:99px;background:linear-gradient(90deg,transparent,rgba(120,225,255,.95) 45%,rgba(150,110,255,.95) 70%,transparent);transform:translateX(-110%);animation:bootSweep 1.9s cubic-bezier(.45,0,.25,1) infinite}
+    @keyframes bootIn{0%,20%{opacity:0}30%{opacity:1}82%{opacity:1}94%,100%{opacity:0}}
+    @keyframes bootSweep{to{transform:translateX(110%)}}
+
+    .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 70% at 50% 45%,transparent 45%,rgba(1,3,10,.72) 100%)}
+    .preview-ui{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;justify-content:center;gap:12px;font-size:11px;color:#7f96bb;letter-spacing:.04em}
+    .preview-ui button{background:rgba(20,34,66,.6);border:1px solid rgba(100,170,255,.28);color:#bcdcff;border-radius:99px;padding:7px 14px;font:600 11px Inter,sans-serif;cursor:pointer;backdrop-filter:blur(10px)}
+    .preview-ui button:active{transform:scale(.96)}
+    body.clean .preview-ui{display:none}
+    @media (prefers-reduced-motion:reduce){
+      .bg,.stars,.stars i,.aurora,.halo,.orbit,.ring,.logo-shell,.sheen,.wordmark span,.tagline,.boot{animation:none!important}
+      .logo-shell{opacity:1;filter:drop-shadow(0 0 24px rgba(70,170,255,.6)) drop-shadow(0 0 70px rgba(118,78,255,.4))}
+      .wordmark span{opacity:1;transform:none;filter:none}
+      .tagline,.boot{opacity:1;transform:none;filter:none}
+      .halo{opacity:.8;transform:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="intro-stage" id="introStage">
+    <div class="bg" aria-hidden="true"></div>
+    <div class="stars" id="introStars" aria-hidden="true"></div>
+    <div class="aurora one" aria-hidden="true"></div>
+    <div class="aurora two" aria-hidden="true"></div>
+    <main class="core" aria-label="Signal — eSIM для подорожей">
+      <div class="mark" aria-hidden="true">
+        <span class="halo"></span>
+        <span class="orbit"></span>
+        <span class="ring r1"></span>
+        <span class="ring r2"></span>
+        <span class="ring r3"></span>
+        <span class="logo-shell">
+          <img src="assets/logo-signal-glow.png" alt="" draggable="false">
+          <i class="sheen"></i>
+        </span>
+      </div>
+      <div class="brand">
+        <h1 class="wordmark" aria-label="Signal"><span style="--i:0">S</span><span style="--i:1">i</span><span style="--i:2">g</span><span style="--i:3">n</span><span style="--i:4">a</span><span style="--i:5">l</span></h1>
+        <p class="tagline">eSIM для подорожей</p>
+      </div>
+      <div class="boot" aria-hidden="true"><i></i></div>
+    </main>
+    <div class="vignette" aria-hidden="true"></div>
+  </div>
+  <div class="preview-ui">
+    <span>Прев'ю анімації</span>
+    <button type="button" onclick="replayIntro()">↻ Повторити</button>
+  </div>
+  <script>
+    // Зірочки
+    (function () {
+      const host = document.getElementById('introStars');
+      let seed = 20261219;
+      const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+      for (let i = 0; i < 46; i += 1) {
+        const star = document.createElement('i');
+        star.style.left = (rand() * 100).toFixed(2) + '%';
+        star.style.top = (rand() * 100).toFixed(2) + '%';
+        star.style.opacity = (0.25 + rand() * 0.5).toFixed(2);
+        star.style.animationDelay = (-rand() * 4.2).toFixed(2) + 's';
+        star.style.animationDuration = (2.6 + rand() * 3.4).toFixed(2) + 's';
+        const size = rand() < 0.16 ? 3 : 2;
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        host.appendChild(star);
+      }
+    })();
+    // Керування часом для покадрового запису превʼю
+    window.__introSeek = function (ms) {
+      document.getAnimations().forEach((animation) => {
+        try {
+          const duration = animation.effect.getComputedTiming().duration;
+          animation.pause();
+          animation.currentTime = Number.isFinite(duration) ? ms % duration : ms;
+        } catch (error) {}
+      });
+    };
+    window.__introResume = function () {
+      document.getAnimations().forEach((animation) => { try { animation.play(); } catch (error) {} });
+    };
+    window.replayIntro = function () {
+      window.__introResume();
+      document.getAnimations().forEach((animation) => { try { animation.currentTime = 0; } catch (error) {} });
+    };
+    if (/[?&]clean=1/.test(location.search)) document.body.classList.add('clean');
+    window.__introSeek(0);
+    requestAnimationFrame(() => window.__introResume());
+  </script>
+</body>
+</html>

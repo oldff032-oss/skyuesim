@@ -9,7 +9,8 @@ const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const { readAll, writeAll } = require('./adminStore');
 
-const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 годин
+const SESSION_TTL_MS = Math.max(1, Number(process.env.ADMIN_SESSION_DAYS || 30)) * 24 * 60 * 60 * 1000; // 30 днів, ковзна сесія
+const SESSION_REFRESH_MS = 60 * 60 * 1000; // продовжуємо не частіше ніж раз на годину
 const TWO_FACTOR_TTL_MS = 10 * 60 * 1000;
 const ALL_PERMISSIONS=['users.read','users.manage','support.reply','refunds.manage','esim.retry','esim.manage','activation_code.read','broadcasts.manage','users.delete','backups.manage','security.manage','operations.manage','settings.manage'];
 const ROLE_PERMISSIONS={
@@ -29,7 +30,7 @@ function createBackupCodes(email) {
 function issueSession(store, email, admin) {
   const token = crypto.randomBytes(32).toString('hex');
   admin.lastLoginAt = new Date().toISOString();
-  store.sessions[token] = { email, role: admin.role, createdAt: Date.now(), twoFactorVerified:Boolean(admin.twoFactorEnabled) };
+  store.sessions[token] = { email, role: admin.role, createdAt: Date.now(), expiresAt: Date.now() + SESSION_TTL_MS, lastSeenAt: Date.now(), twoFactorVerified:Boolean(admin.twoFactorEnabled) };
   writeAll(store);
   return { token, role:admin.role, email, twoFactorEnabled:Boolean(admin.twoFactorEnabled) };
 }
@@ -125,14 +126,41 @@ function getSession(token) {
   const store = readAll();
   const session = store.sessions[token];
   if (!session) return null;
-  if (Date.now() - session.createdAt > SESSION_TTL_MS) return null;
+  const expiresAt = session.expiresAt || (session.createdAt || 0) + SESSION_TTL_MS;
+  if (Date.now() >= expiresAt) { delete store.sessions[token]; writeAll(store); return null; }
   return session;
+}
+
+// Ковзне продовження сесії: поки адмін користується панеллю, вхід не «згорає».
+function touchSession(token) {
+  const store = readAll();
+  const session = store.sessions[token];
+  if (!session) return null;
+  const now = Date.now();
+  const expiresAt = session.expiresAt || (session.createdAt || 0) + SESSION_TTL_MS;
+  if (now >= expiresAt) { delete store.sessions[token]; writeAll(store); return null; }
+  if (!session.expiresAt || expiresAt - now < SESSION_TTL_MS - SESSION_REFRESH_MS) {
+    session.expiresAt = now + SESSION_TTL_MS;
+    session.lastSeenAt = now;
+    writeAll(store);
+  }
+  return session;
+}
+
+function revokeOtherSessions(email, currentToken) {
+  const store = readAll();
+  let count = 0;
+  for (const [token, session] of Object.entries(store.sessions)) {
+    if (session.email === email && token !== currentToken) { delete store.sessions[token]; count += 1; }
+  }
+  if (count) writeAll(store);
+  return count;
 }
 
 // Middleware: перевіряє, що адмін залогінений (будь-яка роль)
 function requireAdmin(req, res, next) {
   const token = req.headers['x-admin-token'];
-  const session = getSession(token);
+  const session = token ? touchSession(token) : null;
   if (!session) return res.status(401).json({ error: 'Потрібен вхід в адмін-панель' });
   req.admin = session;
   next();
@@ -231,4 +259,4 @@ async function emergencyResetTwoFactor({email,password,recoverySecret}){
   writeAll(store);return {email,enabled:false};
 }
 
-module.exports = { bootstrap, login, completeLogin, twoFactorStatus, startTwoFactorChange, completeTwoFactorChange, resetTwoFactor, emergencyResetTwoFactor, getSession, requireAdmin, requireRole, requirePermission, permissionsFor, setPermissions, createAdmin, listAdmins, setAdminBlocked, deleteAdmin, ALL_PERMISSIONS };
+module.exports = { bootstrap, login, completeLogin, twoFactorStatus, startTwoFactorChange, completeTwoFactorChange, resetTwoFactor, emergencyResetTwoFactor, getSession, touchSession, revokeOtherSessions, requireAdmin, requireRole, requirePermission, permissionsFor, setPermissions, createAdmin, listAdmins, setAdminBlocked, deleteAdmin, ALL_PERMISSIONS };

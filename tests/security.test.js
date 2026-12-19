@@ -83,7 +83,7 @@ test('language selection is explicit, persistent, and synchronized', () => {
 test('all customer pages load localization support', () => {
   // offline.html навмисно самодостатня: її відкриває service worker, коли
   // pwa.js/i18n.js можуть бути недоступні.
-  const excluded = new Set(['maintenance-support.html', 'offline.html']);
+  const excluded = new Set(['maintenance-support.html', 'offline.html', 'intro-preview.html']);
   const customerPages = fs.readdirSync(root).filter(name => name.endsWith('.html') && !name.startsWith('admin-') && !excluded.has(name));
   for (const page of customerPages) assert.match(read(page), /pwa\.js/, `${page} must load customer localization`);
   assert.match(read('maintenance-support.html'), /i18n\.js/);
@@ -233,7 +233,7 @@ test('maintenance and security modes enforce a server-side Super Admin lockdown'
 test('service worker bypasses stale cache for maintenance and localization assets', () => {
   const worker=read('sw.js');
   const support=read('support.html');
-    assert.match(worker, /signal-v138-cosmic830/);
+    assert.match(worker, /signal-v139-cosmic840/);
   assert.match(worker, /const NETWORK_FIRST = new Set\(\[/);
   assert.match(worker, /'\/i18n\.js'/);
   assert.match(worker, /'\/style\.css'/);
@@ -631,4 +631,22 @@ test('maintenance screen shows start and end times and can scroll', () => {
   assert.match(css, /\.maintenance-times\{display:grid/);
   const admin = read('admin-operations.html');
   assert.match(admin, /id="startsAt"/);
+});
+
+test('admin sessions stay signed in for 30 days and can be revoked', () => {
+  const auth = read('adminAuthService.js'), server = read('server.js'), security = read('admin-security.html'), login = read('admin-login.html');
+  assert.match(auth, /ADMIN_SESSION_DAYS \|\| 30/);
+  assert.match(auth, /function touchSession\(/);
+  assert.match(auth, /function revokeOtherSessions\(/);
+  assert.match(auth, /expiresAt: Date\.now\(\) \+ SESSION_TTL_MS/);
+  assert.match(server, /app\.post\('\/api\/admin\/sessions\/revoke-others'/);
+  assert.match(security, /function revokeOthers\(/);
+  assert.match(login, /сесія зберігається 30 днів/i);
+});
+
+test('intro animation preview page is self-contained', () => {
+  const page = read('intro-preview.html');
+  assert.match(page, /assets\/logo-signal-glow\.png/);
+  assert.match(page, /@keyframes logoIn/);
+  assert.match(page, /__introSeek/);
 });
