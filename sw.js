@@ -7,7 +7,7 @@
 //     з кешу, оновлення у фонi;
 //   • /api/* нiколи не кешується — данi акаунта завжди свiжi.
 
-const VERSION = 'signal-v140-cosmic850';
+const VERSION = 'signal-v141-cosmic860';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 const NAV_TIMEOUT = 3500;
@@ -65,6 +65,7 @@ const SHELL = [
   '/security.css',
   '/manifest.json',
   '/assets/logo.webp',
+'/assets/logo-signal-glow.png',
   '/icon-192.png',
 ];
 
@@ -83,6 +84,7 @@ const NETWORK_FIRST = new Set([
   '/signal-pattern.js',
   '/admin-common.js',
   '/dashboard-polish.js',
+'/home-destinations.js',
   '/manifest.json',
 ]);
 

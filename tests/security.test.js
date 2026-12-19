@@ -233,7 +233,7 @@ test('maintenance and security modes enforce a server-side Super Admin lockdown'
 test('service worker bypasses stale cache for maintenance and localization assets', () => {
   const worker=read('sw.js');
   const support=read('support.html');
-    assert.match(worker, /signal-v140-cosmic850/);
+    assert.match(worker, /signal-v141-cosmic860/);
   assert.match(worker, /const NETWORK_FIRST = new Set\(\[/);
   assert.match(worker, /'\/i18n\.js'/);
   assert.match(worker, /'\/style\.css'/);
@@ -676,4 +676,19 @@ test('country cards preview uses destination photos and effects', () => {
   assert.match(page, /images\.unsplash\.com/);
   assert.match(page, /dest-card/);
   assert.match(page, /Куди наступна подорож/);
+});
+
+test('home destination cards use the live catalog with real prices', () => {
+  const server = read('server.js'), dashboard = read('dashboard.html'), script = read('home-destinations.js'), plans = read('travel-plans.html');
+  assert.match(server, /app\.get\('\/api\/travel-destinations', requireUserSession/);
+  assert.match(server, /travel-destinations[\s\S]*amountCents/);
+  assert.match(dashboard, /id="destinationsSection"/);
+  assert.match(dashboard, /id="destRail"/);
+  assert.match(dashboard, /src="home-destinations\.js"/);
+  assert.match(script, /api\/travel-destinations/);
+  assert.match(script, /travel-plans\.html\?location=/);
+  assert.match(script, /amountCents/);
+  assert.match(plans, /initialLocation=new URLSearchParams/);
+  const sw = read('sw.js');
+  assert.match(sw, /'\/home-destinations\.js'/);
 });

@@ -69,6 +69,7 @@
   <script>
     const sessionToken=localStorage.getItem('signal_session_token');
     if(!sessionToken) location.href='login.html';
+const initialLocation=new URLSearchParams(location.search).get('location')||'';
     const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     let timer=null,packagesByCode=new Map(),accountStatus=null,pendingPurchase=null,pendingButton=null;
     async function loadAccount(){try{const response=await fetch(`${API_URL}/api/status`,{headers:{'x-session-token':sessionToken}}),data=await response.json();if(response.ok){accountStatus=data;if(data.pendingPlanChange){const box=document.getElementById('pendingChange'),date=data.pendingPlanChange.scheduledFor?new Date(data.pendingPlanChange.scheduledFor).toLocaleString('uk-UA'):'потрібна увага адміністратора';box.style.display='block';box.innerHTML=`<b>🗓 Запланована зміна:</b> ${escapeHtml(data.pendingPlanChange.packageName||'новий пакет')}<br>Активація: ${escapeHtml(date)} · статус: ${escapeHtml(data.pendingPlanChange.status||'scheduled')}`}}}catch{}}
@@ -82,12 +83,12 @@
       const loading=document.getElementById('loading'),error=document.getElementById('error'),catalog=document.getElementById('catalog'),count=document.getElementById('count');
       loading.style.display='block';error.style.display='none';catalog.innerHTML='';count.style.display='none';
       try{
-        const params=new URLSearchParams({q:document.getElementById('search').value.trim(),location:document.getElementById('location').value,data:document.getElementById('data').value,duration:document.getElementById('duration').value});
+        const params=new URLSearchParams({q:document.getElementById('search').value.trim(),location:document.getElementById('location').value||initialLocation,data:document.getElementById('data').value,duration:document.getElementById('duration').value});
         const response=await fetch(`${API_URL}/api/travel-packages?${params}`,{headers:{'x-session-token':sessionToken}});
         const payload=await response.json();if(!response.ok)throw new Error(payload.error||'Помилка каталогу');
         packagesByCode=new Map(payload.packages.map(item=>[item.packageCode,item]));
         const locationSelect=document.getElementById('location'),selectedLocation=locationSelect.value;
-        if(locationSelect.options.length===1){for(const value of payload.locations||[]){const option=document.createElement('option');option.value=value;option.textContent=value;locationSelect.appendChild(option)}locationSelect.value=selectedLocation}
+        if(locationSelect.options.length===1){for(const value of payload.locations||[]){const option=document.createElement('option');option.value=value;option.textContent=value;locationSelect.appendChild(option)}locationSelect.value=selectedLocation;if(initialLocation&&[...locationSelect.options].some(option=>option.value===initialLocation))locationSelect.value=initialLocation;}
         catalog.innerHTML=payload.packages.map(renderPackage).join('');
         count.textContent=`Показано ${payload.packages.length} із ${payload.total??payload.packages.length} доступних пакетів`;count.style.display='block';
         if(!payload.packages.length)catalog.innerHTML='<div class="card"><p class="muted">За цими фільтрами пакетів немає.</p></div>';

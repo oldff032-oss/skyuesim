@@ -1699,6 +1699,39 @@ app.post('/api/maintenance-preview/exchange',(req,res)=>{
 });
 app.get('/api/maintenance-preview/status',(req,res)=>{const preview=getMaintenancePreviewSession(req.headers['x-maintenance-preview-token']);if(!preview||!activeSystemLock())return res.status(401).json({valid:false});res.json({valid:true,expiresAt:new Date(preview.expiresAt).toISOString()});});
 
+app.get('/api/travel-destinations', requireUserSession, requireFeature('travelPackages', 'Напрямки тимчасово недоступні'), rateLimit('travel_destinations', 60 * 1000, 30, (req) => req.userEmail), async (req, res) => {
+  try {
+    const packages = (await getTravelPackages()).filter(packageAllowed);
+    const byLocation = new Map();
+    for (const item of packages) {
+      if (!item.location) continue;
+      const existing = byLocation.get(item.location);
+      if (!existing) { byLocation.set(item.location, { location: item.location, count: 1, from: item }); continue; }
+      existing.count += 1;
+      const cheaper = Number(item.amountCents) < Number(existing.from.amountCents);
+      const samePriceLonger = Number(item.amountCents) === Number(existing.from.amountCents) && Number(item.durationDays || 0) > Number(existing.from.durationDays || 0);
+      if (cheaper || samePriceLonger) existing.from = item;
+    }
+    const priority = ['europe', 'europe plus', 'european union', 'turkey', 'turkiye', 'greece', 'united states', 'usa', 'canada', 'japan', 'thailand', 'egypt', 'united arab emirates', 'uae', 'united kingdom', 'uk', 'italy', 'spain', 'czechia', 'czech republic', 'maldives', 'global', 'world'];
+    const rank = (location) => { const index = priority.indexOf(String(location || '').toLowerCase()); return index < 0 ? priority.length : index; };
+    const destinations = [...byLocation.values()].map((entry) => ({
+      location: entry.location,
+      count: entry.count,
+      packageCode: entry.from.packageCode,
+      name: entry.from.name,
+      amountCents: entry.from.amountCents,
+      currency: entry.from.currency || 'usd',
+      dataLimitGb: entry.from.dataLimitGb,
+      unlimited: Boolean(entry.from.unlimited),
+      durationDays: entry.from.durationDays,
+    })).sort((a, b) => rank(a.location) - rank(b.location) || b.count - a.count || a.location.localeCompare(b.location, 'uk'));
+    res.json({ destinations, total: destinations.length, updatedAt: new Date(travelPackageCache.createdAt).toISOString() });
+  } catch (error) {
+    console.error('[travel destinations]', error.message);
+    res.status(502).json({ error: 'Не вдалося завантажити напрямки eSIM' });
+  }
+});
+
 app.get('/api/travel-packages', requireUserSession, requireFeature('travelPackages','Пакети для подорожей тимчасово недоступні'), rateLimit('travel_catalog',60*1000,30,req=>req.userEmail), async (req,res) => {
   const started=Date.now();
   try {
