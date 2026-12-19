@@ -5,7 +5,7 @@ param(
   [string]$Remote = 'origin',
   [string]$Branch = 'main',
   [string]$RepositoryUrl = 'https://github.com/oldff032-oss/skyuesim.git',
-  [string]$CommitMessage = 'Signal v8.4.0 — 30-day admin sessions and intro animation preview'
+  [string]$CommitMessage = 'Signal v8.5.0 — intro splash, full customer card in tickets, destination card preview'
 )
 
 # Один скрипт для всього деплою:

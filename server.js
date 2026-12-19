@@ -2487,6 +2487,69 @@ app.get('/api/admin/tickets', adminAuth.requireAdmin, (req, res) => {
   res.json(req.admin.role === 'admin' ? tickets.filter(ticket => ticket.assignedTo === req.admin.email) : tickets);
 });
 
+function adminCustomerProfile(email, role) {
+  const authUser = authStore.readAll().users?.[email] || null;
+  const subscription = getUser(email);
+  if (!authUser && !subscription) return null;
+  const safeSubscription = subscription ? adminSubscriptionListView(subscription) : null;
+  const authSessions = Object.values(authStore.readAll().sessions || {}).filter((session) => session.email === email).length;
+  const pushDevices = pushStore.subscriptionsFor(email).length;
+  const purchases = Array.isArray(subscription?.purchases) ? subscription.purchases.slice(0, 100) : [];
+  const tickets = ticketStore.getTicketsByEmail(email).map((item) => ({
+    id: item.id, subject: item.subject, status: item.status, priority: item.priority,
+    category: item.category, createdAt: item.createdAt, updatedAt: item.updatedAt,
+    assignedTo: item.assignedTo || null, messageCount: Array.isArray(item.messages) ? item.messages.length : 0,
+  }));
+  const notes = operationsStore.store().notes?.[email] || [];
+  let timeline = [];
+  try {
+    const result = controlCenter.userTimeline(email, controlContext());
+    if (result) timeline = (result.events || []).slice(0, 250);
+  } catch (error) { console.error('[ticket customer] timeline:', error.message); }
+  const appLock = subscription?.appLock || {};
+  const safeAuth = authUser || {};
+  return {
+    email,
+    account: {
+      displayName: subscription?.displayName || '',
+      avatarDataUrl: subscription?.avatarDataUrl || null,
+      language: subscription?.language || 'uk',
+      status: subscription?.status || (authUser ? 'registered' : null),
+      plan: subscription?.plan || null,
+      createdAt: safeAuth.createdAt || subscription?.createdAt || null,
+      updatedAt: subscription?.updatedAt || null,
+      lastLoginAt: safeAuth.lastLoginAt || null,
+      passwordChangedAt: safeAuth.passwordChangedAt || subscription?.passwordChangedAt || null,
+      pinChangedAt: safeAuth.pinChangedAt || subscription?.pinChangedAt || null,
+      emailVerified: Boolean(safeAuth.emailVerified || safeAuth.verifiedAt || safeAuth.emailVerifiedAt),
+      authExists: Boolean(authUser),
+    },
+    subscription: safeSubscription,
+    purchases,
+    security: {
+      activeSessions: authSessions,
+      pushDevices,
+      appLockEnabled: Boolean(appLock.enabled),
+      appLockMethod: appLock.patternHash ? 'pattern' : (appLock.pinHash ? 'pin' : null),
+      appLockFailedAttempts: Number(appLock.failedAttempts || 0),
+      passkeys: Array.isArray(subscription?.passkeys) ? subscription.passkeys.length : 0,
+    },
+    billing: subscription ? {
+      linked: Boolean(subscription.stripeCustomerId),
+      customerId: subscription.stripeCustomerId || null,
+      subscriptionId: subscription.stripeSubscriptionId || null,
+      linkedAt: subscription.stripeProfileLinkedAt || null,
+      lastCheckedAt: subscription.stripeProfileLastCheckedAt || null,
+      source: subscription.stripeProfileSource || null,
+      duplicateProfiles: Math.max(0, Number(subscription.stripeProfileCustomerCount || 0) - 1),
+    } : { linked: false },
+    loyalty: subscription?.loyalty || null,
+    passport: { stamps: Array.isArray(subscription?.passport?.stamps) ? subscription.passport.stamps.length : 0 },
+    referrals: Array.isArray(subscription?.referrals) ? subscription.referrals.length : 0,
+    notes, tickets, timeline,
+  };
+}
+
 app.get('/api/admin/tickets/:id', adminAuth.requireAdmin, async (req, res) => {
   const ticket = ticketStore.getTicket(req.params.id);
   if (!ticket) return res.status(404).json({ error: 'Тікет не знайдено' });
@@ -2517,7 +2580,8 @@ app.get('/api/admin/tickets/:id', adminAuth.requireAdmin, async (req, res) => {
       paymentError,
     };
   }
-  res.json({ ticket, userSubscription, recoveryVerification });
+  const customer = adminCustomerProfile(ticket.email, req.admin.role);
+res.json({ ticket, userSubscription, recoveryVerification, customer });
 });
 
 app.post('/api/admin/tickets/:id/create-recovery-link', adminAuth.requireAdmin, adminAuth.requireRole('super_admin'), async (req, res) => {

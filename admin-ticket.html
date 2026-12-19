@@ -37,6 +37,28 @@
   .side-row{ margin-top:14px; }
   .side-row .k{ font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em; }
   .side-row .v{ font-size:13.5px; margin-top:3px; }
+  .customer-panel{margin-top:16px;padding:18px;border:1px solid rgba(90,170,255,.3);border-radius:20px;background:linear-gradient(150deg,rgba(14,28,60,.85),rgba(6,12,28,.9))}
+  .customer-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .customer-avatar{width:50px;height:50px;flex:none;border-radius:15px;overflow:hidden;display:grid;place-items:center;font:700 20px 'Space Grotesk',Inter,sans-serif;background:linear-gradient(135deg,rgba(50,130,255,.45),rgba(120,70,255,.45));border:1px solid rgba(140,190,255,.35)}
+  .customer-avatar img{width:100%;height:100%;object-fit:cover}
+  .customer-name{font:700 17px 'Space Grotesk',Inter,sans-serif}
+  .customer-mail{color:#9db4d6;font-size:12px;margin-top:2px}
+  .customer-badges{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+  .cust-badge{padding:4px 9px;border-radius:99px;font-size:10px;font-weight:800;background:rgba(80,180,255,.14);color:#9adfff;border:1px solid rgba(90,180,255,.25);white-space:nowrap}
+  .customer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:6px}
+  .cust-card{padding:12px;border-radius:14px;border:1px solid rgba(100,150,235,.18);background:rgba(6,13,30,.55);min-width:0}
+  .cust-card h4{margin:0 0 8px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#7fd6ff}
+  .cust-kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;margin:0;font-size:12px;line-height:1.45}
+  .cust-kv dt{color:#7f95b8;white-space:nowrap}
+  .cust-kv dd{margin:0;color:#e2ecff;overflow-wrap:anywhere;min-width:0}
+  .cust-list{max-height:200px;overflow-y:auto;padding-right:4px;display:grid;gap:6px;scrollbar-width:thin}
+  .cust-item{display:block;padding:8px 9px;border-radius:10px;background:rgba(10,20,44,.55);border:1px solid rgba(90,140,230,.14);font-size:11.5px;line-height:1.45;color:#dce8ff;text-decoration:none;overflow-wrap:anywhere}
+  .cust-item b{color:#eaf2ff;display:block}
+  .cust-item small{display:block;color:#8ea6c8;font-size:10.5px;margin-top:2px}
+  .cust-empty{color:#7f95b8;font-size:11.5px;margin:0}
+  .cust-actions{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+  .cust-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:10px;border:1px solid rgba(100,180,255,.3);background:rgba(10,25,55,.6);color:#cfe6ff;font-size:11px;font-weight:700;text-decoration:none;white-space:nowrap}
+  @media(max-width:600px){.customer-badges{margin-left:0}.cust-actions{margin-left:0;width:100%}}
 </style>
   <link rel="stylesheet" href="admin-theme.css">
 </head>
@@ -100,10 +122,107 @@
       document.getElementById('replyAttachment').style.display = tab==='reply' ? 'block' : 'none';
     }
 
+    const custFmtDate = (value) => { if (!value) return ''; const date = new Date(value); return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('uk-UA'); };
+    const custBool = (value) => value ? 'Так' : 'Ні';
+    function custKV(rows) {
+      const html = rows.filter((row) => row && row[0] && row[1] !== undefined && row[1] !== null && row[1] !== '').map((row) => `<dt>${escapeHtml(row[0])}</dt><dd>${escapeHtml(String(row[1]))}</dd>`).join('');
+      return html ? `<dl class="cust-kv">${html}</dl>` : '<p class="cust-empty">Немає даних</p>';
+    }
+    function customerMarkup(customer, ticket) {
+      if (!customer) return '';
+      const account = customer.account || {};
+      const subscription = customer.subscription || {};
+      const esim = subscription.esim || {};
+      const security = customer.security || {};
+      const billing = customer.billing || {};
+      const purchases = Array.isArray(customer.purchases) ? customer.purchases : [];
+      const tickets = Array.isArray(customer.tickets) ? customer.tickets : [];
+      const notes = Array.isArray(customer.notes) ? customer.notes : [];
+      const timeline = Array.isArray(customer.timeline) ? customer.timeline : [];
+      const name = account.displayName || customer.email || '';
+      const initial = String(name || '?').trim().slice(0, 1).toUpperCase();
+      const avatar = account.avatarDataUrl ? `<img src="${escapeHtml(account.avatarDataUrl)}" alt="">` : escapeHtml(initial);
+      const badge = (text) => text ? `<span class="cust-badge">${escapeHtml(String(text))}</span>` : '';
+      const paid = purchases.filter((item) => item.paymentStatus === 'paid');
+      const totalPaid = paid.reduce((sum, item) => sum + Number(item.amountCents || 0), 0) / 100;
+      const accountCard = `<div class="cust-card"><h4>Акаунт</h4>${custKV([
+        ['Email', customer.email],
+        ['Імʼя', account.displayName || '—'],
+        ['Мова', account.language || 'uk'],
+        ['Статус', account.status || '—'],
+        ['Тариф', account.plan || '—'],
+        ['Реєстрація', custFmtDate(account.createdAt)],
+        ['Оновлено', custFmtDate(account.updatedAt)],
+        ['Останній вхід', custFmtDate(account.lastLoginAt)],
+        ['Email підтверджено', custBool(account.emailVerified)],
+        ['Зміна пароля', custFmtDate(account.passwordChangedAt)],
+        ['Зміна PIN', custFmtDate(account.pinChangedAt)],
+      ])}</div>`;
+      const esimRows = [
+        ['Тариф', subscription.plan || '—'],
+        ['Статус', subscription.status || '—'],
+        ['Оплачено до', custFmtDate(subscription.subscriptionPeriodEnd)],
+        ['Пакет', esim.packageName || esim.plan || '—'],
+        ['Локація', esim.location || '—'],
+        ['ICCID', esim.iccid || '—'],
+        ['Стан встановлення', esim.installState || esim.status || '—'],
+        ['Трафік', (esim.dataLimitGb != null ? Number(esim.dataLimitGb) + ' ГБ' : '—') + (esim.usedGb != null ? ' · використано ' + Number(esim.usedGb) + ' ГБ' : '')],
+        ['Діє до', custFmtDate(esim.expiresAt || esim.expiryDate || esim.endDate)],
+        ['APN', esim.apn || '—'],
+        ['Остання помилка видачі', subscription.lastEsimProvisionError || '—'],
+        ['Помилка поновлення', subscription.lastRenewalError || '—'],
+      ];
+      if (subscription.pendingPlanChange) {
+        esimRows.push(['Запланована зміна', `${subscription.pendingPlanChange.packageName || subscription.pendingPlanChange.packageId || '—'} · ${custFmtDate(subscription.pendingPlanChange.scheduledFor)} · ${subscription.pendingPlanChange.status || '—'}`]);
+      }
+      const esimCard = `<div class="cust-card"><h4>Підписка та eSIM</h4>${custKV(esimRows)}</div>`;
+      const securityCard = `<div class="cust-card"><h4>Безпека й доступ</h4>${custKV([
+        ['Активні сесії', security.activeSessions ?? 0],
+        ['Push-пристрої', security.pushDevices ?? 0],
+        ['Блокування застосунку', security.appLockEnabled ? 'Увімкнено' : 'Вимкнено'],
+        ['Метод блокування', security.appLockMethod === 'pattern' ? 'Графічний ключ' : security.appLockMethod === 'pin' ? 'PIN' : '—'],
+        ['Невдалі спроби входу', security.appLockFailedAttempts || 0],
+        ['Passkeys', security.passkeys || 0],
+      ])}</div>`;
+      const billingCard = `<div class="cust-card"><h4>Оплати</h4>${custKV([
+        ['Stripe', billing.linked ? 'Підключено' : 'Не підключено'],
+        ['Customer ID', billing.customerId || '—'],
+        ['Subscription ID', billing.subscriptionId || '—'],
+        ['Привʼязано', custFmtDate(billing.linkedAt)],
+        ['Перевірено', custFmtDate(billing.lastCheckedAt)],
+        ['Джерело', billing.source || '—'],
+        ['Дублікати профілів', billing.duplicateProfiles || 0],
+        ['Покупок усього', purchases.length],
+        ['Сплачено', paid.length ? totalPaid.toFixed(2) + ' ' + String(paid[0]?.currency || 'USD').toUpperCase() : '—'],
+      ])}</div>`;
+      const purchaseList = purchases.length ? purchases.map((item) => `<div class="cust-item"><b>${escapeHtml(item.packageName || item.plan || 'eSIM')}</b><small>${escapeHtml([item.paymentStatus, item.fulfillmentStatus].filter(Boolean).join(' · '))}</small><small>${escapeHtml(custFmtDate(item.paidAt || item.createdAt))}${item.amountCents != null ? ' · ' + escapeHtml((Number(item.amountCents) / 100).toFixed(2) + ' ' + String(item.currency || 'USD').toUpperCase()) : ''}</small></div>`).join('') : '<p class="cust-empty">Покупок немає</p>';
+      const purchasesCard = `<div class="cust-card"><h4>Покупки (${purchases.length})</h4><div class="cust-list">${purchaseList}</div></div>`;
+      const ticketList = tickets.length ? tickets.map((item) => `<a class="cust-item" href="admin-ticket.html?id=${encodeURIComponent(item.id)}" target="_blank" rel="noopener"><b>#${escapeHtml(item.id)} · ${escapeHtml(item.subject || '')}</b><small>${escapeHtml(statusLabels[item.status] || item.status || '')} · ${escapeHtml(custFmtDate(item.createdAt))}</small></a>`).join('') : '<p class="cust-empty">Звернень немає</p>';
+      const ticketsCard = `<div class="cust-card"><h4>Звернення (${tickets.length})</h4><div class="cust-list">${ticketList}</div></div>`;
+      const noteList = notes.length ? notes.map((note) => `<div class="cust-item"><b>${escapeHtml(note.text || note.message || String(note))}</b><small>${escapeHtml(note.adminEmail || note.by || '')}${note.createdAt ? ' · ' + escapeHtml(custFmtDate(note.createdAt)) : ''}</small></div>`).join('') : '<p class="cust-empty">Нотаток немає</p>';
+      const notesCard = `<div class="cust-card"><h4>Нотатки команди</h4><div class="cust-list">${noteList}</div></div>`;
+      const timelineList = timeline.length ? timeline.map((event) => `<div class="cust-item"><b>${escapeHtml(event.title || event.type || 'Подія')}</b><small>${escapeHtml(custFmtDate(event.at))}${event.detail ? ' · ' + escapeHtml(String(event.detail)) : ''}</small></div>`).join('') : '<p class="cust-empty">Історія порожня</p>';
+      const timelineCard = `<div class="cust-card"><h4>Історія (${timeline.length})</h4><div class="cust-list">${timelineList}</div></div>`;
+      const extraCard = `<div class="cust-card"><h4>Лояльність</h4>${custKV([
+        ['Балів', subscription.loyalty?.points ?? 0],
+        ['Штампів у паспорті', customer.passport?.stamps || 0],
+        ['Запрошено друзів', customer.referrals || 0],
+      ])}</div>`;
+      return `<div class="customer-panel">
+        <div class="customer-head">
+          <div class="customer-avatar">${avatar}</div>
+          <div><div class="customer-name">${escapeHtml(name)}</div><div class="customer-mail">${escapeHtml(customer.email || ticket.email || '')}</div></div>
+          <div class="customer-badges">${badge(account.plan || '')}${badge(account.status || '')}${badge(esim.iccid ? 'eSIM' : '')}${badge(account.language || '')}</div>
+          <div class="cust-actions"><a class="cust-btn" href="admin-client.html?email=${encodeURIComponent(customer.email || ticket.email || '')}" target="_blank" rel="noopener">Повна картка →</a></div>
+        </div>
+        <div class="customer-grid">${accountCard}${esimCard}${securityCard}${billingCard}${purchasesCard}${ticketsCard}${notesCard}${extraCard}${timelineCard}</div>
+      </div>`;
+    }
+
     async function load(){
       try{
         const res = await adminFetch(`/api/admin/tickets/${ticketId}`);
-        const { ticket, userSubscription, recoveryVerification } = await res.json();
+        const { ticket, userSubscription, recoveryVerification, customer } = await res.json();
         currentRecoveryRequest = ticket.recoveryRequest || null;
         currentRecoveryVerification = recoveryVerification || null;
         document.getElementById('loading').style.display = 'none';
@@ -119,6 +238,8 @@
             </div>
             <span class="status-badge ${ticket.status}">${statusLabels[ticket.status]||ticket.status}</span>
           </div>
+
+          ${customerMarkup(customer, ticket)}
 
           <div class="split">
             <div class="main">

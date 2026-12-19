@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Signal — напрямки подорожей (превʼю)</title>
+  <meta name="theme-color" content="#020611">
+  <meta name="robots" content="noindex">
+  <link rel="preload" href="assets/logo-signal-glow.png" as="image">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <style>
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;background:#020611;color:#eaf4ff;-webkit-font-smoothing:antialiased;font-family:Inter,system-ui,-apple-system,sans-serif;overflow-x:hidden}
+    body{background:
+      radial-gradient(ellipse 70% 42% at 82% -6%,rgba(56,112,255,.22),transparent 68%),
+      radial-gradient(ellipse 60% 40% at 8% 96%,rgba(120,64,255,.16),transparent 70%),
+      #020611}
+    .stars{position:fixed;inset:0;pointer-events:none;opacity:.55;background-image:
+      radial-gradient(1px 1px at 12% 18%,rgba(190,232,255,.75) 50%,transparent),
+      radial-gradient(1px 1px at 78% 12%,rgba(160,214,255,.6) 50%,transparent),
+      radial-gradient(1px 1px at 62% 34%,rgba(200,238,255,.55) 50%,transparent),
+      radial-gradient(1px 1px at 24% 58%,rgba(160,214,255,.5) 50%,transparent),
+      radial-gradient(1px 1px at 88% 68%,rgba(190,232,255,.45) 50%,transparent),
+      radial-gradient(1px 1px at 40% 82%,rgba(160,214,255,.4) 50%,transparent);
+      background-size:360px 360px;animation:starsMove 22s linear infinite}
+    @keyframes starsMove{to{background-position:360px 360px}}
+    .page{position:relative;z-index:1;width:min(100%,1120px);margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 18px calc(44px + env(safe-area-inset-bottom))}
+
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}
+    .brand{display:flex;align-items:center;gap:10px;color:#eaf4ff;text-decoration:none}
+    .brand img{width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 0 14px rgba(70,170,255,.55))}
+    .brand b{font:700 19px 'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em}
+    .brand small{display:block;color:#8ea6c8;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;margin-top:1px}
+    .topbar-cta{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:99px;border:1px solid rgba(120,180,255,.28);background:rgba(10,20,44,.55);color:#cfe4ff;font:700 11px Inter,sans-serif;text-decoration:none;backdrop-filter:blur(12px)}
+    .topbar-cta span{color:#78e9ff}
+
+    .hero{position:relative;margin-bottom:22px}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;border:1px solid rgba(80,200,255,.26);background:rgba(40,150,255,.1);color:#86e9ff;font:800 9.5px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+    .eyebrow i{width:6px;height:6px;border-radius:50%;background:#54e7ff;box-shadow:0 0 10px #54e7ff;animation:pulse 2s ease-in-out infinite}
+    @keyframes pulse{50%{opacity:.4}}
+    .hero h1{margin:13px 0 0;font:700 clamp(30px,8.4vw,46px)/1.05 'Space Grotesk',Inter,sans-serif;letter-spacing:-.04em;
+      background:linear-gradient(180deg,#ffffff 10%,#cfe8ff 55%,#93b8ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+      filter:drop-shadow(0 0 26px rgba(80,160,255,.25))}
+    .hero p{margin:11px 0 0;max-width:520px;color:#9fb6d8;font-size:13px;line-height:1.6}
+    .hero-orb{position:absolute;right:-10px;top:-38px;width:150px;height:150px;border-radius:50%;pointer-events:none;
+      background:radial-gradient(circle at 34% 30%,rgba(90,220,255,.32),rgba(80,90,255,.22) 46%,transparent 70%);filter:blur(6px);animation:float 6s ease-in-out infinite}
+    @keyframes float{50%{transform:translateY(10px) scale(1.05)}}
+
+    .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:6px 2px 12px}
+    .section-head h2{margin:0;font:700 16px 'Space Grotesk',Inter,sans-serif;letter-spacing:-.01em}
+    .section-head span{color:#7f96ba;font-size:10.5px}
+    .rail-wrap{position:relative;margin:0 -18px}
+    .rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 18px 30px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .rail::-webkit-scrollbar{display:none}
+    .rail-wrap::before,.rail-wrap::after{content:"";position:absolute;top:0;bottom:0;width:22px;pointer-events:none;z-index:6}
+    .rail-wrap::before{left:0;background:linear-gradient(90deg,#020611,transparent)}
+    .rail-wrap::after{right:0;background:linear-gradient(270deg,#020611,transparent)}
+    .scroll-hint{display:flex;align-items:center;gap:6px;margin:2px 2px 20px;color:#7c93b7;font-size:10.5px}
+    .scroll-hint i{width:26px;height:1px;background:linear-gradient(90deg,transparent,rgba(120,200,255,.6));animation:hintSlide 2s ease-in-out infinite}
+    @keyframes hintSlide{50%{transform:translateX(6px);opacity:.4}}
+
+    .dest-card{position:relative;flex:0 0 auto;width:min(74vw,268px);aspect-ratio:3/4.05;border-radius:28px;overflow:hidden;border:1px solid rgba(140,190,255,.2);
+      background:linear-gradient(150deg,#12264f,#0a1328 55%,#100a24);color:#fff;text-align:left;padding:0;cursor:pointer;scroll-snap-align:start;
+      transform-style:preserve-3d;transition:transform .45s cubic-bezier(.22,.61,.36,1),border-color .35s ease,box-shadow .45s ease;
+      box-shadow:0 22px 54px rgba(0,0,0,.48);
+      opacity:0;translate:0 22px;animation:cardIn .8s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0) * 90ms)}
+    .dest-card.in{opacity:1}
+    @keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+    .dest-card:hover{border-color:rgba(120,220,255,.55);box-shadow:0 34px 74px rgba(0,0,0,.62),0 0 44px rgba(60,150,255,.22)}
+    .dest-card:active{transform:scale(.985)}
+    .dest-media{position:absolute;inset:0;overflow:hidden}
+    .dest-media img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transform:scale(1.06);transition:opacity .9s ease,transform 1.1s cubic-bezier(.22,.61,.36,1);user-select:none;-webkit-user-drag:none}
+    .dest-card.img-loaded .dest-media img{opacity:1;transform:scale(1)}
+    .dest-card:hover .dest-media img{transform:scale(1.08)}
+    .dest-media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,6,18,.02) 26%,rgba(2,7,19,.55) 62%,rgba(2,6,17,.94) 88%,#020611 100%)}
+    .dest-card::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .35s ease;
+      background:radial-gradient(240px circle at var(--mx,50%) var(--my,40%),rgba(134,226,255,.24),transparent 62%)}
+    .dest-card:hover::before{opacity:1}
+    .dest-shine{position:absolute;inset:-30% -60%;z-index:2;pointer-events:none;background:linear-gradient(112deg,transparent 42%,rgba(255,255,255,.22) 50%,transparent 58%);
+      transform:translateX(-30%) rotate(4deg);opacity:0;transition:opacity .3s ease,transform 1.1s cubic-bezier(.22,.61,.36,1)}
+    .dest-card:hover .dest-shine{opacity:1;transform:translateX(34%) rotate(4deg)}
+    .dest-top{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:flex-start;justify-content:space-between;padding:14px 14px 0}
+    .dest-flag{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;background:rgba(4,10,24,.55);border:1px solid rgba(180,220,255,.2);backdrop-filter:blur(10px);font-size:13px;line-height:1}
+    .dest-flag small{font:700 9px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#cfe4ff}
+    .dest-tag{padding:6px 10px;border-radius:99px;background:linear-gradient(120deg,rgba(255,190,84,.22),rgba(255,120,84,.16));border:1px solid rgba(255,200,110,.38);color:#ffd58a;font:800 9px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;backdrop-filter:blur(8px)}
+    .dest-body{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:16px 16px 16px}
+    .dest-body h3{margin:0;font:700 clamp(22px,6vw,27px)/1.05 'Space Grotesk',Inter,sans-serif;letter-spacing:-.03em;text-shadow:0 4px 24px rgba(0,0,0,.55)}
+    .dest-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:9px}
+    .dest-chip{padding:5px 9px;border-radius:99px;background:rgba(8,16,36,.6);border:1px solid rgba(140,190,255,.22);font-size:10.5px;color:#c7dcfa;backdrop-filter:blur(8px)}
+    .dest-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:12px}
+    .dest-price{display:block;color:#8ea6c8;font-size:9.5px;letter-spacing:.01em}
+    .dest-price b{display:block;margin-top:2px;color:#fff;font:700 17px 'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em}
+    .dest-arrow{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,rgba(84,210,255,.95),rgba(120,96,255,.95));color:#04121f;font-size:17px;font-weight:800;box-shadow:0 10px 26px rgba(50,140,255,.35);transition:transform .3s ease}
+    .dest-card:hover .dest-arrow{transform:translateX(3px) scale(1.06)}
+    .dest-card:focus-visible{outline:2px solid #7be9ff;outline-offset:3px}
+
+    .all-link{display:inline-flex;align-items:center;gap:7px;margin-top:2px;padding:10px 16px;border-radius:14px;border:1px solid rgba(120,180,255,.26);background:rgba(10,20,44,.5);color:#bfe0ff;font:700 11.5px Inter,sans-serif;text-decoration:none}
+    .all-link span{color:#7ce9ff}
+    .preview-note{margin-top:30px;padding-top:16px;border-top:1px solid rgba(110,160,240,.14);color:#6d84a8;font-size:10px;line-height:1.55}
+    body.clean .preview-note{display:none}
+    @media(min-width:760px){
+      .page{padding-top:34px}
+      .rail{gap:18px;padding:12px 18px 34px}
+      .dest-card{width:292px}
+      .hero h1{font-size:50px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .stars,.eyebrow i,.hero-orb,.scroll-hint i,.dest-card,.dest-card::before,.dest-shine,.dest-media img{animation:none!important;transition:none!important}
+      .dest-card{opacity:1;translate:none}
+      .dest-media img{opacity:1;transform:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="dashboard.html" aria-label="Signal — головна">
+        <img src="assets/logo-signal-glow.png" alt="">
+        <span><b>Signal</b><small>eSIM для подорожей</small></span>
+      </a>
+      <a class="topbar-cta" href="travel-plans.html">Усі напрямки <span>→</span></a>
+    </header>
+
+    <section class="hero">
+      <span class="eyebrow"><i></i> Напрямки подорожей</span>
+      <h1>Куди наступна подорож?</h1>
+      <p>eSIM для понад 190 країн. Обери напрямок — і підключись за хвилину.</p>
+      <span class="hero-orb" aria-hidden="true"></span>
+    </section>
+
+    <div class="section-head"><h2>Популярні напрямки</h2><span>гортай →</span></div>
+    <div class="rail-wrap"><div class="rail" id="destRail" aria-label="Напрямки eSIM"></div></div>
+    <div class="scroll-hint"><i></i> Прокрути, щоб побачити більше країн</div>
+    <a class="all-link" href="travel-plans.html">Переглянути всі напрямки <span>→</span></a>
+
+    <p class="preview-note">Демо-превʼю дизайну карток · ціни та тарифи умовні · фото: Unsplash</p>
+  </div>
+  <script>
+    const DESTINATIONS = [
+      { name: 'Європа', flag: '🇪🇺', img: 'photo-1502602898657-3e91760cbb34', meta: '10 ГБ · 30 днів', price: '$4.90', tag: 'Хіт' },
+      { name: 'Туреччина', flag: '🇹🇷', img: 'photo-1527838832700-5059252407fa', meta: '10 ГБ · 30 днів', price: '$5.90' },
+      { name: 'Греція', flag: '🇬🇷', img: 'photo-1524231757912-21f4fe3a7200', meta: '5 ГБ · 15 днів', price: '$5.50' },
+      { name: 'США', flag: '🇺🇸', img: 'photo-1485738422979-f5c462d49f74', meta: '20 ГБ · 30 днів', price: '$9.90' },
+      { name: 'Канада', flag: '🇨🇦', img: 'photo-1503614472-8c93d56e92ce', meta: '20 ГБ · 30 днів', price: '$10.90' },
+      { name: 'Японія', flag: '🇯🇵', img: 'photo-1493976040374-85c8e12f0c0e', meta: '10 ГБ · 30 днів', price: '$7.90' },
+      { name: 'Таїланд', flag: '🇹🇭', img: 'photo-1528181304800-259b08848526', meta: '10 ГБ · 30 днів', price: '$6.90' },
+      { name: 'Єгипет', flag: '🇪🇬', img: 'photo-1503177119275-0aa32b3a9368', meta: '10 ГБ · 30 днів', price: '$6.50' },
+      { name: 'ОАЕ', flag: '🇦🇪', img: 'photo-1512453979798-5ea266f8880c', meta: '10 ГБ · 30 днів', price: '$8.90' },
+      { name: 'Велика Британія', flag: '🇬🇧', img: 'photo-1513635269975-59663e0ac1ad', meta: '20 ГБ · 30 днів', price: '$6.90' },
+      { name: 'Італія', flag: '🇮🇹', img: 'photo-1516483638261-f4dbaf036963', meta: '10 ГБ · 30 днів', price: '$5.90' },
+      { name: 'Чехія', flag: '🇨🇿', img: 'photo-1541849546-216549ae216d', meta: '10 ГБ · 30 днів', price: '$5.50' },
+      { name: 'Іспанія', flag: '🇪🇸', img: 'photo-1583422409516-2895a77efded', meta: '10 ГБ · 30 днів', price: '$5.90' },
+      { name: 'Мальдіви', flag: '🇲🇻', img: 'photo-1512100356356-de1b84283e18', meta: '20 ГБ · 30 днів', price: '$11.90' },
+      { name: 'Global', flag: '🌍', img: 'photo-1451187580459-43490279c0fa', meta: '20 ГБ · 30 днів', price: '$19.90', tag: 'Весь світ' },
+    ];
+    (function () {
+      const rail = document.getElementById('destRail');
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      rail.innerHTML = DESTINATIONS.map((item, index) => `
+        <button class="dest-card" type="button" style="--i:${index}" data-name="${item.name}" aria-label="${item.name}: ${item.meta}, від ${item.price}">
+          <span class="dest-media"><img src="https://images.unsplash.com/${item.img}?auto=format&fit=crop&w=720&q=72" alt="${item.name}" loading="eager" decoding="async" referrerpolicy="no-referrer"></span>
+          <span class="dest-shine" aria-hidden="true"></span>
+          <span class="dest-top">
+            <span class="dest-flag">${item.flag}<small>eSIM</small></span>
+            ${item.tag ? `<span class="dest-tag">${item.tag}</span>` : ''}
+          </span>
+          <span class="dest-body">
+            <h3>${item.name}</h3>
+            <span class="dest-meta"><span class="dest-chip">${item.meta}</span></span>
+            <span class="dest-foot">
+              <span class="dest-price">від <b>${item.price}</b></span>
+              <span class="dest-arrow" aria-hidden="true">→</span>
+            </span>
+          </span>
+        </button>`).join('');
+
+      rail.querySelectorAll('.dest-card').forEach((card) => {
+        const image = card.querySelector('img');
+        if (image) {
+          if (image.complete && image.naturalWidth) card.classList.add('img-loaded');
+          image.addEventListener('load', () => card.classList.add('img-loaded'));
+          image.addEventListener('error', () => { image.style.display = 'none'; card.classList.add('img-loaded'); });
+        }
+        if (prefersReduced) return;
+        card.addEventListener('pointermove', (event) => {
+          if (event.pointerType === 'touch') return;
+          const rect = card.getBoundingClientRect();
+          const x = (event.clientX - rect.left) / rect.width;
+          const y = (event.clientY - rect.top) / rect.height;
+          card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+          card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+          card.style.transform = `perspective(900px) rotateX(${((0.5 - y) * 6).toFixed(2)}deg) rotateY(${((x - 0.5) * 7).toFixed(2)}deg) translateY(-5px)`;
+        });
+        card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+        card.addEventListener('click', () => { card.style.transform = ''; });
+      });
+      if (/[?&]clean=1/.test(location.search)) document.body.classList.add('clean');
+    })();
+  </script>
+</body>
+</html>

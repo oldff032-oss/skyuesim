@@ -83,7 +83,7 @@ test('language selection is explicit, persistent, and synchronized', () => {
 test('all customer pages load localization support', () => {
   // offline.html навмисно самодостатня: її відкриває service worker, коли
   // pwa.js/i18n.js можуть бути недоступні.
-  const excluded = new Set(['maintenance-support.html', 'offline.html', 'intro-preview.html']);
+  const excluded = new Set(['maintenance-support.html', 'offline.html', 'intro-preview.html', 'country-cards-preview.html']);
   const customerPages = fs.readdirSync(root).filter(name => name.endsWith('.html') && !name.startsWith('admin-') && !excluded.has(name));
   for (const page of customerPages) assert.match(read(page), /pwa\.js/, `${page} must load customer localization`);
   assert.match(read('maintenance-support.html'), /i18n\.js/);
@@ -233,7 +233,7 @@ test('maintenance and security modes enforce a server-side Super Admin lockdown'
 test('service worker bypasses stale cache for maintenance and localization assets', () => {
   const worker=read('sw.js');
   const support=read('support.html');
-    assert.match(worker, /signal-v139-cosmic840/);
+    assert.match(worker, /signal-v140-cosmic850/);
   assert.match(worker, /const NETWORK_FIRST = new Set\(\[/);
   assert.match(worker, /'\/i18n\.js'/);
   assert.match(worker, /'\/style\.css'/);
@@ -649,4 +649,31 @@ test('intro animation preview page is self-contained', () => {
   assert.match(page, /assets\/logo-signal-glow\.png/);
   assert.match(page, /@keyframes logoIn/);
   assert.match(page, /__introSeek/);
+});
+
+test('first-launch splash shows Signal logo then continues to auth', () => {
+  const page = read('index.html');
+  assert.match(page, /signal_intro_seen/);
+  assert.match(page, /var duration = reduced \? 2600 : 7000/);
+  assert.match(page, /__signalIntroTarget/);
+  assert.match(page, /logo-signal-glow\.png/);
+  assert.match(page, /id="introSkip"/);
+  assert.match(page, /src="pwa\.js"/);
+});
+
+test('admin ticket shows the full customer profile', () => {
+  const server = read('server.js'), page = read('admin-ticket.html');
+  assert.match(server, /function adminCustomerProfile\(email, role\)/);
+  assert.match(server, /const customer = adminCustomerProfile\(ticket\.email, req\.admin\.role\)/);
+  assert.match(server, /res\.json\(\{ ticket, userSubscription, recoveryVerification, customer \}\)/);
+  assert.match(page, /function customerMarkup\(customer, ticket\)/);
+  assert.match(page, /customerMarkup\(customer, ticket\)/);
+  assert.match(page, /admin-client\.html\?email=/);
+});
+
+test('country cards preview uses destination photos and effects', () => {
+  const page = read('country-cards-preview.html');
+  assert.match(page, /images\.unsplash\.com/);
+  assert.match(page, /dest-card/);
+  assert.match(page, /Куди наступна подорож/);
 });
