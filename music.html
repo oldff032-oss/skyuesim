@@ -162,44 +162,95 @@
     .mu-album b{display:block;margin-top:6px;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .mu-album small{display:block;color:#8499bd;font-size:10px;margin-top:2px}
 
+    body.mu-has-mini .mu-shell{padding-bottom:calc(198px + env(safe-area-inset-bottom))}
+    .mu-mini{position:fixed;left:0;right:0;margin:0 auto;bottom:calc(98px + env(safe-area-inset-bottom));z-index:120;width:min(520px,calc(100% - 20px));display:flex;align-items:center;gap:5px;padding:8px 10px;border-radius:20px;border:1px solid rgba(140,190,255,.22);background:rgba(6,12,26,.84);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 16px 44px rgba(0,0,0,.55);animation:muRise .35s cubic-bezier(.22,.61,.36,1) both}
+    .mu-mini[hidden]{display:none}
+    body.mu-center-open .mu-mini{display:none!important}
+    .mu-mini-main{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0;border:0;background:none;color:#eaf4ff;text-align:left;cursor:pointer}
+    .mu-mini-main img{width:42px;height:42px;border-radius:11px;object-fit:cover;background:#0a1730;flex:none}
+    .mu-mini-copy{min-width:0;flex:1}
+    .mu-mini-copy b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .mu-mini-copy small{display:block;margin-top:2px;color:#93aacd;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .mu-mini-btn{width:38px;height:38px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.06);color:#eaf4ff;cursor:pointer;touch-action:manipulation}
+    .mu-mini-btn svg{width:18px;height:18px;display:block}
+    .mu-mini-btn:active{transform:scale(.92)}
     /* ── Музичний центр ── */
-    .mu-center{position:fixed;inset:0;z-index:8500;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));
-      background:rgba(3,6,15,.86);backdrop-filter:blur(28px) saturate(1.3);-webkit-backdrop-filter:blur(28px) saturate(1.3);color:#eaf4ff;overflow-y:auto;animation:muCenterIn .38s cubic-bezier(.22,.61,.36,1) both}
+    .mu-center{position:fixed;inset:0;z-index:8500;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 18px calc(12px + env(safe-area-inset-bottom));background:#05070f;color:#f6f9ff;overflow-y:auto;overflow-x:hidden;isolation:isolate;animation:muCenterIn .45s cubic-bezier(.22,.61,.36,1) both;--mc-a:#153a72;--mc-b:#1b1238;--mc-glow:rgba(70,150,255,.25)}
     .mu-center[hidden]{display:none}
-    @keyframes muCenterIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-    .mu-center-bg{position:fixed;inset:-15%;z-index:-1;background-position:center;background-size:cover;filter:blur(60px) saturate(1.4);opacity:.35;transition:background-image .5s ease}
-    .mu-center-top{display:flex;align-items:center;gap:10px;width:100%;max-width:520px;margin:0 auto 8px}
-    .mu-center-close{width:40px;height:40px;flex:none;border-radius:50%;border:1px solid rgba(126,174,255,.26);background:rgba(8,14,30,.6);color:#eaf2ff;font-size:20px;cursor:pointer}
-    .mu-center-kicker{flex:1;text-align:center;color:#8ea6c8;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase}
-    .mu-center-src{flex:none;min-width:40px;text-align:right;color:#7ff0b3;font-size:9.5px;font-weight:800}
-    .mu-center-art{width:min(66vw,280px);aspect-ratio:1;object-fit:cover;border-radius:26px;margin:4px auto 0;display:block;
-      box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 70px var(--accent-glow),inset 0 0 0 1px rgba(255,255,255,.1);background:linear-gradient(150deg,rgba(60,120,220,.5),rgba(120,70,220,.5))}
-    .mu-center-info{text-align:center;margin-top:16px}
-    .mu-center-info b{display:block;font:700 clamp(20px,5.4vw,25px)/1.2 'Space Grotesk','Inter',sans-serif;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .mu-center-info small{display:block;margin-top:5px;color:#9db4d6;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .mu-center-progress{width:100%;max-width:420px;margin:16px auto 0}
-    .mu-center input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;cursor:pointer;touch-action:manipulation}
-    .mu-center input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:99px;background:linear-gradient(90deg,var(--accent-a),var(--accent-c)) 0/var(--fill,0%) 100% no-repeat,rgba(255,255,255,.14)}
-    .mu-center input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:#fff;box-shadow:0 0 12px var(--accent-glow)}
-    .mu-center input[type=range]::-moz-range-track{height:4px;border-radius:99px;background:rgba(255,255,255,.14)}
-    .mu-center input[type=range]::-moz-range-progress{height:4px;border-radius:99px;background:linear-gradient(90deg,var(--accent-a),var(--accent-c))}
-    .mu-center input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff}
-    .mu-center-times{display:flex;justify-content:space-between;color:#8ea6c8;font-size:10.5px;font-variant-numeric:tabular-nums;margin-top:-2px}
-    .mu-center-controls{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:10px}
-    .mu-center-controls button{width:48px;height:48px;border:0;border-radius:50%;background:rgba(9,18,38,.6);color:#dfeaff;font-size:19px;cursor:pointer;border:1px solid rgba(126,174,255,.18);touch-action:manipulation}
-    .mu-center-controls .mu-center-play{width:66px;height:66px;font-size:24px;color:#04121f;border:0;background-image:linear-gradient(104deg,var(--accent-a),var(--accent-b));box-shadow:0 14px 34px rgba(30,110,255,.4)}
-    .mu-center-volume{display:flex;align-items:center;gap:10px;width:100%;max-width:320px;margin:14px auto 0;color:#bfd2ee;font-size:16px}
-    .mu-center-volume button{width:38px;height:38px;flex:none;border:0;border-radius:12px;background:rgba(9,18,38,.6);color:#dfeaff;cursor:pointer;touch-action:manipulation}
-    .mu-center-lyrics{width:100%;max-width:520px;margin:16px auto 0;padding:14px 4px;height:min(34vh,270px);overflow-y:auto;scroll-behavior:smooth;scrollbar-width:none;
-      -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%)}
-    .mu-center-lyrics::-webkit-scrollbar{display:none}
-    .mu-center-hint{max-width:420px;margin:10px auto 0;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,193,88,.3);background:rgba(46,33,16,.5);color:#ffd480;font-size:11.5px;line-height:1.5;text-align:center}
-    .mu-center-hint a,.mu-center-hint button{color:#7ce9ff;background:none;border:0;padding:0;font-size:11.5px;font-weight:700;cursor:pointer;text-decoration:underline}
-
-    .mu-center-embed{width:100%;max-width:420px;margin:12px auto 0;border-radius:18px;overflow:hidden;border:1px solid rgba(126,174,255,.18);background:#000}
+    @keyframes muCenterIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+    .mu-center::before{content:"";position:fixed;inset:0;z-index:-3;background:linear-gradient(180deg,var(--mc-a) 0%,var(--mc-b) 54%,#05070f 100%);opacity:.96;transition:background .6s ease}
+    .mu-center-bg{position:fixed;inset:0;z-index:-2;background-position:center;background-size:cover;filter:blur(64px) saturate(1.35);opacity:.34;transition:background-image .6s ease,opacity .6s ease}
+    .mu-center::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 70% 45% at 50% 12%,rgba(255,255,255,.14),transparent 60%),linear-gradient(180deg,rgba(0,0,0,.03) 0%,rgba(0,0,0,.16) 55%,rgba(0,0,0,.4) 100%)}
+    .mu-center > :not(.mu-center-bg){position:relative;z-index:1}
+    .mu-center-top{display:flex;align-items:center;gap:10px;width:100%;max-width:520px;margin:0 auto 4px;flex:none}
+    .mu-center-close{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(8,12,26,.35);color:#fff;font-size:21px;line-height:1;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+    .mu-center-close svg{display:block}
+    .mu-center-kicker{flex:1;text-align:center;color:rgba(255,255,255,.72);font-size:9px;letter-spacing:.24em;text-transform:uppercase}
+    .mu-center-src{flex:none;min-width:44px;text-align:right;color:rgba(255,255,255,.82);font-size:9px;font-weight:800;letter-spacing:.08em}
+    .mu-center-hint{max-width:440px;margin:8px auto 0;padding:9px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(6,10,22,.55);color:#f0f5ff;font-size:11px;line-height:1.45;text-align:center;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);flex:none}
+    .mu-center-hint a,.mu-center-hint button{color:#8fe8ff;background:none;border:0;padding:0;font-size:11px;font-weight:700;cursor:pointer;text-decoration:underline}
+    .mu-art-stage{position:relative;width:min(80vw,312px);height:min(62vw,242px);margin:8px auto 0;flex:none}
+    .mu-center-art{position:absolute;left:0;top:50%;transform:translateY(-50%);width:min(62vw,238px);aspect-ratio:1;object-fit:cover;border-radius:22px;display:block;z-index:2;
+      box-shadow:0 26px 60px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08),0 0 60px var(--mc-glow);background:linear-gradient(150deg,rgba(60,120,220,.5),rgba(120,70,220,.5))}
+    .mu-vinyl{position:absolute;right:0;top:50%;transform:translateY(-50%);width:min(57vw,220px);aspect-ratio:1;border-radius:50%;z-index:1;
+      background:radial-gradient(circle at 50% 50%,#222738 0 2%,#0b0d17 38%,#05060b 74%,#0b0d17 100%);
+      box-shadow:0 20px 44px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.06);
+      animation:muSpin 9s linear infinite;animation-play-state:paused;transition:opacity .4s ease}
+    body.mu-playing .mu-vinyl{animation-play-state:running}
+    .mu-vinyl::before{content:"";position:absolute;inset:5%;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,.10) 0 1px,transparent 1px 5px);opacity:.55}
+    .mu-vinyl::after{content:"";position:absolute;inset:31%;border-radius:50%;background:var(--mc-cover,#1a2338) center/cover no-repeat;box-shadow:0 0 0 2px rgba(255,255,255,.14),inset 0 0 12px rgba(0,0,0,.55)}
+    @keyframes muSpin{to{transform:translateY(-50%) rotate(360deg)}}
+    .mu-center-embed{width:100%;max-width:420px;margin:10px auto 0;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.16);background:#000;flex:none}
     .mu-center-embed[hidden]{display:none}
     .mu-center-embed iframe{display:block;width:100%;border:0}
     .mu-center-embed>div{background:#000}
+    .mu-center-info{text-align:center;margin-top:12px;flex:none;padding:0 4px}
+    .mu-center-info b{display:block;font:700 clamp(21px,5.8vw,27px)/1.15 'Space Grotesk','Inter',sans-serif;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 2px 20px rgba(0,0,0,.35)}
+    .mu-center-info small{display:block;margin-top:4px;color:rgba(255,255,255,.7);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .mu-center-lyrics{width:100%;max-width:520px;margin:6px auto 0;padding:8px 2px;flex:1 1 auto;min-height:96px;max-height:210px;overflow-y:auto;scroll-behavior:smooth;scrollbar-width:none;
+      -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent 100%)}
+    .mu-center-lyrics::-webkit-scrollbar{display:none}
+    .mu-center-lyrics .mu-line{padding:7px 12px;color:rgba(255,255,255,.36);opacity:1;transform:none;background:none;text-shadow:none;
+      font:600 clamp(16px,4.4vw,20px)/1.45 'Space Grotesk','Inter',sans-serif;transition:color .35s ease,transform .35s cubic-bezier(.22,.61,.36,1),opacity .35s ease}
+    .mu-center-lyrics .mu-line.neighbor{color:rgba(255,255,255,.66);opacity:1}
+    .mu-center-lyrics .mu-line.active{color:#fff;opacity:1;transform:scale(1.025);text-shadow:0 0 26px rgba(255,255,255,.32);background:none}
+    .mu-center-lyrics .mu-line.active::after{display:none}
+    .mu-center-lyrics.empty{display:grid;place-items:center;text-align:center;color:rgba(255,255,255,.55);font-size:13px;-webkit-mask-image:none;mask-image:none}
+    .mu-center-progress{position:relative;width:100%;max-width:500px;margin:10px auto 0;flex:none}
+    .mu-wave{position:relative;height:42px;border-radius:14px;overflow:hidden;background:rgba(8,12,24,.28);border:1px solid rgba(255,255,255,.10);cursor:pointer}
+    .mu-wave-row{position:absolute;inset:0;display:flex;align-items:center;gap:2px;padding:0 10px;color:rgba(255,255,255,.26);pointer-events:none;transition:color .2s ease}
+    .mu-wave-row i{flex:1;min-width:1px;max-width:4px;border-radius:99px;background:currentColor;display:block}
+    .mu-wave-on{color:#fff;clip-path:inset(0 calc(100% - var(--p,0%)) 0 0)}
+    .mu-center-progress input[type=range]{position:absolute;inset:0;width:100%;height:42px;margin:0;opacity:0;cursor:pointer;z-index:4}
+    .mu-center-times{display:flex;justify-content:space-between;color:rgba(255,255,255,.62);font-size:10px;font-variant-numeric:tabular-nums;margin-top:5px}
+    .mu-center-controls{display:flex;align-items:center;justify-content:center;gap:clamp(18px,6.5vw,28px);margin-top:8px;flex:none}
+    .mu-center-controls button{position:relative;width:46px;height:46px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:rgba(255,255,255,.82);cursor:pointer;touch-action:manipulation;transition:color .2s ease,transform .2s ease,background .2s ease;padding:0}
+    .mu-center-controls button:active{transform:scale(.9)}
+    .mu-center-controls button svg{width:24px;height:24px;display:block}
+    .mu-center-controls button.is-on{color:#fff;background:rgba(255,255,255,.10)}
+    .mu-center-controls .mu-center-play{width:66px;height:66px;background:#fff;color:#0a0c15;box-shadow:0 16px 34px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.5)}
+    .mu-center-controls .mu-center-play svg{width:28px;height:28px}
+    .mu-center-controls .mu-center-play:active{transform:scale(.94)}
+    .mu-center-controls #muRepeat[data-mode="one"]::after{content:"1";position:absolute;top:5px;right:5px;font:800 8px Inter,sans-serif;color:#fff;background:rgba(255,255,255,.22);border-radius:50%;width:12px;height:12px;display:grid;place-items:center;line-height:1}
+    .mu-center-volume{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:230px;margin:6px auto 0;color:rgba(255,255,255,.68);font-size:14px;flex:none}
+    .mu-center-volume[hidden]{display:none}
+    .mu-center-volume button{width:32px;height:32px;flex:none;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;font-size:16px;touch-action:manipulation}
+    .mu-center-volume input[type=range]{flex:1;min-width:0;height:18px;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;touch-action:manipulation}
+    .mu-center-volume input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:99px;background:rgba(255,255,255,.28)}
+    .mu-center-volume input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-4.5px;border-radius:50%;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.4)}
+    .mu-center-volume input[type=range]::-moz-range-track{height:3px;border-radius:99px;background:rgba(255,255,255,.28)}
+    .mu-center-volume input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff}
+    @media(max-height:720px){
+      .mu-art-stage{width:min(66vw,260px);height:min(52vw,200px)}
+      .mu-center-art{width:min(52vw,190px)}
+      .mu-vinyl{width:min(48vw,178px)}
+      .mu-center-lyrics{min-height:70px;max-height:150px}
+      .mu-center-info b{font-size:20px}
+      .mu-center-controls .mu-center-play{width:58px;height:58px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .mu-center,.mu-vinyl,.mu-center-art{animation:none!important}
+    }
     /* ── Вікно підключення Spotify ── */
     .mu-modal{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:20px;background:rgba(2,5,14,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
     .mu-modal[hidden]{display:none}
@@ -289,31 +340,49 @@
   <p class="mu-note">Плеєр — Spotify Web Playback або офіційний Embed; слова — з відкритої бази LRCLIB.</p>
 </main>
 
+<div class="mu-mini" id="muMini" role="region" aria-label="Міні-плеєр" hidden>
+  <button class="mu-mini-main" id="muMiniOpen" type="button" aria-label="Відкрити плеєр">
+    <img id="muMiniArt" alt="" referrerpolicy="no-referrer">
+    <span class="mu-mini-copy"><b id="muMiniTitle">—</b><small id="muMiniArtist">—</small></span>
+  </button>
+  <button class="mu-mini-btn" id="muMiniPlay" type="button" aria-label="Пауза"></button>
+  <button class="mu-mini-btn" id="muMiniNext" type="button" aria-label="Наступна пісня"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.8 5H18v14h-2.2z"/><path d="M5 5.4v13.2L14.6 12 5 5.4Z"/></svg></button>
+</div>
+
 <div class="mu-center" id="muCenter" role="dialog" aria-modal="true" aria-label="Музичний центр" hidden>
   <div class="mu-center-bg" id="muCenterBg" aria-hidden="true"></div>
   <div class="mu-center-top">
-    <button class="mu-center-close" id="muCenterClose" type="button" aria-label="Закрити">⌄</button>
+    <button class="mu-center-close" id="muCenterClose" type="button" aria-label="Закрити"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     <span class="mu-center-kicker">Зараз грає</span>
     <span class="mu-center-src" id="muCenterSrc">—</span>
   </div>
   <div class="mu-center-hint" id="muCenterHint" hidden></div>
-  <img class="mu-center-art" id="muCenterArt" alt="" referrerpolicy="no-referrer">
+  <div class="mu-art-stage">
+    <span class="mu-vinyl" aria-hidden="true"></span>
+    <img class="mu-center-art" id="muCenterArt" alt="" referrerpolicy="no-referrer">
+  </div>
   <div class="mu-center-embed" id="muCenterEmbed" hidden></div>
   <div class="mu-center-info"><b id="muCenterTitle">—</b><small id="muCenterArtist">—</small></div>
+  <div class="mu-center-lyrics" id="muCenterLyrics"></div>
   <div class="mu-center-progress">
+    <div class="mu-wave" id="muWave" aria-hidden="true">
+      <div class="mu-wave-row" id="muWaveBars"></div>
+      <div class="mu-wave-row mu-wave-on" id="muWaveFill"></div>
+    </div>
     <input type="range" id="muSeek" min="0" max="100" value="0" step="100" aria-label="Позиція треку">
     <div class="mu-center-times"><span id="muCenterCur">0:00</span><span id="muCenterDur">0:00</span></div>
   </div>
   <div class="mu-center-controls">
-    <button id="muPrev" type="button" aria-label="Попередня пісня">⏮</button>
-    <button id="muPlay" class="mu-center-play" type="button" aria-label="Пауза">⏸</button>
-    <button id="muNext" type="button" aria-label="Наступна пісня">⏭</button>
+    <button id="muShuffle" type="button" aria-label="Перемішати" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="m4 4 5 5"/></svg></button>
+    <button id="muPrev" type="button" aria-label="Попередня пісня"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2.2v14H6z"/><path d="M19 5.4v13.2L9.4 12 19 5.4Z"/></svg></button>
+    <button id="muPlay" class="mu-center-play" type="button" aria-label="Пауза"></button>
+    <button id="muNext" type="button" aria-label="Наступна пісня"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.8 5H18v14h-2.2z"/><path d="M5 5.4v13.2L14.6 12 5 5.4Z"/></svg></button>
+    <button id="muRepeat" type="button" aria-label="Повтор вимкнено" aria-pressed="false" data-mode="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a2 2 0 0 1 2-2h16"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a2 2 0 0 1-2 2H3"/></svg></button>
   </div>
   <div class="mu-center-volume" id="muCenterVolume">
     <button id="muMute" type="button" aria-label="Вимкнути звук">🔊</button>
     <input type="range" id="muVolume" min="0" max="100" value="80" aria-label="Гучність">
   </div>
-  <div class="mu-center-lyrics" id="muCenterLyrics"></div>
 </div>
 
 <audio id="muAudio" preload="none"></audio>
@@ -340,6 +409,7 @@ document.querySelectorAll('.bottomnav a').forEach((link) => { if (/dashboard/.te
 const API = typeof API_URL !== 'undefined' ? API_URL : '';
 const $ = (id) => document.getElementById(id);
 const state = {
+  shuffle: false, repeat: 'off',
   ref: null, position: 0, controller: null, iframeApi: null, apiReady: false,
   lines: [], activeLine: -1, pendingRef: null, meta: null, playing: false,
   gotEvent: false, autoplayPending: false, viewStack: [], mode: null,
@@ -594,6 +664,9 @@ function syncQueueToTrack(trackId) {
 // ── Загальний UI ────────────────────────────────────────────────────
 function setCover(url) {
   if (!url) return;
+  const vinyl = document.querySelector('.mu-vinyl');
+  if (vinyl) vinyl.style.setProperty('--mc-cover', 'url("' + String(url).replace(/"/g, '%22') + '")');
+  updateCenterTint(url);
   const cover = $('muCover');
   cover.classList.remove('on');
   const atmo = $('muAtmo');
@@ -616,6 +689,68 @@ function updateNowPlaying(item, label) {
   $('muOpenCenter').hidden = !state.current;
   document.querySelectorAll('.mu-track').forEach((node) => node.classList.remove('active'));
   if (state.centerOpen) paintCenter();
+  paintMini();
+}
+
+const ICON_PLAY = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M8 5.2v13.6L19 12 8 5.2Z" fill="currentColor"/></svg>';
+const ICON_PAUSE = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1.3" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.3" fill="currentColor"/></svg>';
+
+let centerTintSeq = 0;
+function updateCenterTint(url) {
+  const center = $('muCenter');
+  if (!center || !url) return;
+  const token = ++centerTintSeq;
+  const image = new Image();
+  image.crossOrigin = 'anonymous';
+  image.referrerPolicy = 'no-referrer';
+  image.onload = () => {
+    if (token !== centerTintSeq) return;
+    try {
+      const size = 24;
+      const canvas = document.createElement('canvas');
+      canvas.width = size; canvas.height = size;
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      context.drawImage(image, 0, 0, size, size);
+      const data = context.getImageData(0, 0, size, size).data;
+      let r = 0, g = 0, b = 0, weight = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        const alpha = data[i + 3];
+        if (alpha < 128) continue;
+        const max = Math.max(data[i], data[i + 1], data[i + 2]);
+        const min = Math.min(data[i], data[i + 1], data[i + 2]);
+        const lum = (max + min) / 2;
+        if (lum < 22 || lum > 240) continue;
+        const sat = max === 0 ? 0 : (max - min) / max;
+        const w = 0.3 + sat * 1.4;
+        r += data[i] * w; g += data[i + 1] * w; b += data[i + 2] * w; weight += w;
+      }
+      if (!weight) return;
+      r = Math.round(r / weight); g = Math.round(g / weight); b = Math.round(b / weight);
+      const boost = (value) => Math.min(255, Math.round(value * 1.18 + 14));
+      center.style.setProperty('--mc-a', 'rgb(' + boost(r) + ' ' + boost(g) + ' ' + boost(b) + ')');
+      center.style.setProperty('--mc-b', 'rgb(' + Math.round(r * 0.5) + ' ' + Math.round(g * 0.5) + ' ' + Math.round(b * 0.5) + ')');
+      center.style.setProperty('--mc-glow', 'rgba(' + r + ',' + g + ',' + b + ',.45)');
+    } catch (error) { /* CORS: лишаємо стандартний градієнт */ }
+  };
+  image.src = url;
+}
+
+function paintMini() {
+  const mini = $('muMini');
+  if (!mini) return;
+  const item = state.current;
+  if (!item) {
+    mini.hidden = true;
+    document.body.classList.remove('mu-has-mini');
+    return;
+  }
+  mini.hidden = false;
+  document.body.classList.add('mu-has-mini');
+  $('muMiniTitle').textContent = item.title || 'Без назви';
+  $('muMiniArtist').textContent = item.artist || '';
+  if (item.thumbnail) $('muMiniArt').src = item.thumbnail;
+  $('muMiniPlay').innerHTML = state.playing ? ICON_PAUSE : ICON_PLAY;
+  $('muMiniPlay').setAttribute('aria-label', state.playing ? 'Пауза' : 'Грати');
 }
 
 function paintCenter() {
@@ -626,8 +761,18 @@ function paintCenter() {
   $('muCenterVolume').hidden = state.mode === 'embed';
   $('muSeek').disabled = state.mode === 'embed' && !state.embedController;
   if (item.thumbnail) { $('muCenterArt').src = item.thumbnail; $('muCenterBg').style.backgroundImage = `url("${item.thumbnail}")`; }
-  $('muPlay').textContent = state.playing ? '⏸' : '▶';
+  $('muPlay').innerHTML = state.playing ? ICON_PAUSE : ICON_PLAY;
   $('muPlay').setAttribute('aria-label', state.playing ? 'Пауза' : 'Грати');
+  paintMini();
+  const shuffleBtn = $('muShuffle');
+  if (shuffleBtn) { shuffleBtn.classList.toggle('is-on', state.shuffle); shuffleBtn.setAttribute('aria-pressed', String(state.shuffle)); }
+  const repeatBtn = $('muRepeat');
+  if (repeatBtn) {
+    repeatBtn.classList.toggle('is-on', state.repeat !== 'off');
+    repeatBtn.dataset.mode = state.repeat;
+    repeatBtn.setAttribute('aria-pressed', String(state.repeat !== 'off'));
+    repeatBtn.setAttribute('aria-label', state.repeat === 'one' ? 'Повтор одного треку' : state.repeat === 'all' ? 'Повтор списку' : 'Повтор вимкнено');
+  }
 }
 
 function openCenter() {
@@ -643,6 +788,9 @@ function closeCenter() {
 }
 $('muCenterClose').addEventListener('click', closeCenter);
 $('muOpenCenter').addEventListener('click', openCenter);
+$('muMiniOpen').addEventListener('click', openCenter);
+$('muMiniPlay').addEventListener('click', (event) => { event.stopPropagation(); togglePlay(); });
+$('muMiniNext').addEventListener('click', (event) => { event.stopPropagation(); nextTrack(); });
 
 function setPlaying(on) {
   if (state.playing === on) return;
@@ -671,7 +819,9 @@ function lyricBoxes() { return [$('muLyrics'), $('muCenterLyrics')]; }
 
 function fillLyrics(htmlLines, className) {
   lyricBoxes().forEach((box) => {
-    box.className = className;
+    if (!box) return;
+    if (box.id === 'muCenterLyrics') box.className = 'mu-center-lyrics' + (String(className).includes('empty') ? ' empty' : '');
+    else box.className = className;
     box.innerHTML = htmlLines;
   });
 }
@@ -704,8 +854,7 @@ async function loadLyrics(meta) {
   state.lyricsKey = key;
   state.lines = [];
   state.activeLine = -1;
-  fillLyrics('<div class="mu-line" style="color:#7f95b8">Шукаємо слова…</div>', 'mu-lyrics');
-  $('muCenterLyrics').className = 'mu-center-lyrics';
+  fillLyrics('<div class="mu-line" style="color:rgba(255,255,255,.7)">Шукаємо слова…</div>', 'mu-lyrics');
   $('muLyricsStatus').textContent = 'шукаємо…';
   try {
     const params = new URLSearchParams({ title: meta.title || '', artist: meta.artist || '', duration: meta.duration || '' });
@@ -728,12 +877,13 @@ async function loadLyrics(meta) {
     } else {
       fillLyrics('', 'mu-lyrics empty');
       $('muLyrics').textContent = 'Для цього треку слів поки немає. Спробуй інший трек.';
-      $('muCenterLyrics').className = 'mu-center-lyrics empty';
+      $('muCenterLyrics').textContent = 'Для цього треку слів поки немає.';
       $('muLyricsStatus').textContent = '—';
     }
   } catch {
     fillLyrics('', 'mu-lyrics empty');
     $('muLyrics').textContent = 'Не вдалося завантажити слова. Перевір інтернет.';
+    $('muCenterLyrics').textContent = 'Не вдалося завантажити слова.';
     $('muLyricsStatus').textContent = '—';
   }
 }
@@ -954,6 +1104,20 @@ function playQueueIndex(index) {
 
 // ── Прев'ю-режим (Deezer/iTunes, 30 секунд) ─────────────────────────
 const audio = document.getElementById('muAudio');
+(function buildWaveform() {
+  const barsHost = $('muWaveBars'), fillHost = $('muWaveFill');
+  if (!barsHost || !fillHost) return;
+  let seed = 20261222;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  let bars = '';
+  for (let i = 0; i < 58; i += 1) {
+    const wave = 0.5 + 0.5 * Math.sin(i / 3.7);
+    const height = 22 + Math.round(rand() * 58 * (0.45 + wave * 0.55));
+    bars += '<i style="height:' + Math.max(16, Math.min(100, height)) + '%"></i>';
+  }
+  barsHost.innerHTML = bars;
+  fillHost.innerHTML = bars;
+})();
 
 function stopPreview() {
   try { audio.pause(); audio.removeAttribute('src'); audio.load(); } catch {}
@@ -992,7 +1156,13 @@ $('muPreviewPlay').addEventListener('click', () => {
 });
 audio.addEventListener('play', () => setPlaying(true));
 audio.addEventListener('pause', () => { if (state.mode === 'preview') setPlaying(false); });
-audio.addEventListener('ended', () => { setPlaying(false); if (state.queue.length && state.queueIndex >= 0 && state.queueIndex < state.queue.length - 1) playQueueIndex(state.queueIndex + 1); });
+audio.addEventListener('ended', () => {
+  if (state.mode !== 'preview') return;
+  if (state.repeat === 'one' && state.queue.length && state.queueIndex >= 0) { playQueueIndex(state.queueIndex); return; }
+  setPlaying(false);
+  const next = nextQueueIndex(1);
+  if (next >= 0) playQueueIndex(next);
+});
 audio.addEventListener('timeupdate', () => {
   if (state.mode !== 'preview') return;
   const dur = audio.duration && Number.isFinite(audio.duration) ? audio.duration : 30;
@@ -1040,17 +1210,39 @@ function togglePlay() {
     }
   }
 }
+function nextQueueIndex(direction) {
+  if (!state.queue.length) return -1;
+  if (state.shuffle && state.queue.length > 1 && direction > 0) {
+    let index = state.queueIndex;
+    for (let attempt = 0; attempt < 8 && index === state.queueIndex; attempt += 1) index = Math.floor(Math.random() * state.queue.length);
+    return index;
+  }
+  let next = state.queueIndex + direction;
+  if (next >= state.queue.length) next = state.repeat === 'all' ? 0 : -1;
+  if (next < 0 && state.repeat === 'all') next = state.queue.length - 1;
+  return next;
+}
 function nextTrack() {
-  if (state.queue.length && state.queueIndex >= 0 && state.queueIndex < state.queue.length - 1) { playQueueIndex(state.queueIndex + 1); return; }
+  const next = nextQueueIndex(1);
+  if (next >= 0) { playQueueIndex(next); return; }
   if (state.mode === 'spotify' && state.player) state.player.nextTrack().catch(() => {});
 }
 function prevTrack() {
-  if (state.queue.length && state.queueIndex > 0) { playQueueIndex(state.queueIndex - 1); return; }
+  const prev = nextQueueIndex(-1);
+  if (prev >= 0) { playQueueIndex(prev); return; }
   if (state.mode === 'spotify' && state.player) state.player.previousTrack().catch(() => {});
+}
+function applySpotifyModes() {
+  if (state.mode !== 'spotify' || !state.player) return;
+  spotifyApi('/me/player/shuffle?state=' + (state.shuffle ? 'true' : 'false'), { method: 'PUT' }).catch(() => {});
+  const repeatState = state.repeat === 'one' ? 'track' : state.repeat === 'all' ? 'context' : 'off';
+  spotifyApi('/me/player/repeat?state=' + repeatState, { method: 'PUT' }).catch(() => {});
 }
 $('muPlay').addEventListener('click', togglePlay);
 $('muNext').addEventListener('click', nextTrack);
 $('muPrev').addEventListener('click', prevTrack);
+$('muShuffle').addEventListener('click', () => { state.shuffle = !state.shuffle; paintCenter(); applySpotifyModes(); });
+$('muRepeat').addEventListener('click', () => { state.repeat = state.repeat === 'off' ? 'all' : state.repeat === 'all' ? 'one' : 'off'; paintCenter(); applySpotifyModes(); });
 
 $('muSeek').addEventListener('pointerdown', () => { state.seeking = true; });
 $('muSeek').addEventListener('pointerup', () => { state.seeking = false; });
@@ -1097,6 +1289,8 @@ function syncTick(now) {
         seek.max = String(Math.round(dur));
         seek.value = String(Math.round(Math.min(pos, dur)));
         seek.style.setProperty('--fill', Math.min(100, (pos / dur) * 100) + '%');
+        const waveFill = $('muWaveFill');
+        if (waveFill) waveFill.style.setProperty('--p', (dur > 0 ? Math.min(100, (pos / dur) * 100) : 0).toFixed(2) + '%');
       }
       $('muCenterCur').textContent = fmtTime(pos / 1000);
       $('muCenterDur').textContent = fmtTime(currentDurationMs() / 1000);

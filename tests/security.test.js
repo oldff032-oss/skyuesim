@@ -233,7 +233,7 @@ test('maintenance and security modes enforce a server-side Super Admin lockdown'
 test('service worker bypasses stale cache for maintenance and localization assets', () => {
   const worker=read('sw.js');
   const support=read('support.html');
-    assert.match(worker, /signal-v141-cosmic860/);
+    assert.match(worker, /signal-v142-cosmic870/);
   assert.match(worker, /const NETWORK_FIRST = new Set\(\[/);
   assert.match(worker, /'\/i18n\.js'/);
   assert.match(worker, /'\/style\.css'/);
@@ -691,4 +691,17 @@ test('home destination cards use the live catalog with real prices', () => {
   assert.match(plans, /initialLocation=new URLSearchParams/);
   const sw = read('sw.js');
   assert.match(sw, /'\/home-destinations\.js'/);
+});
+
+test('Spotify player has spinning vinyl, wave progress, shuffle/repeat and mini player', () => {
+  const page = read('music.html');
+  assert.match(page, /class="mu-vinyl"/);
+  assert.match(page, /id="muWave"/);
+  assert.match(page, /id="muShuffle"/);
+  assert.match(page, /id="muRepeat"/);
+  assert.match(page, /id="muMini"/);
+  assert.match(page, /function updateCenterTint\(/);
+  assert.match(page, /function nextQueueIndex\(/);
+  assert.match(page, /--mc-cover/);
+  assert.match(page, /mu-center-lyrics \.mu-line\.active/);
 });
