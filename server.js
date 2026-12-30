@@ -2816,6 +2816,8 @@ async function runDailySuperAdminReport(){
   const since=Date.now()-86400000,hasRecentFailure=source=>c.diagnostics.some(item=>item.source===source&&item.severity==='error'&&new Date(item.createdAt).getTime()>=since),deliveryFailed=channel=>(c.operations.deliveryEvents||[]).some(item=>item.channel===channel&&item.status==='failed'&&new Date(item.updatedAt).getTime()>=since);
   const services={stripe:Boolean(process.env.STRIPE_SECRET_KEY)&&!hasRecentFailure('stripe'),email:isEmailConfigured()&&!deliveryFailed('email'),push:isPushConfigured()&&!deliveryFailed('push'),esim:Boolean(process.env.ESIM_PROVIDER_API_KEY||process.env.ESIM_ACCESS_CODE)&&!hasRecentFailure('esim_access')};
   const healthy=report.status==='healthy'&&Object.values(services).every(Boolean);
+  // Звичайний щоденний звіт вимкнено. Лист надсилаємо лише коли є помилки/відхилення.
+  if(healthy)return;
   settings.deliveries={...(settings.deliveries||{})};
   const successful=[];
   for(const admin of adminAuth.listAdmins().filter(a=>a.role==='super_admin'&&!a.blocked)){
@@ -2825,7 +2827,7 @@ async function runDailySuperAdminReport(){
     const recipientKey=crypto.createHash('sha256').update(admin.email).digest('hex').slice(0,20),eventId=`${localDate}:${recipientKey}`;
     if(!await storage.claimExternalEvent('daily_admin_report',eventId,'daily_health_email'))continue;
     try{
-      await sendEmail({to:admin.email,subject:`${healthy?'✅':'🚨'} Щоденний звіт Signal — ${healthy?'усе працює':'потрібна увага'}`,html:emailTemplates.dailyAdminReport({report,services})});
+      await sendEmail({to:admin.email,subject:`🚨 Signal: є проблема, яка потребує уваги`,html:emailTemplates.dailyAdminReport({report,services})});
       await storage.finishExternalEvent('daily_admin_report',eventId,'completed');
       settings.deliveries[admin.email]={lastSuccessfulAt:now.toISOString(),lastStatus:healthy?'healthy':'attention',lastReportDate:localDate};
       successful.push(admin.email);

@@ -83,7 +83,7 @@ test('language selection is explicit, persistent, and synchronized', () => {
 test('all customer pages load localization support', () => {
   // offline.html навмисно самодостатня: її відкриває service worker, коли
   // pwa.js/i18n.js можуть бути недоступні.
-  const excluded = new Set(['maintenance-support.html', 'offline.html', 'intro-preview.html', 'country-cards-preview.html']);
+  const excluded = new Set(['maintenance-support.html', 'offline.html', 'intro-preview.html', 'country-cards-preview.html', 'email-preview.html']);
   const customerPages = fs.readdirSync(root).filter(name => name.endsWith('.html') && !name.startsWith('admin-') && !excluded.has(name));
   for (const page of customerPages) assert.match(read(page), /pwa\.js/, `${page} must load customer localization`);
   assert.match(read('maintenance-support.html'), /i18n\.js/);
@@ -233,7 +233,7 @@ test('maintenance and security modes enforce a server-side Super Admin lockdown'
 test('service worker bypasses stale cache for maintenance and localization assets', () => {
   const worker=read('sw.js');
   const support=read('support.html');
-    assert.match(worker, /signal-v142-cosmic870/);
+    assert.match(worker, /signal-v143-cosmic880/);
   assert.match(worker, /const NETWORK_FIRST = new Set\(\[/);
   assert.match(worker, /'\/i18n\.js'/);
   assert.match(worker, /'\/style\.css'/);
@@ -704,4 +704,11 @@ test('Spotify player has spinning vinyl, wave progress, shuffle/repeat and mini 
   assert.match(page, /function nextQueueIndex\(/);
   assert.match(page, /--mc-cover/);
   assert.match(page, /mu-center-lyrics \.mu-line\.active/);
+});
+
+test('daily report email is sent only when there are problems', () => {
+  const server = read('server.js');
+  assert.match(server, /if\(healthy\)return;/);
+  assert.match(server, /🚨 Signal: є проблема, яка потребує уваги/);
+  assert.match(server, /emailTemplates\.dailyAdminReport/);
 });
