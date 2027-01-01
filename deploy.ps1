@@ -5,7 +5,7 @@ param(
   [string]$Remote = 'origin',
   [string]$Branch = 'main',
   [string]$RepositoryUrl = 'https://github.com/oldff032-oss/skyuesim.git',
-  [string]$CommitMessage = 'Signal v8.8.0 — email design plan preview and error-only reports'
+  [string]$CommitMessage = 'Signal v8.10.0 — premium eSIM, gift and package-added emails with cosmic illustrations'
 )
 
 # Один скрипт для всього деплою:

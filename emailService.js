@@ -40,10 +40,10 @@ async function resendRequest(path,options={}){
   return response.json();
 }
 
-async function sendEmail({to,subject,html,text,replyTo}){
+async function sendEmail({to,subject,html,text,replyTo,kind='',reference=''}){
   const recipient=Array.isArray(to)?to.join(', '):to;
   const safeSubject=cleanHeader(subject||'Signal',200);
-  const delivery=operationsStore.recordDelivery({channel:'email',recipient,subject:safeSubject,status:'pending'});
+  const delivery=operationsStore.recordDelivery({channel:'email',recipient,subject:safeSubject,status:'pending',kind,reference});
   if(!isEmailConfigured()){operationsStore.updateDelivery(delivery.id,{status:'disabled',error:'RESEND_API_KEY або RESEND_FROM_EMAIL не налаштовано'});console.log(`[emailService] MOCK: "${safeSubject}" to ${to}`);return {mocked:true};}
   const recipients=(Array.isArray(to)?to:[to]).map(value=>cleanHeader(value,320)).filter(Boolean);
   if(!recipients.length)throw new Error('Не вказано отримувача email');

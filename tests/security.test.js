@@ -143,7 +143,7 @@ test('all transactional emails share the responsive Signal logo template', () =>
   assert.match(templates, /apple-touch-icon\.png/);
   assert.match(templates, /https:\/\/esimsignalapp\.com/);
   assert.match(templates, /name="viewport"/);
-  for (const name of ['verificationCode','supportReply','ticketAssignment','purchaseReceipt','twoFactorCode','broadcast','adminSecurityAlert','notification','accessRecovery','esimInstructions']) assert.match(templates, new RegExp(`function ${name}\\(`));
+  for (const name of ['verificationCode','supportReply','ticketAssignment','purchaseReceipt','twoFactorCode','broadcast','adminSecurityAlert','notification','accessRecovery','esimInstructions','connectionHelp']) assert.match(templates, new RegExp(`function ${name}\\(`));
   assert.match(emailService, /emailTemplates\.verificationCode/);
   assert.match(emailService, /plainTextFromHtml/);
   assert.match(emailService, /html:htmlBody,text:textBody/);
@@ -233,7 +233,7 @@ test('maintenance and security modes enforce a server-side Super Admin lockdown'
 test('service worker bypasses stale cache for maintenance and localization assets', () => {
   const worker=read('sw.js');
   const support=read('support.html');
-    assert.match(worker, /signal-v143-cosmic880/);
+    assert.match(worker, /signal-v145-cosmic8100/);
   assert.match(worker, /const NETWORK_FIRST = new Set\(\[/);
   assert.match(worker, /'\/i18n\.js'/);
   assert.match(worker, /'\/style\.css'/);

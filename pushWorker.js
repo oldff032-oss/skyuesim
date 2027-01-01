@@ -50,7 +50,20 @@ async function run() {
       if(user.esim.expiredTime){
         const expiryAt=new Date(user.esim.expiredTime).getTime(),daysLeft=Math.ceil((expiryAt-Date.now())/86400000),expiryKey=String(user.esim.expiredTime).slice(0,10),sent=user.esim.expiryAlerts?.key===expiryKey?[...(user.esim.expiryAlerts.days||[])]:[];
         const due=assistant.expiryReminderDays.find(day=>daysLeft<=day&&daysLeft>=0&&!sent.includes(day));
-        if(due&&assistant.enabled&&assistant.channels.push&&isConfigured()&&!quietNow(assistant)){await sendToEmail(email,{title:due===1?'Останній день пакета eSIM':'Пакет eSIM скоро завершиться',body:due===1?'Додай інтернет зараз, щоб не залишитися без зв’язку.':`До завершення залишилося близько ${daysLeft} днів.`,url:'/esim-topup.html',tag:`expiry-${expiryKey}-${due}`,actions:[{action:'topup',title:'Додати пакет'}]});sent.push(due);saveUser(email,{esim:{...user.esim,expiryAlerts:{key:expiryKey,days:sent}}});user.esim.expiryAlerts={key:expiryKey,days:sent};}
+        if(due&&assistant.enabled&&!quietNow(assistant)){
+          const expiryTitle=due===1?'Останній день пакета eSIM':'Пакет eSIM скоро завершиться';
+          const expiryBody=due===1?'Додай інтернет зараз, щоб не залишитися без зв’язку.':'До завершення залишилося близько '+daysLeft+' днів.';
+          let expiryDelivered=false;
+          if(assistant.channels.push&&isConfigured()){
+            try{await sendToEmail(email,{title:expiryTitle,body:expiryBody,url:'/esim-topup.html',tag:'expiry-'+expiryKey+'-'+due,actions:[{action:'topup',title:'Додати пакет'}]});expiryDelivered=true;}
+            catch(error){console.error('[expiry push] '+email+': '+error.message);}
+          }
+          if(assistant.channels.email&&isEmailConfigured()){
+            try{await sendEmail({to:email,subject:expiryTitle,html:emailTemplates.notification({title:expiryTitle,message:expiryBody,actionUrl:'/esim-topup.html',actionLabel:'Додати пакет'})});expiryDelivered=true;}
+            catch(error){console.error('[expiry email] '+email+': '+error.message);}
+          }
+          if(expiryDelivered){sent.push(due);saveUser(email,{esim:{...user.esim,expiryAlerts:{key:expiryKey,days:sent}}});user.esim.expiryAlerts={key:expiryKey,days:sent};}
+        }
       }
       // A profile issued over a day ago but not activated often means the
       // customer needs installation instructions, not a new eSIM purchase.

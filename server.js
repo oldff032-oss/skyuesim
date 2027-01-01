@@ -357,6 +357,7 @@ async function executePaidPlanChange({email,purchaseId,packageCode,packageName,d
     if(before?.esim) history.unshift({plan:before.plan||previousPlan||null,esim:before.esim,replacedAt:new Date().toISOString(),reason:'plan_change',purchaseId});
     saveUser(email,{status:'active',plan:'custom',esim,stripeSubscriptionId:null,pendingPlanChange:null,esimHistory:history.slice(0,10),lastPlanChangeAt:new Date().toISOString(),lastPlanChangeError:null,previousSubscriptionCancellationError:cancellationError});
     upsertPurchase(email,purchaseId,{fulfillmentStatus:'provisioned',planChangeStatus:cancellationError?'completed_with_warning':'completed',fulfilledAt:new Date().toISOString(),fulfillmentError:null,esimOrderNo:esim.orderNo||null,iccid:esim.iccid||null,esimTranNo:esim.esimTranNo||null,previousPlan:previousPlan||before?.plan||null,previousSubscriptionId:previousSubscriptionId||null,cancellationError});
+    await deliverPurchaseEsimReady(email,purchaseId).catch(()=>{});
     diagnostic({source:'esim_access',action:'plan_change_completed',outcome:'success',severity:cancellationError?'warning':'info',message:cancellationError?'New eSIM activated; previous subscription needs admin attention':'Plan change completed successfully',context:{packageCode,packageName,dataLimitGb,durationDays,location,cancellationWarning:Boolean(cancellationError)}});
     sendToEmail(email,{title:'Тариф успішно змінено',body:`Новий пакет ${packageName||'eSIM'} активовано. QR-код доступний на головному екрані 5 хвилин.`,url:'/dashboard.html',tag:`plan-change-${String(purchaseId).slice(-10)}`}).catch(()=>{});
     operationsStore.updateJob(trackedJob.id,{status:'succeeded',completedAt:new Date().toISOString()});return {ok:true,esim,cancellationError};
@@ -539,6 +540,267 @@ async function deliverPurchaseReceipt(email, purchaseId, defaults = {}, supplied
     console.error(`[purchase receipt] ${email} ${purchaseId}:`, error.message);
     operationsStore.updateJob(trackedJob.id,{status:'failed',error:error.message,completedAt:new Date().toISOString()});return {sent:false,receiptUrl,error:error.message};
   }
+}
+
+function esimMatchesPurchase(esim, purchase) {
+  if (!esim || !purchase) return false;
+  return Boolean((purchase.esimOrderNo && esim.orderNo && purchase.esimOrderNo === esim.orderNo) || (purchase.iccid && esim.iccid && purchase.iccid === esim.iccid));
+}
+
+function esimForPurchase(user, purchase) {
+  if (esimMatchesPurchase(user?.esim, purchase)) return user.esim;
+  const history = Array.isArray(user?.esimHistory) ? user.esimHistory : [];
+  for (const entry of history) {
+    const esim = entry?.esim || entry;
+    if (esimMatchesPurchase(esim, purchase)) return esim;
+  }
+  return null;
+}
+
+function findPaidPurchaseForEsim(user, esim) {
+  if (!esim) return null;
+  const purchases = Array.isArray(user?.purchases) ? user.purchases : [];
+  return purchases.find((item) => {
+    if (item.fulfillmentStatus !== 'provisioned' || !(Number(item.amountCents) > 0)) return false;
+    if (['esim_topup', 'admin_esim_topup', 'mobile_topup'].includes(item.kind)) return false;
+    if (item.changeMode === 'topup_existing') return false;
+    return esimMatchesPurchase(esim, item);
+  }) || null;
+}
+
+function isEsimTopupPurchase(item) {
+  return Boolean(item && (item.kind === 'esim_topup' || item.kind === 'admin_esim_topup' || item.changeMode === 'topup_existing'));
+}
+
+async function deliverPurchaseEsimReady(email, purchaseId, defaults = {}, options = {}) {
+  const force = options.force === true;
+  let trackedJob = null;
+  try { trackedJob = operationsStore.addJob({ type: 'esim_ready_email', status: 'running', email, purchaseId, maxAttempts: 3 }); } catch {}
+  const job = (patch) => { if (!trackedJob?.id) return; try { operationsStore.updateJob(trackedJob.id, patch); } catch {} };
+  const user = getUser(email) || {};
+  const purchase = (Array.isArray(user.purchases) ? user.purchases : []).find((item) => item.id === purchaseId) || null;
+  if (!purchase || purchase.fulfillmentStatus !== 'provisioned') {
+    job({ status: 'skipped', completedAt: new Date().toISOString(), reason: 'not_provisioned' });
+    return { sent: false, reason: 'not_provisioned' };
+  }
+  if (!force && purchase.esimReadyEmailSentAt) {
+    job({ status: 'succeeded', completedAt: new Date().toISOString(), duplicate: true });
+    return { sent: false, duplicate: true };
+  }
+  try {
+    await storage.saveNow('users.json', getAllUsers());
+  } catch (error) {
+    job({ status: 'failed', error: error.message, completedAt: new Date().toISOString() });
+    console.error(`[purchase eSIM email save] ${email} ${purchaseId}:`, error.message);
+    return { sent: false, error: 'state_save_failed' };
+  }
+  const esim = esimForPurchase(user, purchase) || {};
+  const packageName = purchase.packageName || purchase.plan || esim.packageName || 'eSIM';
+  const location = purchase.location || esim.location || '';
+  const dataLimitGb = purchase.dataLimitGb ?? esim.dataLimitGb ?? null;
+  const durationDays = purchase.durationDays ?? esim.durationDays ?? null;
+  const unlimited = purchase.unlimited === true || esim.unlimited === true || purchase.plan === 'unlimited';
+  const qrCodeUrl = isSafeQrImageUrl(esim.qrCodeUrl) ? String(esim.qrCodeUrl) : '';
+  const activationCode = String(esim.activationCode || '').trim();
+  if (!force) {
+    let claimed = false;
+    try {
+      claimed = await storage.claimExternalEvent('email_esim_ready', purchaseId, 'esim_ready');
+    } catch (error) {
+      console.error('[esim ready dedupe]', error.message);
+      claimed = true;
+    }
+    if (!claimed) {
+      job({ status: 'succeeded', completedAt: new Date().toISOString(), duplicate: true });
+      return { sent: false, duplicate: true };
+    }
+  }
+  try {
+    const delivery = await sendEmail({
+      to: email,
+      subject: 'Ваша eSIM готова — Signal',
+      html: emailTemplates.esimReady({ activationCode, qrCodeUrl, packageName, location, dataLimitGb, durationDays, unlimited }),
+      kind: 'esim_ready',
+      reference: purchaseId,
+    });
+    if (delivery?.mocked) throw Object.assign(new Error('RESEND_API_KEY не налаштовано'), { code: 'EMAIL_NOT_CONFIGURED' });
+    if (!force) await storage.finishExternalEvent('email_esim_ready', purchaseId, 'completed').catch(() => {});
+    upsertPurchase(email, purchaseId, { esimReadyEmailSentAt: new Date().toISOString(), esimReadyEmailError: null, esimReadyEmailLastAttemptAt: new Date().toISOString() }, defaults);
+    job({ status: 'succeeded', completedAt: new Date().toISOString() });
+    return { sent: true };
+  } catch (error) {
+    if (!force) await storage.finishExternalEvent('email_esim_ready', purchaseId, 'failed', error.message).catch(() => {});
+    upsertPurchase(email, purchaseId, { esimReadyEmailError: error.message, esimReadyEmailLastAttemptAt: new Date().toISOString() }, defaults);
+    job({ status: 'failed', error: error.message, completedAt: new Date().toISOString() });
+    console.error(`[purchase eSIM email] ${email} ${purchaseId}:`, error.message);
+    try { recordDiagnostic(null, { email, source: 'email', type: 'esim_ready_email', action: 'send', outcome: 'failed', severity: 'warning', message: error.message, errorCode: error.code || 'ESIM_READY_EMAIL_FAILED', context: { purchaseId } }); } catch {}
+    return { sent: false, error: error.message };
+  }
+}
+
+async function deliverPackageAddedEmail(email, purchaseId, options = {}) {
+  const force = options.force === true;
+  let trackedJob = null;
+  try { trackedJob = operationsStore.addJob({ type: 'package_added_email', status: 'running', email, purchaseId, maxAttempts: 3 }); } catch {}
+  const job = (patch) => { if (!trackedJob?.id) return; try { operationsStore.updateJob(trackedJob.id, patch); } catch {} };
+  const user = getUser(email) || {};
+  const purchase = (Array.isArray(user.purchases) ? user.purchases : []).find((item) => item.id === purchaseId) || null;
+  if (!purchase || purchase.fulfillmentStatus !== 'provisioned' || !isEsimTopupPurchase(purchase)) {
+    job({ status: 'skipped', completedAt: new Date().toISOString(), reason: 'not_a_topup' });
+    return { sent: false, reason: 'not_a_topup' };
+  }
+  if (!force && purchase.packageAddedEmailSentAt) {
+    job({ status: 'succeeded', completedAt: new Date().toISOString(), duplicate: true });
+    return { sent: false, duplicate: true };
+  }
+  try {
+    await storage.saveNow('users.json', getAllUsers());
+  } catch (error) {
+    job({ status: 'failed', error: error.message, completedAt: new Date().toISOString() });
+    console.error(`[package added email save] ${email} ${purchaseId}:`, error.message);
+    return { sent: false, error: 'state_save_failed' };
+  }
+  if (!force) {
+    let claimed = false;
+    try {
+      claimed = await storage.claimExternalEvent('email_package_added', purchaseId, 'package_added');
+    } catch (error) {
+      console.error('[package added dedupe]', error.message);
+      claimed = true;
+    }
+    if (!claimed) {
+      job({ status: 'succeeded', completedAt: new Date().toISOString(), duplicate: true });
+      return { sent: false, duplicate: true };
+    }
+  }
+  const esim = user.esim || {};
+  const packageName = purchase.packageName || purchase.plan || esim.packageName || 'eSIM';
+  const location = purchase.location || esim.location || '';
+  const dataLimitGb = purchase.dataLimitGb ?? esim.dataLimitGb ?? null;
+  const durationDays = purchase.durationDays ?? esim.durationDays ?? null;
+  const unlimited = purchase.unlimited === true || esim.unlimited === true || purchase.plan === 'unlimited';
+  const remainingGb = Number.isFinite(Number(esim.remainingGb)) ? Number(esim.remainingGb) : null;
+  const source = purchase.kind === 'admin_esim_topup' ? 'admin' : 'purchase';
+  try {
+    const delivery = await sendEmail({
+      to: email,
+      subject: 'Пакет додано до вашої eSIM — Signal',
+      html: emailTemplates.packageAdded({ packageName, location, dataLimitGb, durationDays, unlimited, source, remainingGb, expiredTime: esim.expiredTime || null }),
+      kind: 'package_added',
+      reference: purchaseId,
+    });
+    if (delivery?.mocked) throw Object.assign(new Error('RESEND_API_KEY не налаштовано'), { code: 'EMAIL_NOT_CONFIGURED' });
+    if (!force) await storage.finishExternalEvent('email_package_added', purchaseId, 'completed').catch(() => {});
+    upsertPurchase(email, purchaseId, { packageAddedEmailSentAt: new Date().toISOString(), packageAddedEmailError: null, packageAddedEmailLastAttemptAt: new Date().toISOString() });
+    job({ status: 'succeeded', completedAt: new Date().toISOString() });
+    return { sent: true };
+  } catch (error) {
+    if (!force) await storage.finishExternalEvent('email_package_added', purchaseId, 'failed', error.message).catch(() => {});
+    upsertPurchase(email, purchaseId, { packageAddedEmailError: error.message, packageAddedEmailLastAttemptAt: new Date().toISOString() });
+    job({ status: 'failed', error: error.message, completedAt: new Date().toISOString() });
+    console.error(`[package added email] ${email} ${purchaseId}:`, error.message);
+    try { recordDiagnostic(null, { email, source: 'email', type: 'package_added_email', action: 'send', outcome: 'failed', severity: 'warning', message: error.message, errorCode: error.code || 'PACKAGE_ADDED_EMAIL_FAILED', context: { purchaseId } }); } catch {}
+    return { sent: false, error: error.message };
+  }
+}
+
+async function deliverRenewalPackageEmail(email, invoiceId, plan, options = {}) {
+  const force = options.force === true;
+  let trackedJob = null;
+  try { trackedJob = operationsStore.addJob({ type: 'renewal_package_email', status: 'running', email, purchaseId: invoiceId, maxAttempts: 3 }); } catch {}
+  const job = (patch) => { if (!trackedJob?.id) return; try { operationsStore.updateJob(trackedJob.id, patch); } catch {} };
+  const user = getUser(email) || {};
+  const renewal = user.renewalInvoices?.[invoiceId] || null;
+  if (!renewal || renewal.status !== 'succeeded') {
+    job({ status: 'skipped', completedAt: new Date().toISOString(), reason: 'not_renewed' });
+    return { sent: false, reason: 'not_renewed' };
+  }
+  if (!force && renewal.packageAddedEmailSentAt) {
+    job({ status: 'succeeded', completedAt: new Date().toISOString(), duplicate: true });
+    return { sent: false, duplicate: true };
+  }
+  try {
+    await storage.saveNow('users.json', getAllUsers());
+  } catch (error) {
+    job({ status: 'failed', error: error.message, completedAt: new Date().toISOString() });
+    console.error(`[renewal package email save] ${email} ${invoiceId}:`, error.message);
+    return { sent: false, error: 'state_save_failed' };
+  }
+  if (!force) {
+    let claimed = false;
+    try {
+      claimed = await storage.claimExternalEvent('email_package_added', 'renewal:' + invoiceId, 'package_added');
+    } catch (error) {
+      console.error('[renewal package dedupe]', error.message);
+      claimed = true;
+    }
+    if (!claimed) {
+      job({ status: 'succeeded', completedAt: new Date().toISOString(), duplicate: true });
+      return { sent: false, duplicate: true };
+    }
+  }
+  const planDefaults = { basic: { name: 'Basic', dataLimitGb: 10 }, standard: { name: 'Standard', dataLimitGb: 20 }, unlimited: { name: 'Unlimited', dataLimitGb: null } }[plan] || {};
+  const packageName = renewal.packageName || planDefaults.name || String(plan || 'eSIM');
+  const dataLimitGb = renewal.dataLimitGb ?? planDefaults.dataLimitGb ?? null;
+  const unlimited = renewal.unlimited === true || plan === 'unlimited';
+  const durationDays = renewal.durationDays ?? 30;
+  const esim = user.esim || {};
+  const remainingGb = Number.isFinite(Number(esim.remainingGb)) ? Number(esim.remainingGb) : null;
+  try {
+    const delivery = await sendEmail({
+      to: email,
+      subject: 'Пакет поновлено — Signal',
+      html: emailTemplates.packageAdded({ packageName, location: esim.location || '', dataLimitGb, durationDays, unlimited, source: 'purchase', remainingGb, expiredTime: esim.expiredTime || null }),
+      kind: 'package_added_renewal',
+      reference: invoiceId,
+    });
+    if (delivery?.mocked) throw Object.assign(new Error('RESEND_API_KEY не налаштовано'), { code: 'EMAIL_NOT_CONFIGURED' });
+    if (!force) await storage.finishExternalEvent('email_package_added', 'renewal:' + invoiceId, 'completed').catch(() => {});
+    const currentRenewal = (getUser(email)?.renewalInvoices || {})[invoiceId] || renewal;
+    saveUser(email, { renewalInvoices: { ...(getUser(email)?.renewalInvoices || {}), [invoiceId]: { ...currentRenewal, packageAddedEmailSentAt: new Date().toISOString(), packageAddedEmailError: null, packageAddedEmailLastAttemptAt: new Date().toISOString() } } });
+    job({ status: 'succeeded', completedAt: new Date().toISOString() });
+    return { sent: true };
+  } catch (error) {
+    if (!force) await storage.finishExternalEvent('email_package_added', 'renewal:' + invoiceId, 'failed', error.message).catch(() => {});
+    const currentRenewal = (getUser(email)?.renewalInvoices || {})[invoiceId] || renewal;
+    saveUser(email, { renewalInvoices: { ...(getUser(email)?.renewalInvoices || {}), [invoiceId]: { ...currentRenewal, packageAddedEmailError: error.message, packageAddedEmailLastAttemptAt: new Date().toISOString() } } });
+    job({ status: 'failed', error: error.message, completedAt: new Date().toISOString() });
+    console.error(`[renewal package email] ${email} ${invoiceId}:`, error.message);
+    try { recordDiagnostic(null, { email, source: 'email', type: 'package_added_email', action: 'renewal_send', outcome: 'failed', severity: 'warning', message: error.message, errorCode: error.code || 'RENEWAL_PACKAGE_EMAIL_FAILED', context: { invoiceId } }); } catch {}
+    return { sent: false, error: error.message };
+  }
+}
+
+async function retryTransactionalEmail(item, req) {
+  if (!item || item.channel !== 'email') return false;
+  if (item.kind === 'esim_ready') {
+    if (!item.reference) return false;
+    const result = await deliverPurchaseEsimReady(item.recipient, item.reference, {}, { force: true });
+    if (!result.sent) throw Object.assign(new Error(result.error || 'Не вдалося надіслати лист про eSIM'), { code: 'EMAIL_RETRY_FAILED' });
+    return true;
+  }
+  if (item.kind === 'package_added') {
+    if (!item.reference) return false;
+    const result = await deliverPackageAddedEmail(item.recipient, item.reference, { force: true });
+    if (!result.sent) throw Object.assign(new Error(result.error || 'Не вдалося надіслати лист про доданий пакет'), { code: 'EMAIL_RETRY_FAILED' });
+    return true;
+  }
+  if (item.kind === 'package_added_renewal') {
+    if (!item.reference) return false;
+    const user = getUser(item.recipient) || {};
+    const result = await deliverRenewalPackageEmail(item.recipient, item.reference, user.plan, { force: true });
+    if (!result.sent) throw Object.assign(new Error(result.error || 'Не вдалося надіслати лист про поновлення пакета'), { code: 'EMAIL_RETRY_FAILED' });
+    return true;
+  }
+  if (item.kind === 'esim_gift' || item.kind === 'esim_instructions') {
+    const user = getUser(item.recipient) || {};
+    const esim = user.esim;
+    if (!esim || (!esim.activationCode && !esim.qrCodeUrl)) throw Object.assign(new Error('Немає даних eSIM для повторного листа'), { code: 'ESIM_NOT_AVAILABLE' });
+    const delivery = await deliverAdminEsimInstructions({ req, email: item.recipient, esim, packageName: esim.packageName, location: esim.location, dataLimitGb: esim.dataLimitGb, durationDays: esim.durationDays, gift: item.kind === 'esim_gift', action: 'esim_email_retried' });
+    if (!delivery.sent) throw Object.assign(new Error(delivery.reason || 'Не вдалося надіслати лист eSIM'), { code: 'EMAIL_RETRY_FAILED' });
+    return true;
+  }
+  return false;
 }
 
 async function syncPurchasesForUser(email) {
@@ -993,7 +1255,7 @@ app.put('/api/account/consents', requireUserSession, async (req, res) => {
         eyebrow: 'ЗГОДИ ТА ДОКУМЕНТИ',
         title: 'Дякуємо, ' + (user.displayName || 'друже') + '!',
         intro: 'Ми зберегли ваші згоди з Умовами використання та Політикою конфіденційності (редакція ' + CONSENT_VERSION + ').',
-        content: '<p style="font-size:15px;line-height:1.7;color:#526078;margin:0 0 18px">Email-оновлення увімкнено: повідомимо, якщо зміниться пакет, спосіб оплати або документи.</p><p style="font-size:12px;line-height:1.6;color:#78859a">Керувати згодами можна в профілі → «Дозволи й документи».</p>',
+        content: '<p style="font-size:15px;line-height:1.7;color:#dfeaff;margin:0 0 18px">Email-оновлення увімкнено: повідомимо, якщо зміниться пакет, спосіб оплати або документи.</p><p style="font-size:12px;line-height:1.6;color:#8ea5c7">Керувати згодами можна в профілі → «Дозволи й документи».</p>',
       }),
     }).catch(() => {});
   }
@@ -1988,23 +2250,33 @@ function isSafeQrImageUrl(value) {
 
 // A free/support-issued eSIM must be persisted first. Only then may its
 // installation credentials be sent to the verified account email.
-async function deliverAdminEsimInstructions({req,email,esim,packageName='',location='',dataLimitGb=null,durationDays=null,replacement=false,action='admin_esim_activation_email'}) {
+async function deliverAdminEsimInstructions({req,email,esim,packageName='',location='',dataLimitGb=null,durationDays=null,replacement=false,gift=false,dedupeKey='',action='admin_esim_activation_email'}) {
   const activationCode=String(esim?.activationCode||'').trim();
   const qrCodeUrl=isSafeQrImageUrl(esim?.qrCodeUrl)?String(esim.qrCodeUrl):'';
   if(!activationCode&&!qrCodeUrl){
     recordDiagnostic(req,{email,source:'email',type:'admin_esim_delivery',action,outcome:'skipped',severity:'warning',message:'The provider profile did not contain a QR code or activation code.',errorCode:'ESIM_INSTALL_DETAILS_MISSING'});
     return {sent:false,reason:'install_details_missing'};
   }
+  if(dedupeKey){
+    let claimed=false;
+    try{claimed=await storage.claimExternalEvent('email_esim_delivery',dedupeKey,action);}
+    catch(error){console.error('[admin eSIM email dedupe]',error.message);claimed=true;}
+    if(!claimed)return {sent:true,duplicate:true,hasQr:Boolean(qrCodeUrl)};
+  }
   try{
+    const useGift=gift&&!replacement;
     const delivery=await sendEmail({
       to:email,
-      subject:replacement?'Нова eSIM і пакет готові — Signal':'Ваш пакет eSIM готовий — Signal',
-      html:emailTemplates.esimInstructions({activationCode,qrCodeUrl,packageName,location,dataLimitGb,durationDays,replacement}),
+      subject:useGift?'Подарунок від Signal — ваша eSIM готова':replacement?'Нова eSIM і пакет готові — Signal':'Ваш пакет eSIM готовий — Signal',
+      html:useGift?emailTemplates.esimGift({activationCode,qrCodeUrl,packageName,location,dataLimitGb,durationDays,unlimited:esim?.unlimited===true}):emailTemplates.esimInstructions({activationCode,qrCodeUrl,packageName,location,dataLimitGb,durationDays,replacement}),
+      kind:useGift?'esim_gift':'esim_instructions',
     });
     if(delivery?.mocked)throw Object.assign(new Error('RESEND_API_KEY не налаштовано'),{code:'EMAIL_NOT_CONFIGURED'});
-    auditStore.log({adminEmail:req?.admin?.email||'system',action,target:email,details:{hasQr:Boolean(qrCodeUrl),hasActivationCode:Boolean(activationCode),packageName:String(packageName||'').slice(0,120),replacement}});
+    if(dedupeKey)await storage.finishExternalEvent('email_esim_delivery',dedupeKey,'completed').catch(()=>{});
+    auditStore.log({adminEmail:req?.admin?.email||'system',action,target:email,details:{hasQr:Boolean(qrCodeUrl),hasActivationCode:Boolean(activationCode),packageName:String(packageName||'').slice(0,120),replacement,gift:useGift}});
     return {sent:true,hasQr:Boolean(qrCodeUrl)};
   }catch(error){
+    if(dedupeKey)await storage.finishExternalEvent('email_esim_delivery',dedupeKey,'failed',error.message).catch(()=>{});
     recordDiagnostic(req,{email,source:'email',type:'admin_esim_delivery',action,outcome:'failed',severity:'warning',message:error.message,errorCode:error.code||'ESIM_EMAIL_DELIVERY_FAILED'});
     return {sent:false,reason:error.code||'email_delivery_failed'};
   }
@@ -2338,7 +2610,9 @@ app.post('/api/support/tickets', requireUserSession,rateLimit('support_ticket',6
     const diagnostics=buildSupportDiagnostics(getUser(email),req.body?.diagnostics);
     const ticket = ticketStore.createTicket({ email, category: category || 'Інше', subject, message, attachments:safeAttachments, diagnostics });
     notifySuperAdminsAboutTicket(ticket);
-    sendEmail({to:email,subject:`Звернення #${ticket.id} отримано — Signal`,html:emailTemplates.notification({title:'Ми отримали ваше звернення',message:`Звернення «${subject}» зареєстровано під номером #${ticket.id}. Відповідь з’явиться в застосунку та надійде на email.`,actionUrl:`/ticket.html?id=${ticket.id}`,actionLabel:'Переглянути звернення'})}).catch(()=>{});
+    const connectionCategories=['Немає інтернету','eSIM не активується'];
+    const connectionReply=connectionCategories.includes(category)?emailTemplates.connectionHelp({ticketId:ticket.id,category,esimActive:Boolean((getUser(email)||{}).esim?.orderNo)}):emailTemplates.notification({title:'Ми отримали ваше звернення',message:'Звернення «'+subject+'» зареєстровано під номером #'+ticket.id+'. Відповідь з’явиться в застосунку та надійде на email.',actionUrl:'/ticket.html?id='+ticket.id,actionLabel:'Переглянути звернення'});
+    sendEmail({to:email,subject:connectionCategories.includes(category)?'Допомога зі зв’язком · звернення #'+ticket.id+' — Signal':'Звернення #'+ticket.id+' отримано — Signal',html:connectionReply}).catch(()=>{});
     res.json(ticketStore.stripNotesForUser(ticket));
   } catch (err) {
     res.status(err.code === 'INVALID_ATTACHMENT' ? 400 : 500).json({ error: err.code === 'INVALID_ATTACHMENT' ? err.message : 'Не вдалося створити звернення' });
@@ -2855,7 +3129,7 @@ app.post('/api/admin/versions/critical-refresh',adminAuth.requireAdmin,adminAuth
 app.post('/api/admin/attention/:id/resolve',adminAuth.requireAdmin,adminAuth.requirePermission('operations.manage'),(req,res)=>{const state=operationsStore.store();state.resolvedAttention[req.params.id]={by:req.admin.email,at:new Date().toISOString(),note:String(req.body?.note||'').slice(0,500)};operationsStore.save();auditStore.log({adminEmail:req.admin.email,action:'attention_resolved',target:req.params.id});res.json({ok:true});});
 app.post('/api/admin/jobs',adminAuth.requireAdmin,adminAuth.requirePermission('operations.manage'),(req,res)=>{const job=operationsStore.addJob({type:req.body?.type,email:req.body?.email,purchaseId:req.body?.purchaseId,payload:req.body?.payload,retryable:req.body?.retryable!==false});auditStore.log({adminEmail:req.admin.email,action:'job_created',target:job.id,details:{type:job.type}});res.json(job);});
 app.post('/api/admin/jobs/:id/retry',adminAuth.requireAdmin,adminAuth.requirePermission('operations.manage'),(req,res)=>{const current=operationsStore.store().jobs.find(j=>j.id===req.params.id);if(!current)return res.status(404).json({error:'Завдання не знайдено'});if(!current.retryable)return res.status(409).json({error:'Ця помилка не допускає автоматичного повтору'});const job=operationsStore.updateJob(current.id,{status:'pending',attempts:Number(current.attempts||0)+1,error:null,nextAttemptAt:new Date().toISOString()});auditStore.log({adminEmail:req.admin.email,action:'job_retried',target:job.id});res.json(job);});
-app.post('/api/admin/deliveries/:id/retry',adminAuth.requireAdmin,adminAuth.requirePermission('operations.manage'),async(req,res)=>{const item=operationsStore.store().deliveryEvents.find(d=>d.id===req.params.id);if(!item)return res.status(404).json({error:'Подію доставки не знайдено'});try{if(item.channel==='push')await sendToEmail(item.recipient,{title:item.subject||'Signal',body:'Повторне повідомлення від Signal',url:'/dashboard.html',tag:`retry-${item.id}`});else await sendEmail({to:item.recipient,subject:item.subject||'Повторне повідомлення Signal',html:emailTemplates.notification({title:item.subject||'Signal',message:'Повторне службове повідомлення. Відкрийте застосунок для деталей.'})});operationsStore.updateDelivery(item.id,{status:'retried',attempts:Number(item.attempts||1)+1,error:null});res.json({ok:true});}catch(error){operationsStore.updateDelivery(item.id,{status:'failed',attempts:Number(item.attempts||1)+1,error:error.message});res.status(502).json({error:error.message});}});
+app.post('/api/admin/deliveries/:id/retry',adminAuth.requireAdmin,adminAuth.requirePermission('operations.manage'),async(req,res)=>{const item=operationsStore.store().deliveryEvents.find(d=>d.id===req.params.id);if(!item)return res.status(404).json({error:'Подію доставки не знайдено'});try{if(item.channel==='push'){await sendToEmail(item.recipient,{title:item.subject||'Signal',body:'Повторне повідомлення від Signal',url:'/dashboard.html',tag:`retry-${item.id}`});}else{const retried=await retryTransactionalEmail(item,req);if(!retried)await sendEmail({to:item.recipient,subject:item.subject||'Повторне повідомлення Signal',html:emailTemplates.notification({title:item.subject||'Signal',message:'Повторне службове повідомлення. Відкрийте застосунок для деталей.'})});}operationsStore.updateDelivery(item.id,{status:'retried',attempts:Number(item.attempts||1)+1,error:null});res.json({ok:true});}catch(error){operationsStore.updateDelivery(item.id,{status:'failed',attempts:Number(item.attempts||1)+1,error:error.message});res.status(502).json({error:error.message});}});
 app.get('/api/admin/users/:email/timeline',adminAuth.requireAdmin,adminAuth.requirePermission('users.read'),(req,res)=>{const c=controlContext(),result=controlCenter.userTimeline(String(req.params.email).toLowerCase(),c);if(!result)return res.status(404).json({error:'Користувача не знайдено'});res.json(result);});
 app.get('/api/admin/localization-health',adminAuth.requireAdmin,(req,res)=>res.json(translationService.status()));
 app.delete('/api/admin/localization-cache',adminAuth.requireAdmin,adminAuth.requirePermission('settings.manage',{requireTwoFactor:true}),(req,res)=>{const removed=translationService.clearCache();auditStore.log({adminEmail:req.admin.email,action:'translation_cache_cleared',details:{removed}});res.json({ok:true,removed});});
@@ -3279,7 +3553,7 @@ app.post('/api/admin/esims/import-provider-profile',adminAuth.requireAdmin,admin
       const assigned=findEsimInventoryRecord(id);
       recordEsimAssignment({profileId:id,action:'support_profile_assigned',fromEmail:null,toEmail:targetEmail,adminEmail:req.admin.email});
       auditStore.log({adminEmail:req.admin.email,action:'support_esim_profile_assigned',target:targetEmail,details:{profileId:id,state,orderEnding:String(profile.orderNo||'').slice(-6),iccidEnding:String(profile.iccid||'').slice(-4),priceCents:0}});
-      const emailDelivery=state==='available'?await deliverAdminEsimInstructions({req,email:targetEmail,esim:profile,packageName,location:profile.location,dataLimitGb:profile.dataLimitGb,durationDays:profile.durationDays,action:'support_esim_activation_email'}):{sent:false,reason:'already_installed'};
+      const emailDelivery=state==='available'?await deliverAdminEsimInstructions({req,email:targetEmail,esim:profile,packageName,gift:true,dedupeKey:'gift:'+grant.id,location:profile.location,dataLimitGb:profile.dataLimitGb,durationDays:profile.durationDays,action:'support_esim_activation_email'}):{sent:false,reason:'already_installed'};
       sendToEmail(targetEmail,{title:'Вам додано eSIM',body:state==='available'?'Нову eSIM від підтримки прив’язано до вашого акаунта. QR-код та код активації надіслано на email.':'eSIM від підтримки прив’язано до вашого акаунта. У застосунку доступні статус, пакет і використання.',url:'/esim-management.html',tag:`support-esim-${id.slice(-8)}`}).catch(()=>{});
       return res.json({ok:true,state,assignedTo:targetEmail,record:esimInventory.publicRecord(assigned),emailDelivered:emailDelivery.sent,message:state==='available'?'eSIM від підтримки безкоштовно прив’язано до користувача. QR-код доступний у «Моя eSIM» і надісланий на email.':'Уже встановлену eSIM від підтримки прив’язано до користувача. У застосунку з’являться пакет, статус і залишок.'});
     }
@@ -3355,7 +3629,7 @@ app.post('/api/admin/esims/:id/assign',adminAuth.requireAdmin,adminAuth.requireR
     recordEsimAssignment({profileId:id,action:transferred?'transferred':'free_promo_assigned',fromEmail:transferred?record.ownerEmail:record.previousOwnerEmail||null,toEmail:targetEmail,adminEmail:req.admin.email});
     auditStore.log({adminEmail:req.admin.email,action:transferred?'esim_transferred':'free_promo_esim_granted',target:targetEmail,details:{profileId:id,priceCents:0,previousOwnerEmail:transferred?record.ownerEmail:record.previousOwnerEmail||null,iccidEnding:String(profile.iccid||'').slice(-4)}});
     const packageName=record.packageName||profile.packageName||'eSIM-пакет';
-    const emailDelivery=await deliverAdminEsimInstructions({req,email:targetEmail,esim:profile,packageName,location:record.profile?.location||profile.location,dataLimitGb:record.profile?.dataLimitGb??profile.dataLimitGb??null,durationDays:record.profile?.durationDays??profile.durationDays??null,action:transferred?'transferred_esim_activation_email':'free_esim_activation_email'});
+    const emailDelivery=await deliverAdminEsimInstructions({req,email:targetEmail,esim:profile,packageName,gift:true,dedupeKey:'gift:'+grant.id,location:record.profile?.location||profile.location,dataLimitGb:record.profile?.dataLimitGb??profile.dataLimitGb??null,durationDays:record.profile?.durationDays??profile.durationDays??null,action:transferred?'transferred_esim_activation_email':'free_esim_activation_email'});
     if(transferred)sendToEmail(record.ownerEmail,{title:'eSIM передано іншому користувачу',body:'Адміністратор відв’язав невстановлену eSIM від вашого акаунта. Платіжна підписка, якщо вона є, керується окремо.',url:'/profile.html',tag:`esim-transfer-out-${id.slice(-8)}`}).catch(()=>{});
     sendToEmail(targetEmail,{title:transferred?'Вам передано eSIM':'Вам безкоштовно додано eSIM',body:emailDelivery.sent?`Пакет ${packageName} готовий. QR-код, код активації та інструкція вже надіслані на ваш email.`:'Пакет мобільного інтернету додано. Відкрийте «Моя eSIM», щоб переглянути дані встановлення.',url:'/esim-management.html',tag:`free-esim-${id.slice(-8)}`}).catch(()=>{});
     const warning=emailDelivery.sent?'':`eSIM видано, але лист з QR-кодом не доставлено (${emailDelivery.reason||'невідома причина'}). Дані встановлення доступні в «Моя eSIM».`;
@@ -3834,9 +4108,10 @@ app.post('/api/admin/users/:email/esim-topups',adminAuth.requireAdmin,adminAuth.
     const grant={id:`grant_${crypto.randomUUID()}`,type:'admin_topup',packageCode,packageName:selected.name,dataLimitGb:selected.dataLimitGb,durationDays:selected.durationDays,providerCostUsd:selected.providerCostUsd,priceCents:0,currency:'usd',grantedAt:now,grantedBy:req.admin.email,iccidEnding:String(nextEsim.iccid||'').slice(-4)};
     const purchaseId=`admin_topup_${requestId}`;
     saveUser(email,{status:'active',esim:nextEsim,esimGrants:[grant,...(current.esimGrants||[])].slice(0,100)});
-    upsertPurchase(email,purchaseId,{kind:'admin_esim_topup',packageCode,packageName:selected.name,dataLimitGb:selected.dataLimitGb,durationDays:selected.durationDays,amountCents:0,currency:'usd',paymentStatus:'not_required',fulfillmentStatus:'provisioned',providerTransactionId:topup.transactionId||transactionId,paidAt:null,fulfilledAt:now,createdBy:req.admin.email});
+    upsertPurchase(email,purchaseId,{kind:'admin_esim_topup',packageCode,packageName:selected.name,dataLimitGb:selected.dataLimitGb,durationDays:selected.durationDays,amountCents:0,currency:'usd',paymentStatus:'not_required',fulfillmentStatus:'provisioned',providerTransactionId:topup.transactionId||transactionId,paidAt:null,fulfilledAt:now,createdBy:req.admin.email,unlimited:selected.unlimited===true});
     await storage.saveNow('users.json',getAllUsers());
     await storage.finishExternalEvent('admin-esim-topup',operationKey,'completed');claimed=false;
+    await deliverPackageAddedEmail(email,purchaseId).catch(()=>{});
     refreshGoogleWallet(email);
     auditStore.log({adminEmail:req.admin.email,action:'existing_esim_topped_up',target:email,details:{packageCode,packageName:selected.name,dataLimitGb:selected.dataLimitGb,durationDays:selected.durationDays,providerCostUsd:selected.providerCostUsd,customerCharged:false,newQrRequired:false,iccidEnding:String(nextEsim.iccid||'').slice(-4),requestId}});
     sendToEmail(email,{title:'Інтернет додано до вашої eSIM',body:`Пакет ${selected.name} додано до вже встановленої eSIM. Новий QR-код і повторне встановлення не потрібні.`,url:'/usage.html',tag:`admin-topup-${requestId.slice(-12)}`}).catch(()=>{});
@@ -3936,11 +4211,19 @@ app.patch('/api/admin/users/:email/esim-usage',adminAuth.requireAdmin,adminAuth.
 
 app.post('/api/admin/users/:email/resend-esim-instructions', adminAuth.requireAdmin, adminAuth.requireRole('super_admin', 'admin', 'support'), adminAuth.requirePermission('activation_code.read'), async (req, res) => {
   const email = req.params.email;
-  const esim = getUser(email)?.esim;
+  const user = getUser(email) || {};
+  const esim = user.esim;
   if (!esim?.activationCode && !esim?.qrCodeUrl) return res.status(404).json({ error: 'QR-код або код активації eSIM не знайдено' });
-  const delivery=await deliverAdminEsimInstructions({req,email,esim,packageName:esim.packageName,location:esim.location,dataLimitGb:esim.dataLimitGb,durationDays:esim.durationDays,action:'esim_instructions_resent'});
-  if(!delivery.sent)return res.status(502).json({error:'Не вдалося надіслати лист з QR-кодом. Перевірте налаштування email-сервісу або дані профілю.',code:delivery.reason||'ESIM_EMAIL_DELIVERY_FAILED'});
-  res.json({ok:true,emailDelivered:true});
+  const paidPurchase = findPaidPurchaseForEsim(user, esim);
+  let delivery;
+  if (paidPurchase) {
+    delivery = await deliverPurchaseEsimReady(email, paidPurchase.id, {}, { force: true });
+  } else {
+    const gift = ['admin_promo', 'admin_transfer', 'support_replacement'].includes(String(esim.grantType || ''));
+    delivery = await deliverAdminEsimInstructions({ req, email, esim, packageName: esim.packageName, location: esim.location, dataLimitGb: esim.dataLimitGb, durationDays: esim.durationDays, gift, action: 'esim_instructions_resent' });
+  }
+  if (!delivery.sent && !delivery.duplicate) return res.status(502).json({ error: 'Не вдалося надіслати лист з QR-кодом. Перевірте налаштування email-сервісу або дані профілю.', code: delivery.reason || delivery.error || 'ESIM_EMAIL_DELIVERY_FAILED' });
+  res.json({ ok: true, emailDelivered: true });
 });
 
 // Blocked users cannot sign in. Unblocking restores the exact status they had.
@@ -4021,6 +4304,7 @@ app.post('/api/admin/users/:email/purchases/:purchaseId/retry-provision', adminA
       saveUser(email,{status:'active',esim});
       refreshGoogleWallet(email);
       upsertPurchase(email,purchaseId,{fulfillmentStatus:'provisioned',fulfilledAt:new Date().toISOString(),fulfillmentError:null,providerTransactionId:topup.transactionId||null,iccid:esim.iccid||null});
+        await deliverPackageAddedEmail(email,purchaseId).catch(()=>{});
       auditStore.log({adminEmail:req.admin.email,action:'paid_esim_topup_retried',target:email,details:{purchaseId,packageCode:purchase.packageCode,iccidEnding:String(esim.iccid||'').slice(-4)}});
       return res.json({ok:true,purchaseId,topup:true,esim:{iccidEnding:String(esim.iccid||'').slice(-4),remainingGb:esim.remainingGb??null,expiredTime:esim.expiredTime||null}});
     } catch (error) {
@@ -4042,6 +4326,7 @@ app.post('/api/admin/users/:email/purchases/:purchaseId/retry-provision', adminA
     esim.dashboardQrExpiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
     saveUser(email, { status:'active', plan:purchase.plan, esim, lastEsimProvisionError:null });
     upsertPurchase(email, purchaseId, { fulfillmentStatus:'provisioned', fulfilledAt:new Date().toISOString(), fulfillmentError:null, esimOrderNo:esim.orderNo || null, iccid:esim.iccid || null, esimTranNo:esim.esimTranNo || null });
+        await deliverPurchaseEsimReady(email,purchaseId).catch(()=>{});
     auditStore.log({ adminEmail:req.admin.email, action:'paid_purchase_provision_retried', target:email, details:{ purchaseId, packageCode:purchase.packageCode, orderNo:esim.orderNo } });
     res.json({ ok:true, purchaseId, esim });
   } catch (error) {
@@ -4142,9 +4427,10 @@ async function processSubscriptionRenewal(invoice) {
       lastRenewalInvoiceId: invoiceId,
       lastRenewalAt: now,
       renewalError: null,
-      renewalInvoices: { ...(current.renewalInvoices || {}), [invoiceId]: { status: 'succeeded', packageCode: selected.packageCode, completedAt: now } },
+      renewalInvoices: { ...(current.renewalInvoices || {}), [invoiceId]: { status: 'succeeded', packageCode: selected.packageCode, completedAt: now, packageName: selected.name || null, dataLimitGb: selected.dataLimitGb ?? selected.volumeGb ?? null, unlimited: selected.unlimited === true || user.plan === 'unlimited', durationDays: 30 } },
       esim:mergeTopupUsage(current.esim,topup,{packageCode:selected.packageCode,dataLimitGb:selected.dataLimitGb,unlimited:selected.unlimited},now),
     });
+    await deliverRenewalPackageEmail(user.email, invoiceId, user.plan).catch(()=>{});
     sendToEmail(user.email, { title: 'Тариф успішно поновлено', body: `Оплату отримано. Пакет ${user.plan} автоматично поновлено.`, url: '/dashboard.html', tag: `renewal-${invoiceId.slice(-12)}` }).catch(error => console.error(`[renewal push] ${user.email}:`, error.message));
     console.log(`[renewal] ${user.email}: ${invoiceId} -> ${selected.packageCode}`);
     operationsStore.updateJob(trackedJob.id,{status:'succeeded',completedAt:new Date().toISOString()});return { ok: true, packageCode: selected.packageCode };
@@ -4247,6 +4533,7 @@ app.post('/api/webhook', async (req, res) => {
       plan,
       packageCode: packageCode || null,
       packageName: session.metadata.packageName || plan,
+    unlimited: session.metadata.unlimited === 'true',
       dataLimitGb,
       durationDays,
       location: session.metadata.location || null,
@@ -4303,6 +4590,7 @@ app.post('/api/webhook', async (req, res) => {
           saveUser(email,{status:'active',esim,stripeCustomerId:typeof session.customer==='string'?session.customer:session.customer?.id||current.stripeCustomerId||null});
           refreshGoogleWallet(email);
           upsertPurchase(email,session.id,{fulfillmentStatus:'provisioned',fulfilledAt:new Date().toISOString(),providerTransactionId:topup.transactionId||null,iccid:esim.iccid||null},purchaseDefaults);
+      await deliverPackageAddedEmail(email,session.id).catch(()=>{});
           recordDiagnostic(req,{email,source:'esim_access',type:'topup_flow',action:'topup_completed',outcome:'success',severity:'info',message:'Existing eSIM topped up after Stripe payment',purchaseId:session.id,context:{packageCode,iccidEnding:String(esim.iccid||'').slice(-4)}});
           sendToEmail(email,{title:'Інтернет додано',body:`Пакет ${session.metadata.packageName||'eSIM'} додано до вже встановленої eSIM.`,url:'/usage.html',tag:`topup-${String(session.id).slice(-10)}`}).catch(()=>{});
         }catch(error){upsertPurchase(email,session.id,{fulfillmentStatus:'failed',failedAt:new Date().toISOString(),fulfillmentError:error.message,fulfillmentErrorCode:error.code||'ESIM_TOPUP_FAILED'},purchaseDefaults);recordDiagnostic(req,{email,source:'esim_access',type:'topup_flow',action:'topup_delivery',outcome:'failed',severity:'critical',message:error.message,errorCode:error.code||'ESIM_TOPUP_FAILED',purchaseId:session.id});}
@@ -4354,6 +4642,7 @@ app.post('/api/webhook', async (req, res) => {
         esim,
       });
       upsertPurchase(email, session.id, { fulfillmentStatus:'provisioned', fulfilledAt:new Date().toISOString(), fulfillmentError:null, esimOrderNo:esim.orderNo || null, iccid:esim.iccid || null, esimTranNo:esim.esimTranNo || null }, purchaseDefaults);
+      await deliverPurchaseEsimReady(email,session.id,purchaseDefaults).catch(()=>{});
       recordDiagnostic(req,{email,source:'esim_access',type:'esim_flow',action:'provision_completed',outcome:'success',severity:'info',message:'eSIM provisioned successfully',purchaseId:session.id,context:{plan,packageCode:packageCode||null,provider:esim.provider||'esim_access',hasQr:Boolean(esim.qrCodeUrl||esim.activationCode),orderReference:esim.orderNo?String(esim.orderNo).slice(-8):null}});
 
       console.log(`✅ Підписку і eSIM активовано для ${email}`);
